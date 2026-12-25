@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>実験と照らす ── 中性子の寿命、量子ビットの読み出し、ES のベンチマーク ｜ 進化は計算機 番外編⑧</title>
+<script>
+  window.MathJax = { tex:{inlineMath:[['\\(','\\)']],displayMath:[['$$','$$']]}, svg:{fontCache:'global'} };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" id="MathJax-script"></script>
+<style>
+  :root{
+    --ink:#16211a; --ink-soft:#4a5a4f;
+    --paper:#f1f6ef; --paper-edge:#d6e4d2;   /* 緑の紙：進化・集団 */
+    --side:#2f5a3c; --side-bg:#e5efe2;
+    --warn:#8a4b2f;
+    --calc:#2a6a45; --calc-bg:#e5efe2;
+    --rule:#cfe0ca; --hair:#a9c9a2;
+    --acc:#2f8a55;
+    --grid:#dbe9d6;
+    --c1:#c0603a; --c2:#2f6fb0; --c3:#2f8a55; --c4:#8a5cb0;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0;background:var(--paper-edge);color:var(--ink);
+    font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho",'Noto Serif JP',serif;
+    line-height:1.92;font-size:17px;letter-spacing:.01em;}
+  .sheet{max-width:770px;margin:32px auto;background:var(--paper);
+    padding:64px 70px 90px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 20px 60px rgba(0,0,0,.10);
+    border:1px solid var(--paper-edge);}
+  .sans,.series,.eyebrow,.byline,h2 .n,.aside,.caveat,.calc .tag,.fig .cap,.controls,.readout,.legend,table.dt,.keybox .lbl,.prob .lbl,details,.nav a,.foot,.hint,.btn{
+    font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",'Noto Sans JP',sans-serif;}
+  .series{font-size:12px;letter-spacing:.3em;color:var(--acc);margin:0 0 6px;font-weight:700;
+    display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;}
+  .series .ep{color:var(--ink-soft);letter-spacing:.14em;font-weight:600;font-size:11.5px;}
+  .eyebrow{font-size:12px;letter-spacing:.16em;color:var(--side);margin:0 0 22px;font-weight:600;}
+  h1{font-size:34px;line-height:1.3;margin:0 0 8px;font-weight:600;letter-spacing:.02em;}
+  h1 .sub{display:block;font-size:18px;color:var(--ink-soft);font-weight:400;margin-top:14px;letter-spacing:.05em;line-height:1.7;}
+  .byline{font-size:12.5px;color:var(--ink-soft);letter-spacing:.06em;margin-top:26px;padding-top:18px;
+    border-top:2px solid var(--ink);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+  h2{font-size:23px;font-weight:600;margin:54px 0 4px;letter-spacing:.03em;line-height:1.42;}
+  h2 .n{color:var(--acc);font-size:13.5px;letter-spacing:.12em;display:block;margin-bottom:3px;font-weight:600;}
+  h3{font-size:17px;font-weight:600;margin:28px 0 2px;letter-spacing:.02em;}
+  p{margin:15px 0;}
+  .lead{font-size:19px;line-height:1.85;}
+  em{font-style:normal;background:linear-gradient(transparent 62%, #c5e2bf 62%);padding:0 .05em;}
+  strong{font-weight:600;}
+  .aside{margin:24px 0;background:var(--side-bg);border-left:3px solid var(--side);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#1f3a28;}
+  .aside .tag,.caveat .tag,.calc .tag{display:block;font-size:11px;letter-spacing:.2em;font-weight:700;margin-bottom:7px;}
+  .aside .tag{color:var(--side);}
+  .caveat{margin:24px 0;background:#f6ede4;border-left:3px solid var(--warn);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#3f2a1c;}
+  .caveat .tag{color:var(--warn);}
+  .calc{margin:26px 0;background:var(--calc-bg);border:1px solid #c9dfc3;border-left:3px solid var(--calc);padding:18px 24px 8px;border-radius:2px;}
+  .calc .tag{color:var(--calc);}
+  .fig{margin:26px 0;padding:18px 20px 20px;background:#f8fbf7;border:1px solid var(--rule);border-radius:4px;}
+  .fig .cap{font-size:12.5px;color:var(--ink-soft);margin-bottom:10px;letter-spacing:.03em;}
+  .fig canvas{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--grid);border-radius:2px;touch-action:none;}
+  .controls{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:14px;font-size:13px;color:var(--ink-soft);}
+  .controls label{display:flex;flex-direction:column;gap:4px;min-width:220px;flex:1;}
+  .controls .val{color:var(--acc);font-weight:700;}
+  input[type=range]{width:100%;accent-color:var(--acc);}
+  .btn{font-size:13px;color:var(--acc);background:#eef6eb;border:1px solid var(--rule);border-radius:3px;padding:8px 14px;cursor:pointer;font-weight:600;}
+  .btn:hover{background:#e2efdd;}
+  .readout{font-size:13.5px;margin-top:10px;padding:9px 13px;border-radius:3px;font-weight:600;line-height:1.6;background:#e5efe2;color:#245c3a;}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--ink-soft);margin-top:8px;}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .swatch{width:12px;height:12px;border-radius:50%;display:inline-block;}
+  table.dt{width:100%;border-collapse:collapse;margin:22px 0;font-size:13.5px;}
+  table.dt th,table.dt td{border:1px solid var(--rule);padding:9px 12px;text-align:left;line-height:1.6;vertical-align:top;}
+  table.dt th{background:var(--side-bg);color:var(--side);font-weight:700;letter-spacing:.04em;font-size:12.5px;}
+  table.dt td .g{color:var(--acc);font-weight:700;}
+  .tw{overflow-x:auto;}
+  mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%;}
+  .divider{text-align:center;color:var(--hair);letter-spacing:1em;margin:46px 0;font-size:12px;}
+  .keybox{margin:30px 0;padding:20px 26px;border:1.5px solid var(--ink);background:#fcfefb;border-radius:2px;}
+  .keybox .lbl{font-size:11px;letter-spacing:.2em;color:var(--ink-soft);font-weight:700;margin-bottom:4px;}
+  .prob{margin:30px 0;padding:22px 26px 10px;border:1.5px dashed var(--acc);border-radius:2px;background:#eef6eb;}
+  .prob .lbl{font-size:11px;letter-spacing:.2em;color:var(--acc);font-weight:700;margin-bottom:10px;}
+  .prob ol{margin:0;padding-left:1.3em;} .prob li{margin:10px 0;}
+  details{margin-top:12px;font-size:14px;}
+  summary{cursor:pointer;color:var(--acc);font-weight:600;letter-spacing:.04em;}
+  details[open] summary{margin-bottom:8px;} .ans{color:#1f4f33;line-height:1.75;}
+  .record{margin:52px 0 8px;padding:30px 34px;border:1.5px solid var(--rule);border-radius:2px;background:linear-gradient(180deg,#fcfefb,#e8f1e5);}
+  .record h2{margin-top:0;} .record p:last-child{margin-bottom:0;}
+  .nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 0;}
+  .nav a{font-size:13px;color:var(--acc);text-decoration:none;padding:10px 16px;border:1px solid var(--rule);border-radius:3px;background:#eef6eb;font-weight:600;letter-spacing:.03em;}
+  .nav a:hover{background:#e2efdd;}
+  .foot{margin-top:56px;padding-top:20px;border-top:1px solid var(--rule);font-size:12px;color:var(--ink-soft);line-height:1.7;letter-spacing:.03em;}
+  .hint{max-width:770px;margin:18px auto 0;font-size:12.5px;color:#5a6a5e;text-align:center;letter-spacing:.05em;}
+  .toc a{color:var(--ink);text-decoration:none;display:block;padding:18px 22px;border:1px solid var(--rule);border-radius:3px;background:#fbfdfa;margin:14px 0;}
+  .toc a:hover{background:#eef6eb;}
+  .toc .no{font-size:12px;letter-spacing:.16em;color:var(--acc);font-weight:700;}
+  .toc .tt{font-size:20px;font-weight:600;display:block;margin:2px 0 4px;}
+  .toc .ds{font-size:14px;color:var(--ink-soft);line-height:1.75;display:block;}
+  .toc .hk{font-size:12.5px;color:var(--side);font-weight:700;display:block;margin-top:6px;}
+  @media print{
+    @page{size:A4;margin:18mm 16mm;}
+    body{background:#fff;font-size:11pt;line-height:1.72;}
+    .sheet{box-shadow:none;border:none;margin:0;max-width:none;padding:0;}
+    h1{font-size:24pt;} h1 .sub{font-size:12.5pt;}
+    h2{font-size:15pt;margin-top:24pt;break-after:avoid;}
+    .aside,.caveat,.calc,.keybox,.record,.prob,.fig,table.dt{break-inside:avoid;}
+    .controls,details,.no-print,.nav{display:none;}
+  }
+  @media (max-width:640px){ .sheet{padding:40px 16px 60px;margin:0;} h1{font-size:25px;} body{font-size:16px;} .controls label{min-width:100%;} }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="series"><span>進化は計算機</span><span class="ep">番外編 ⑧ ／ 実験と照らす</span></div>
+  <p class="eyebrow">物理は実験で決まる ── このシリーズの結果を、実際の測定に当ててみる</p>
+  <h1>実験と照らす
+    <span class="sub">三つの照合をした。<strong>中性子の寿命のボトル法とビーム法の食い違い</strong>は、ゼノン効果では説明できない（測定は自分が解像できる衣しか剥がせない）。<strong>超伝導量子ビットの読み出し</strong>は、番外編⑤の式が<em>近似なしで</em>成り立つ場で、具体的な予言が出せる。<strong>ES のベンチマーク</strong>では、第4回の「凍結」が変異の分布ではなく<em>幅の調整則</em>の性質だとわかった。</span>
+  </h1>
+  <div class="byline">
+    <span>道具：番外編⑤のゼノン、第4回の凍結、番外編①の繰り込み</span>
+    <span>フック式：\(\Gamma(\gamma_\varphi)=-2\,\mathrm{Im}\,\Sigma(\omega_q+i\gamma_\varphi)\)</span>
+  </div>
+
+  <h2><span class="n">01</span>中性子の寿命 ── ボトルとビームの 9 秒</h2>
+  <p>中性子の寿命には、測り方によって約 9 秒（1%）食い違う、という未解決の問題があります。容器に閉じ込めて残りを数える<strong>ボトル法</strong>では 878.4 秒、飛んでいる中性子から出る陽子を数える<strong>ビーム法</strong>では 887.7 秒です。ボトルの中の中性子は壁に当たり続けるので、「見張られている」と言えなくもない。番外編⑤のゼノン効果で説明できないか、確かめました。</p>
+  <ul>
+    <li><strong>符号は合う</strong>：中性子の崩壊の終状態の密度は、エネルギーの約 6.5 乗で急に増える。だから反ゼノン側（見張ると速く崩壊する）で、ボトルのほうが短い寿命になる向き。</li>
+    <li><strong>大きさは決まらない</strong>：1/τ の補正の係数を計算すると、終状態のエネルギーをどこで打ち切るかで何桁も変わる（3 MeV で打ち切ると 21 /MeV、12 MeV なら 1500 /MeV）。</li>
+  </ul>
+  <p>この打ち切り依存の意味は、番外編⑤で見たとおりです。1/τ の補正は「測定のたびに剥がされる仮想的な衣」── 繰り込み因子 Z ── の量でした。ところが、ボトルの壁と中性子の相互作用はエネルギー 100 neV 程度で、MeV のスケールの崩壊の衣を<strong>解像できない</strong>。測定が剥がせるのは、自分の解像度までの衣だけです。実効的な打ち切りが neV なら、補正は事実上ゼロになります。</p>
+  <div class="keybox">
+    <div class="lbl">結論 1</div>
+    <p style="margin:6px 0 0;">ゼノン効果では、中性子の寿命の食い違いは説明できない。1% の差を作るには、12 MeV で打ち切った見積もりでも、中性子を 10⁻¹⁶ 秒ごとに MeV の解像度で見張る必要がある。そして「測定は自分が解像できる衣しか剥がさない」── これは番外編①の繰り込みの層の言葉で、観測の効果を読み直したものです。</p>
+  </div>
+
+  <h2><span class="n">02</span>超伝導量子ビット ── 番外編⑤の式が厳密に成り立つ場</h2>
+  <p>Thorbeck ほか（2023）は、超伝導量子ビットを読み出し（見張り）ながら寿命を測り、読み出しを強くすると崩壊が速まる場合（反ゼノン）と遅くなる場合（ゼノン）の両方を観測しました。連続的な読み出しの効果は、幅 \(\gamma_\varphi\)（デフェーズ率）の<strong>ローレンツ型の窓</strong>です。ローレンツ型はコーシー分布そのものなので、彼らの式は</p>
+  <div class="calc">
+    <span class="tag">連続読み出しの下での崩壊率（近似なし）</span>
+    $$\Gamma(\gamma_\varphi)=\int\gamma_q(\omega)\,\frac{1}{\pi}\frac{\gamma_\varphi}{\gamma_\varphi^2+(\omega-\tilde\omega_q)^2}\,d\omega=-2\,\mathrm{Im}\,\Sigma(\tilde\omega_q+i\gamma_\varphi)$$
+    <p style="margin:10px 0 0;">番外編⑤では「長い間隔の近似」として出てきた関係が、連続読み出しでは<strong>厳密</strong>に成り立つ。z = γ_φ が、AdS の深さ（第3回）の役。</p>
+  </div>
+  <p>この形から、論文には書かれていない予言が出ます。崩壊率とエネルギーのずれ（Lamb シフト δ）は一つの解析関数の虚部と実部なので、</p>
+  <div class="calc">
+    <span class="tag">予言（弱い読み出しの傾き）</span>
+    $$\frac{d\Gamma}{d\gamma_\varphi}\Big|_{0}=-2\,\frac{d\delta}{d\omega}\qquad\Longrightarrow\qquad \text{反ゼノン}\iff\frac{d\delta}{d\omega}&lt;0$$
+    <p style="margin:10px 0 0;">周波数のずれ δ(ω) をラムゼー測定で測れば、それだけで「読み出しを強くしたとき、崩壊がどちら向きにどれだけ変わるか」がパラメータなしで決まる。</p>
+  </div>
+  <p>論文の欠陥（TLS）のパラメータ（結合 g/2π = 1.6 MHz、欠陥の寿命 103 ns、読み出し γ_φ/2π = 0.362 MHz）で計算すると：</p>
+  <div class="tw"><table class="dt">
+    <tr><th>量子ビットと欠陥の離調</th><th>Lamb シフト</th><th>崩壊率の変化（厳密）</th><th>傾きからの一次の予言</th><th></th></tr>
+    <tr><td>±11 MHz</td><td>∓232 kHz</td><td>1.460 倍</td><td>1.464 倍</td><td>反ゼノン</td></tr>
+    <tr><td>±3 MHz</td><td>∓800 kHz</td><td>1.370 倍</td><td>1.410 倍</td><td>反ゼノン</td></tr>
+    <tr><td>±0.5 MHz</td><td>∓1.51 MHz</td><td>0.809 倍</td><td>0.808 倍</td><td>ゼノン</td></tr>
+  </table></div>
+  <p>弱い読み出しでのゼノンと反ゼノンの境目は、Lamb シフトの傾きがゼロになる <strong>|Δ| = κ/2 = 0.77 MHz</strong>。これより欠陥に近いと、読み出しで寿命が延びます。</p>
+
+  <div class="fig">
+    <div class="cap">図：横軸は量子ビットと欠陥の離調（MHz）、縦軸は読み出しによる崩壊率の変化 Γ(γ_φ)/Γ_GR（対数）。緑：厳密、橙の破線：Lamb シフトの傾きだけから作った一次の予言。灰の帯がゼノン領域（|Δ| &lt; κ/2）</div>
+    <canvas id="cv" width="680" height="280"></canvas>
+    <div class="controls">
+      <label>読み出しの強さ γ_φ/2π（MHz）<span class="val" id="vg">0.362</span>
+        <input type="range" id="sg" min="1" max="100" step="1" value="36"></label>
+    </div>
+    <div class="readout" id="rd"></div>
+  </div>
+  <div class="caveat">
+    <span class="tag">照合の限界</span>
+    <p style="margin:0;">生データには触れていないので、これは<strong>実験との照合ではなく、照合のための予言</strong>です。読み出しには周波数を動かす AC シュタルク効果も伴うので（論文では ν_S/2π = 0.451 MHz）、実際の比較ではその分を差し引く必要があります。論文自身も、欠陥と強く結合した場合（−11 MHz の例）には Kofman–Kurizki の式が崩壊率を過小評価する、と報告しており、弱結合の外では上の表は成り立ちません。</p>
+  </div>
+
+  <h2><span class="n">03</span>ES のベンチマーク ── 凍結は、変異ではなく調整則の性質</h2>
+  <p>第4回では、コーシー変異の ES が谷の底に届かずに凍結することを見ました。では、実際の最適化問題でも、裾の重い変異は「脱出は得意だが精度が出ない」のか。10 次元の標準的なテスト関数で、変異の分布だけを入れ替えて比べました（幅の調整は分布によらない 1/5 成功則、4 万回の評価、15 回の中央値）。</p>
+  <div class="tw"><table class="dt">
+    <tr><th>関数</th><th>ガウス</th><th>t（ν = 3）</th><th>コーシー</th></tr>
+    <tr><td>sphere（単純な谷）</td><td>7×10⁻²⁵</td><td>5×10⁻²⁵</td><td>4×10⁻²⁵</td></tr>
+    <tr><td>Rosenbrock（曲がった谷）</td><td>2.8</td><td>3.1</td><td>3.7</td></tr>
+    <tr><td>Rastrigin（谷だらけ）</td><td>36.7</td><td>32.7</td><td><strong>31.8</strong></td></tr>
+    <tr><td>Ackley</td><td>1×10⁻¹²</td><td>9×10⁻¹³</td><td>8×10⁻¹³</td></tr>
+    <tr><td>Schwefel（だましの谷）</td><td>2330</td><td>2320</td><td>2290</td></tr>
+  </table></div>
+  <p><strong>予言の半分は外れました</strong>。単純な谷で、コーシーは凍結せず、ガウスと同じく 10⁻²⁵ まで収束しました。第4回の凍結は、幅を<em>フィッシャー情報の自然勾配で地形と連動させて</em>調整したときに起きる現象で、ふつうの成功則で幅を調整すれば起きません。谷だらけの関数で裾の重い変異が少し有利なことは予言どおりでしたが、その差は小さく、どの分布も大域的な最小には届いていません。</p>
+  <div class="keybox">
+    <div class="lbl">結論 3</div>
+    <p style="margin:6px 0 0;">第4回の「凍結」と保存量は、<strong>自然勾配 ES という特定の力学</strong>の性質で、変異の分布だけの性質ではない。実用の ES に持ち込むときは、どの調整則を使うかまで含めて言わなければならない。</p>
+  </div>
+
+  <div class="caveat">
+    <span class="tag">正直な線</span>
+    <p style="margin-top:0;">中性子の寿命の食い違い（ボトル 878.4 秒、ビーム 887.7 秒）、量子ビットの読み出しによるゼノン・反ゼノンと Kofman–Kurizki の式（Thorbeck–Xiao–Kamal–Govia 2023）、標準的なテスト関数と成功則は<strong>既知</strong>です。この回で新しく計算したのは、中性子への 1/τ 補正の評価と打ち切り依存、量子ビットでの「Lamb シフトの傾きから読み出しの効果を予言する」関係とその数値、変異の分布だけを変えたベンチマークです。</p>
+    <p style="margin-bottom:0;">中性子の「測定は解像できる衣しか剥がさない」は、物理的な議論で、厳密な計算ではありません。量子ビットの予言は論文のパラメータを使った模型計算で、生データとの比較はしていません。ベンチマークは一つの調整則と一つの次元での結果です。</p>
+  </div>
+
+  <div class="record">
+    <h2 style="border:none;"><span class="n">番外編⑧まとめ</span>当てられるもの、当てられないもの</h2>
+    <p>中性子の寿命の 1% の食い違いは、ゼノン効果では説明できない（符号は合うが、壁は MeV の衣を解像できない）。超伝導量子ビットの連続読み出しは、ゼノンの式が<strong>厳密に</strong> \(-2\,\mathrm{Im}\,\Sigma(\omega_q+i\gamma_\varphi)\) になる場で、Lamb シフトの傾きから読み出しの効果を予言できる（離調 11 MHz で 1.46 倍、境目は 0.77 MHz）。ES のベンチマークでは、凍結が変異ではなく自然勾配の調整則の性質だとわかった。</p>
+  </div>
+
+  <div class="nav">
+    <a href="shinka-matome.html">← 総まとめ</a>
+    <a href="index.html">目次へ</a>
+  </div>
+  <div class="foot">「進化は計算機」番外編⑧。中性子の寿命（PDG、UCNτ、ビーム法の測定）、Thorbeck–Xiao–Kamal–Govia（arXiv:2305.10508, 2023）、Rechenberg の 1/5 成功則、標準的なテスト関数によります。数値は research/n1_neutron.py・n2_qubit.py・b2_bench.py。</div>
+
+</div>
+<p class="hint no-print">印刷 / PDF 化：Ctrl+P。画面では読み出しの強さ（デフェーズ率 γ_φ）を動かすと、欠陥（TLS）の近くの量子ビットの崩壊率が、離調ごとに何倍になるかを描き直します。</p>
+<script>
+/* 共通：HiDPI canvas */
+function setupHiDPI(c){if(!c._w0){c._w0=c.width;c._h0=c.height;}var r=window.devicePixelRatio||1,w=c.clientWidth||c._w0,h=c._h0*w/c._w0;
+  c.width=Math.round(w*r);c.height=Math.round(h*r);var x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);return {ctx:x,w:w,h:h};}
+function randn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+</script>
+
+<script>
+(function(){
+  var cv=document.getElementById('cv'),sg=document.getElementById('sg'),vg=document.getElementById('vg'),rd=document.getElementById('rd');
+  var g=1.6,k=1/(103e-9)/(2*Math.PI*1e6); // MHz units (k = kappa/2π in MHz)
+  function sig(re,im){var a=re,b=im+k/2,d=a*a+b*b;return [g*g*a/d,-g*g*b/d];}
+  function draw(){
+    var gp=sg.value/100;vg.textContent=gp.toFixed(3);
+    var D=setupHiDPI(cv),c=D.ctx,w=D.w,h=D.h;c.clearRect(0,0,w,h);
+    var ml=44,mr=w-14,mt=14,mb=h-34,x0=-15,x1=15,y0=Math.log10(0.2),y1=Math.log10(5);
+    function X(x){return ml+(x-x0)/(x1-x0)*(mr-ml);}function Y(v){return mb-(Math.log10(Math.max(v,0.2))-y0)/(y1-y0)*(mb-mt);}
+    c.fillStyle='rgba(150,150,150,0.15)';c.fillRect(X(-k/2),mt,X(k/2)-X(-k/2),mb-mt);
+    c.font='11px sans-serif';c.fillStyle='#6a7a6e';c.strokeStyle='#dbe9d6';
+    [0.2,0.5,1,2,5].forEach(function(v){c.beginPath();c.moveTo(ml,Y(v));c.lineTo(mr,Y(v));c.stroke();c.fillText(v,ml-26,Y(v)+4);});
+    for(var x=-15;x<=15;x+=5){c.fillText(x,X(x)-6,mb+16);}
+    c.fillText('離調 Δ/2π（MHz）',(ml+mr)/2-40,h-4);
+    var ex=[],ln=[];for(var i=0;i<=600;i++){var x=x0+(x1-x0)*i/600;if(Math.abs(x)<1e-6)x=1e-6;
+      var GR=-2*sig(x,1e-6)[1],Gz=-2*sig(x,gp)[1];var hh=1e-4,dd=(sig(x+hh,1e-6)[0]-sig(x-hh,1e-6)[0])/(2*hh);
+      ex.push([x,Gz/GR]);ln.push([x,1-2*dd*gp/GR]);}
+    function line(a,col,dash,lw){c.strokeStyle=col;c.lineWidth=lw;c.setLineDash(dash);c.beginPath();a.forEach(function(p,i){var xx=X(p[0]),yy=Y(p[1]);i?c.lineTo(xx,yy):c.moveTo(xx,yy);});c.stroke();c.setLineDash([]);}
+    line(ln,'#d08a2e',[5,4],1.8);line(ex,'#2f8a55',[],2.8);
+    c.strokeStyle='#999';c.beginPath();c.moveTo(ml,Y(1));c.lineTo(mr,Y(1));c.stroke();
+    var x=11,GR=-2*sig(x,1e-6)[1],Gz=-2*sig(x,gp)[1];
+    rd.textContent='γ_φ/2π = '+gp.toFixed(3)+' MHz：離調 11 MHz で崩壊率 '+(Gz/GR).toFixed(2)+' 倍（反ゼノン）、0.5 MHz で '+(-2*sig(0.5,gp)[1]/(-2*sig(0.5,1e-6)[1])).toFixed(2)+' 倍。境目 |Δ| = κ/2 = '+(k/2).toFixed(2)+' MHz（弱い読み出しの極限での値）';
+  }
+  sg.addEventListener('input',draw);window.addEventListener('resize',draw);draw();
+})();
+</script>
+
+</body>
+</html>
