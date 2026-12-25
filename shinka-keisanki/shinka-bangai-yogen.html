@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>予言のリスト ── 当たるか外れるか、これから決まること ｜ 進化は計算機 番外編⑨</title>
+<script>
+  window.MathJax = { tex:{inlineMath:[['\\(','\\)']],displayMath:[['$$','$$']]}, svg:{fontCache:'global'} };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" id="MathJax-script"></script>
+<style>
+  :root{
+    --ink:#16211a; --ink-soft:#4a5a4f;
+    --paper:#f1f6ef; --paper-edge:#d6e4d2;   /* 緑の紙：進化・集団 */
+    --side:#2f5a3c; --side-bg:#e5efe2;
+    --warn:#8a4b2f;
+    --calc:#2a6a45; --calc-bg:#e5efe2;
+    --rule:#cfe0ca; --hair:#a9c9a2;
+    --acc:#2f8a55;
+    --grid:#dbe9d6;
+    --c1:#c0603a; --c2:#2f6fb0; --c3:#2f8a55; --c4:#8a5cb0;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0;background:var(--paper-edge);color:var(--ink);
+    font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho",'Noto Serif JP',serif;
+    line-height:1.92;font-size:17px;letter-spacing:.01em;}
+  .sheet{max-width:770px;margin:32px auto;background:var(--paper);
+    padding:64px 70px 90px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 20px 60px rgba(0,0,0,.10);
+    border:1px solid var(--paper-edge);}
+  .sans,.series,.eyebrow,.byline,h2 .n,.aside,.caveat,.calc .tag,.fig .cap,.controls,.readout,.legend,table.dt,.keybox .lbl,.prob .lbl,details,.nav a,.foot,.hint,.btn{
+    font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",'Noto Sans JP',sans-serif;}
+  .series{font-size:12px;letter-spacing:.3em;color:var(--acc);margin:0 0 6px;font-weight:700;
+    display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;}
+  .series .ep{color:var(--ink-soft);letter-spacing:.14em;font-weight:600;font-size:11.5px;}
+  .eyebrow{font-size:12px;letter-spacing:.16em;color:var(--side);margin:0 0 22px;font-weight:600;}
+  h1{font-size:34px;line-height:1.3;margin:0 0 8px;font-weight:600;letter-spacing:.02em;}
+  h1 .sub{display:block;font-size:18px;color:var(--ink-soft);font-weight:400;margin-top:14px;letter-spacing:.05em;line-height:1.7;}
+  .byline{font-size:12.5px;color:var(--ink-soft);letter-spacing:.06em;margin-top:26px;padding-top:18px;
+    border-top:2px solid var(--ink);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+  h2{font-size:23px;font-weight:600;margin:54px 0 4px;letter-spacing:.03em;line-height:1.42;}
+  h2 .n{color:var(--acc);font-size:13.5px;letter-spacing:.12em;display:block;margin-bottom:3px;font-weight:600;}
+  h3{font-size:17px;font-weight:600;margin:28px 0 2px;letter-spacing:.02em;}
+  p{margin:15px 0;}
+  .lead{font-size:19px;line-height:1.85;}
+  em{font-style:normal;background:linear-gradient(transparent 62%, #c5e2bf 62%);padding:0 .05em;}
+  strong{font-weight:600;}
+  .aside{margin:24px 0;background:var(--side-bg);border-left:3px solid var(--side);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#1f3a28;}
+  .aside .tag,.caveat .tag,.calc .tag{display:block;font-size:11px;letter-spacing:.2em;font-weight:700;margin-bottom:7px;}
+  .aside .tag{color:var(--side);}
+  .caveat{margin:24px 0;background:#f6ede4;border-left:3px solid var(--warn);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#3f2a1c;}
+  .caveat .tag{color:var(--warn);}
+  .calc{margin:26px 0;background:var(--calc-bg);border:1px solid #c9dfc3;border-left:3px solid var(--calc);padding:18px 24px 8px;border-radius:2px;}
+  .calc .tag{color:var(--calc);}
+  .fig{margin:26px 0;padding:18px 20px 20px;background:#f8fbf7;border:1px solid var(--rule);border-radius:4px;}
+  .fig .cap{font-size:12.5px;color:var(--ink-soft);margin-bottom:10px;letter-spacing:.03em;}
+  .fig canvas{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--grid);border-radius:2px;touch-action:none;}
+  .controls{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:14px;font-size:13px;color:var(--ink-soft);}
+  .controls label{display:flex;flex-direction:column;gap:4px;min-width:220px;flex:1;}
+  .controls .val{color:var(--acc);font-weight:700;}
+  input[type=range]{width:100%;accent-color:var(--acc);}
+  .btn{font-size:13px;color:var(--acc);background:#eef6eb;border:1px solid var(--rule);border-radius:3px;padding:8px 14px;cursor:pointer;font-weight:600;}
+  .btn:hover{background:#e2efdd;}
+  .readout{font-size:13.5px;margin-top:10px;padding:9px 13px;border-radius:3px;font-weight:600;line-height:1.6;background:#e5efe2;color:#245c3a;}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--ink-soft);margin-top:8px;}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .swatch{width:12px;height:12px;border-radius:50%;display:inline-block;}
+  table.dt{width:100%;border-collapse:collapse;margin:22px 0;font-size:13.5px;}
+  table.dt th,table.dt td{border:1px solid var(--rule);padding:9px 12px;text-align:left;line-height:1.6;vertical-align:top;}
+  table.dt th{background:var(--side-bg);color:var(--side);font-weight:700;letter-spacing:.04em;font-size:12.5px;}
+  table.dt td .g{color:var(--acc);font-weight:700;}
+  .tw{overflow-x:auto;}
+  mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%;}
+  .divider{text-align:center;color:var(--hair);letter-spacing:1em;margin:46px 0;font-size:12px;}
+  .keybox{margin:30px 0;padding:20px 26px;border:1.5px solid var(--ink);background:#fcfefb;border-radius:2px;}
+  .keybox .lbl{font-size:11px;letter-spacing:.2em;color:var(--ink-soft);font-weight:700;margin-bottom:4px;}
+  .prob{margin:30px 0;padding:22px 26px 10px;border:1.5px dashed var(--acc);border-radius:2px;background:#eef6eb;}
+  .prob .lbl{font-size:11px;letter-spacing:.2em;color:var(--acc);font-weight:700;margin-bottom:10px;}
+  .prob ol{margin:0;padding-left:1.3em;} .prob li{margin:10px 0;}
+  details{margin-top:12px;font-size:14px;}
+  summary{cursor:pointer;color:var(--acc);font-weight:600;letter-spacing:.04em;}
+  details[open] summary{margin-bottom:8px;} .ans{color:#1f4f33;line-height:1.75;}
+  .record{margin:52px 0 8px;padding:30px 34px;border:1.5px solid var(--rule);border-radius:2px;background:linear-gradient(180deg,#fcfefb,#e8f1e5);}
+  .record h2{margin-top:0;} .record p:last-child{margin-bottom:0;}
+  .nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 0;}
+  .nav a{font-size:13px;color:var(--acc);text-decoration:none;padding:10px 16px;border:1px solid var(--rule);border-radius:3px;background:#eef6eb;font-weight:600;letter-spacing:.03em;}
+  .nav a:hover{background:#e2efdd;}
+  .foot{margin-top:56px;padding-top:20px;border-top:1px solid var(--rule);font-size:12px;color:var(--ink-soft);line-height:1.7;letter-spacing:.03em;}
+  .hint{max-width:770px;margin:18px auto 0;font-size:12.5px;color:#5a6a5e;text-align:center;letter-spacing:.05em;}
+  .toc a{color:var(--ink);text-decoration:none;display:block;padding:18px 22px;border:1px solid var(--rule);border-radius:3px;background:#fbfdfa;margin:14px 0;}
+  .toc a:hover{background:#eef6eb;}
+  .toc .no{font-size:12px;letter-spacing:.16em;color:var(--acc);font-weight:700;}
+  .toc .tt{font-size:20px;font-weight:600;display:block;margin:2px 0 4px;}
+  .toc .ds{font-size:14px;color:var(--ink-soft);line-height:1.75;display:block;}
+  .toc .hk{font-size:12.5px;color:var(--side);font-weight:700;display:block;margin-top:6px;}
+  @media print{
+    @page{size:A4;margin:18mm 16mm;}
+    body{background:#fff;font-size:11pt;line-height:1.72;}
+    .sheet{box-shadow:none;border:none;margin:0;max-width:none;padding:0;}
+    h1{font-size:24pt;} h1 .sub{font-size:12.5pt;}
+    h2{font-size:15pt;margin-top:24pt;break-after:avoid;}
+    .aside,.caveat,.calc,.keybox,.record,.prob,.fig,table.dt{break-inside:avoid;}
+    .controls,details,.no-print,.nav{display:none;}
+  }
+  @media (max-width:640px){ .sheet{padding:40px 16px 60px;margin:0;} h1{font-size:25px;} body{font-size:16px;} .controls label{min-width:100%;} }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="series"><span>進化は計算機</span><span class="ep">番外編 ⑨ ／ 予言のリスト</span></div>
+  <p class="eyebrow">物理は当てて決まる ── このシリーズから出せる、検証可能な予言</p>
+  <h1>予言のリスト
+    <span class="sub">シリーズの道具から、<strong>まだ測られていない量</strong>の予言を四つ作った。ニュートリノの質量²の比（JUNO が数年で決着）、量子ビットの読み出しによる周波数のずれ、ボルツマン重みの選択の上限 1/e（MPPI などの制御法）、そして中性子の寿命の食い違いについての否定的な予言。</span>
+  </h1>
+  <div class="byline">
+    <span>道具：番外編②の Koide、⑤⑧のゼノン、第2回の REM</span>
+    <span>フック式：\(\Delta m^2_{21}/\Delta m^2_{31}=0.03084\)</span>
+  </div>
+
+  <p class="lead">番外編⑧で「物理は当てて決まる」と書きました。この回では、シリーズの道具から<em>数字つき</em>の予言を作り、どの実験で白黒がつくかまで書きます。予言の中には、すでに少し旗色が悪いものもあります。それも含めて残します。</p>
+
+  <h2><span class="n">01</span>予言 1：ニュートリノの質量²の比（Koide–Brannen）</h2>
+  <p>番外編②で、荷電レプトンの質量が \(\sqrt{m_i}=\mu(1+\sqrt2\cos(\delta+2\pi i/3))\)、\(\delta=2/9\) でほぼ決まることを見ました。Brannen は、ニュートリノも同じ形で、角度だけが \(\delta_\nu=2/9+\pi/12\) だと提案しています。この形は、全体の大きさ μ を除けば<strong>パラメータが一つも残らない</strong>ので、振動実験の比を予言します。</p>
+  <div class="calc">
+    <span class="tag">予言</span>
+    $$\frac{\Delta m^2_{21}}{\Delta m^2_{31}}=0.03084,\qquad m_1=0.38,\ m_2=8.8,\ m_3=50.2\ \text{meV},\qquad \sum m_\nu=0.0594\ \text{eV}$$
+  </div>
+  <div class="tw"><table class="dt">
+    <tr><th>データ</th><th>Δm²₂₁/Δm²₃₁</th><th>予言とのずれ</th></tr>
+    <tr><td>NuFIT（JUNO 以前）</td><td>0.02950 ± 0.00090</td><td>1.5σ</td></tr>
+    <tr><td>JUNO 最初の結果（59 日、Δm²₂₁ = 7.50 ± 0.12）</td><td>0.02982 ± 0.00058</td><td>1.8σ</td></tr>
+    <tr><td>JUNO の最終精度（Δm²₂₁ 0.3%、Δm²₃₁ 0.2% のとき）</td><td>誤差 ~0.00011</td><td>中心値が今のままなら <strong>約 9σ で否定</strong></td></tr>
+  </table></div>
+  <p>JUNO は 2025 年に測定を始め、数年で最終精度に近づきます。<strong>この予言は、数年以内に当たりか外れかが決まります</strong>。今の旗色はやや悪い（1.8σ）。必要な角度は 0.4778 で、Brannen の 0.4840 との差は 0.006 です。</p>
+
+  <h2><span class="n">02</span>予言 2：量子ビットの読み出しと周波数のずれ</h2>
+  <p>番外編⑧で、連続読み出しの下での量子ビットの崩壊率が、自己エネルギー Σ を \(\omega+i\gamma_\varphi\) で評価したものになることを見ました。崩壊率 Γ と周波数のずれ δ は一つの解析関数の虚部と実部なので、Cauchy–Riemann の関係から<strong>二つの予言</strong>が出ます。</p>
+  <div class="calc">
+    <span class="tag">予言（弱い読み出し、AC シュタルク効果を除いた部分）</span>
+    $$\frac{d\Gamma}{d\gamma_\varphi}=-2\,\frac{d\delta}{d\omega},\qquad \frac{d\delta}{d\gamma_\varphi}=+\frac12\,\frac{d\Gamma}{d\omega}$$
+    <p style="margin:10px 0 0;">一つ目：周波数のずれの<strong>傾き</strong>から、読み出しで寿命が延びるか縮むかがわかる。二つ目：T1 スペクトルの<strong>傾き</strong>から、読み出しで周波数がどちらへどれだけ動くかがわかる。どちらもパラメータなし。</p>
+  </div>
+  <p>欠陥（TLS）の近くの量子ビット（Thorbeck ほか 2023 のパラメータ）での数値例：</p>
+  <div class="tw"><table class="dt">
+    <tr><th>欠陥からの離調</th><th>崩壊率の変化（γ_φ/2π = 0.362 MHz）</th><th>欠陥による周波数の引き込み</th><th>読み出しでの変化</th></tr>
+    <tr><td>−11 MHz</td><td>1.46 倍</td><td>−232 kHz</td><td>+1.3 kHz</td></tr>
+    <tr><td>−3 MHz</td><td>1.37 倍</td><td>−800 kHz</td><td>+54 kHz</td></tr>
+    <tr><td>−1 MHz</td><td>──</td><td>−1603 kHz</td><td><strong>+484 kHz</strong></td></tr>
+    <tr><td>−0.5 MHz</td><td>0.81 倍</td><td>−1511 kHz</td><td><strong>+679 kHz</strong></td></tr>
+  </table></div>
+  <p>欠陥の近くでは、読み出しによって欠陥の「引き込み」が数百 kHz 弱まるはずです。AC シュタルク効果は欠陥がなくても起きる一様なずれなので、離調を変えて比べれば分離できます。</p>
+
+  <h2><span class="n">03</span>予言 3：ボルツマン重みの選択は、最適の 1/e が上限</h2>
+  <p>第2回で、重み \(w\propto e^{-\beta L}\) の ES は、選択の強さ \(b=\beta\sigma|\nabla L|\) が 1 のときに最も速く進み、その進み方は \(N/(2e)\) だと計算しました。一方、重みを適応度に<em>比例</em>させる（悪いものには負の重み）最適な線形の重みでは \(N/2\)。つまり</p>
+  <div class="calc">
+    <span class="tag">予言（高次元の極限）</span>
+    $$\frac{\varphi^*_{\rm Boltzmann}}{\varphi^*_{\rm optimal}}=b^2e^{-b^2}\ \le\ \frac1e\approx0.368\qquad(b=1\text{ で等号、つまり温度＝コストの標準偏差})$$
+  </div>
+  <p>高次元の極限を有限の N のまま厳密にモンテカルロで計算すると、b = 1 での比は N = 10 で 0.396、100 で 0.377、1000 で 0.368、10000 で 0.366 と、<strong>1/e に収束</strong>しました。N が小さいと最適な b は大きい側にずれます（N = 10 で b ≈ 1.5）。</p>
+  <div class="fig">
+    <div class="cap">図：横軸は選択の強さ b、縦軸は最適な線形の重みに対する効率。黒の線は高次元・大集団の理論 \(b^2e^{-b^2}\)、点は有限の N での厳密なモンテカルロ。点線が 1/e</div>
+    <canvas id="cv" width="680" height="280"></canvas>
+    <div class="controls">
+      <label>集団の大きさ N<span class="val" id="vn">100</span>
+        <input type="range" id="sn" min="0" max="3" step="1" value="1"></label>
+    </div>
+    <div class="readout" id="rd"></div>
+  </div>
+  <p>この形の重みは、ロボットの制御で広く使われる <strong>MPPI</strong>（モデル予測経路積分制御）や、ソフトマックス重みのクロスエントロピー法の中心にあります。予言は二つです：<em>温度 λ はサンプルのコストの標準偏差に合わせるのが最適</em>（b = 1）、そして<em>どう温度を調整しても、線形の重みの 1/e を超えない</em>。番外編⑥で見たように、MPPI は経路積分そのものを ES として計算する方法なので、シリーズの線がここで制御工学につながります。</p>
+  <div class="caveat">
+    <span class="tag">未解決</span>
+    <p style="margin:0;">有限の次元（d = 4000、N = 100）で実際に ES を走らせると、比は 0.51 になり、1/e から離れました。曲率から来る適応度のノイズを入れた模型は、最適な重みの側（31.3 と 31.4）は再現しましたが、ボルツマン重みの側（11.8 と 15.9）は再現できていません。有限次元での補正はまだわかっていません。</p>
+  </div>
+
+  <h2><span class="n">04</span>予言 4（否定的）：中性子の寿命の食い違いは、観測の効果ではない</h2>
+  <p>番外編⑧の結論を、予言の形で書いておきます。ボトル法とビーム法の 1% の差は、ゼノン型の「見張りの効果」では説明できません。壁との相互作用（~100 neV）は MeV の崩壊の衣を解像しないので、補正は事実上ゼロ。したがって、<strong>壁の材質や衝突の頻度を変えても、ボトル法の寿命は変わらない</strong>、と予言します。実際、壁の物質や閉じ込め方（物質の壁と磁気の壁）を変えたボトル法どうしは、互いによく一致しています。食い違いの原因は、ビーム法の系統誤差か、新しい崩壊のしかた（暗黒物質への崩壊など）のどちらかにあるはずです。</p>
+
+  <h2><span class="n">05</span>一覧</h2>
+  <div class="tw"><table class="dt">
+    <tr><th>予言</th><th>数字</th><th>決着をつける実験</th><th>今の状況</th></tr>
+    <tr><td>Koide–Brannen のニュートリノ</td><td>Δm²₂₁/Δm²₃₁ = 0.03084、Σm_ν = 0.059 eV</td><td>JUNO（数年）、宇宙論</td><td>1.8σ の緊張</td></tr>
+    <tr><td>読み出しと寿命</td><td>dΓ/dγ_φ = −2 dδ/dω</td><td>超伝導量子ビット（今の装置で可能）</td><td>未検証</td></tr>
+    <tr><td>読み出しと周波数</td><td>dδ/dγ_φ = ½ dΓ/dω、欠陥の近くで数百 kHz</td><td>同上</td><td>未検証</td></tr>
+    <tr><td>ボルツマン選択の上限</td><td>最大 1/e、温度＝コストの標準偏差</td><td>MPPI・CEM の数値実験</td><td>極限は確認、有限次元は未解決</td></tr>
+    <tr><td>中性子の寿命</td><td>壁を変えてもボトルの寿命は変わらない</td><td>UCN 貯蔵実験</td><td>既存のデータと整合</td></tr>
+    <tr><td>Koide の極質量</td><td>K = 2/3 は走る質量では 1.2×10⁻³ 崩れる</td><td>τ の質量の精密測定</td><td>整合（m_τ の予言 1776.97 MeV）</td></tr>
+  </table></div>
+
+  <div class="caveat">
+    <span class="tag">正直な線</span>
+    <p style="margin-top:0;">Brannen のニュートリノの提案（2006 年ごろ）はこのシリーズのものではなく、ここでしたのは最新のデータ（JUNO の最初の結果）との比較と、決着に必要な精度の見積もりです。量子ビットの二つの関係は Kramers–Kronig（Cauchy–Riemann）の帰結で、物理としては予想しやすいものですが、読み出しの実験の文脈で書かれているのは見つけていません。ボルツマン重みの効率 \(b^2e^{-b^2}\) と上限 1/e は第2回の計算の帰結で、同じ形が ES の文献にあるかは確かめきれていません。</p>
+    <p style="margin-bottom:0;">中性子の「壁を変えても変わらない」は、既存の実験がほぼ示していることの言い直しで、新しい情報は少ない予言です。</p>
+  </div>
+
+  <div class="record">
+    <h2 style="border:none;"><span class="n">番外編⑨まとめ</span>当たるか外れるかは、これから決まる</h2>
+    <p>Koide–Brannen の形はニュートリノの質量²の比 0.03084 を予言し、JUNO の最初の結果と 1.8σ の緊張にある ── 数年で決着する。量子ビットでは、周波数のずれの傾きから読み出しによる寿命の変化が、T1 スペクトルの傾きから読み出しによる周波数の変化が、パラメータなしで決まる。ボルツマン重みの選択は最適な重みの 1/e が上限で、温度はコストの標準偏差に合わせるのがよい（高次元の極限で確認、有限次元は未解決）。</p>
+  </div>
+
+  <div class="nav">
+    <a href="shinka-bangai-jikken.html">← 番外編⑧：実験と照らす</a>
+    <a href="index.html">目次へ</a>
+  </div>
+  <div class="foot">「進化は計算機」番外編⑨。Brannen（2006）、JUNO の最初の結果（2025、Δm²₂₁ = (7.50 ± 0.12)×10⁻⁵ eV²）、NuFIT、Thorbeck ほか（2023）、MPPI（Williams ほか 2016–17）によります。数値は research/k2_brannen_nu.py・n3_qubit_shift.py・e4_boltzmann_ceiling.py・e5_ceiling_mc.py。</div>
+
+</div>
+<p class="hint no-print">印刷 / PDF 化：Ctrl+P。画面では集団の大きさ N を動かすと、ボルツマン重みの選択の強さ b ごとの効率（最適な重みに対する比）を、厳密なモンテカルロの結果で描き直します。</p>
+<script>
+/* 共通：HiDPI canvas */
+function setupHiDPI(c){if(!c._w0){c._w0=c.width;c._h0=c.height;}var r=window.devicePixelRatio||1,w=c.clientWidth||c._w0,h=c._h0*w/c._w0;
+  c.width=Math.round(w*r);c.height=Math.round(h*r);var x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);return {ctx:x,w:w,h:h};}
+function randn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+</script>
+
+<script>
+(function(){
+  var MC={10:[[0.5,0.192],[1,0.396],[1.5,0.443],[2,0.435]],100:[[0.5,0.192],[1,0.377],[1.5,0.326],[2,0.244]],1000:[[0.5,0.195],[1,0.368],[1.5,0.254],[2,0.129]],10000:[[0.5,0.196],[1,0.366],[1.5,0.239],[2,0.086]]};
+  var Ns=[10,100,1000,10000];
+  var cv=document.getElementById('cv'),sn=document.getElementById('sn'),vn=document.getElementById('vn'),rd=document.getElementById('rd');
+  function draw(){
+    var N=Ns[+sn.value];vn.textContent=N;
+    var d=setupHiDPI(cv),c=d.ctx,w=d.w,h=d.h;c.clearRect(0,0,w,h);
+    var ml=44,mr=w-14,mt=14,mb=h-34,b0=0,b1=3,y1=0.5;
+    function X(b){return ml+(b-b0)/(b1-b0)*(mr-ml);}function Y(v){return mb-v/y1*(mb-mt);}
+    c.font='11px sans-serif';c.fillStyle='#6a7a6e';c.strokeStyle='#dbe9d6';
+    for(var v=0;v<=0.5;v+=0.1){c.beginPath();c.moveTo(ml,Y(v));c.lineTo(mr,Y(v));c.stroke();c.fillText(v.toFixed(1),ml-26,Y(v)+4);}
+    for(var b=0;b<=3;b+=0.5){c.fillText(b.toFixed(1),X(b)-8,mb+16);}
+    c.fillText('選択の強さ b',(ml+mr)/2-30,h-4);
+    c.strokeStyle='#c0603a';c.setLineDash([4,4]);c.beginPath();c.moveTo(ml,Y(1/Math.E));c.lineTo(mr,Y(1/Math.E));c.stroke();c.setLineDash([]);
+    c.fillStyle='#c0603a';c.fillText('1/e',mr-24,Y(1/Math.E)-5);
+    c.strokeStyle='#333';c.lineWidth=2;c.beginPath();for(var i=0;i<=300;i++){var b=b1*i/300,v=b*b*Math.exp(-b*b);i?c.lineTo(X(b),Y(v)):c.moveTo(X(b),Y(v));}c.stroke();
+    var pts=MC[N];c.fillStyle='#2f8a55';pts.forEach(function(p){c.beginPath();c.arc(X(p[0]),Y(p[1]),6,0,7);c.fill();});
+    var best=pts.reduce(function(a,p){return p[1]>a[1]?p:a;});
+    rd.textContent='N = '+N+'：最も効率がよいのは b ≈ '+best[0]+'（比 '+best[1].toFixed(3)+'）。N が大きいほど、点は理論曲線に近づき、最大値は 1/e = 0.368 へ';
+  }
+  sn.addEventListener('input',draw);window.addEventListener('resize',draw);draw();
+})();
+</script>
+
+</body>
+</html>
