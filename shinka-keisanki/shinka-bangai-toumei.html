@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>透明は、いちばん安い計算 ── 水とガラスはなぜ透けるのか ｜ 進化は計算機 番外編③</title>
+<script>
+  window.MathJax = { tex:{inlineMath:[['\\(','\\)']],displayMath:[['$$','$$']]}, svg:{fontCache:'global'} };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" id="MathJax-script"></script>
+<style>
+  :root{
+    --ink:#16211a; --ink-soft:#4a5a4f;
+    --paper:#f1f6ef; --paper-edge:#d6e4d2;   /* 緑の紙：進化・集団 */
+    --side:#2f5a3c; --side-bg:#e5efe2;
+    --warn:#8a4b2f;
+    --calc:#2a6a45; --calc-bg:#e5efe2;
+    --rule:#cfe0ca; --hair:#a9c9a2;
+    --acc:#2f8a55;
+    --grid:#dbe9d6;
+    --c1:#c0603a; --c2:#2f6fb0; --c3:#2f8a55; --c4:#8a5cb0;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0;background:var(--paper-edge);color:var(--ink);
+    font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho",'Noto Serif JP',serif;
+    line-height:1.92;font-size:17px;letter-spacing:.01em;}
+  .sheet{max-width:770px;margin:32px auto;background:var(--paper);
+    padding:64px 70px 90px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 20px 60px rgba(0,0,0,.10);
+    border:1px solid var(--paper-edge);}
+  .sans,.series,.eyebrow,.byline,h2 .n,.aside,.caveat,.calc .tag,.fig .cap,.controls,.readout,.legend,table.dt,.keybox .lbl,.prob .lbl,details,.nav a,.foot,.hint,.btn{
+    font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",'Noto Sans JP',sans-serif;}
+  .series{font-size:12px;letter-spacing:.3em;color:var(--acc);margin:0 0 6px;font-weight:700;
+    display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;}
+  .series .ep{color:var(--ink-soft);letter-spacing:.14em;font-weight:600;font-size:11.5px;}
+  .eyebrow{font-size:12px;letter-spacing:.16em;color:var(--side);margin:0 0 22px;font-weight:600;}
+  h1{font-size:34px;line-height:1.3;margin:0 0 8px;font-weight:600;letter-spacing:.02em;}
+  h1 .sub{display:block;font-size:18px;color:var(--ink-soft);font-weight:400;margin-top:14px;letter-spacing:.05em;line-height:1.7;}
+  .byline{font-size:12.5px;color:var(--ink-soft);letter-spacing:.06em;margin-top:26px;padding-top:18px;
+    border-top:2px solid var(--ink);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+  h2{font-size:23px;font-weight:600;margin:54px 0 4px;letter-spacing:.03em;line-height:1.42;}
+  h2 .n{color:var(--acc);font-size:13.5px;letter-spacing:.12em;display:block;margin-bottom:3px;font-weight:600;}
+  h3{font-size:17px;font-weight:600;margin:28px 0 2px;letter-spacing:.02em;}
+  p{margin:15px 0;}
+  .lead{font-size:19px;line-height:1.85;}
+  em{font-style:normal;background:linear-gradient(transparent 62%, #c5e2bf 62%);padding:0 .05em;}
+  strong{font-weight:600;}
+  .aside{margin:24px 0;background:var(--side-bg);border-left:3px solid var(--side);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#1f3a28;}
+  .aside .tag,.caveat .tag,.calc .tag{display:block;font-size:11px;letter-spacing:.2em;font-weight:700;margin-bottom:7px;}
+  .aside .tag{color:var(--side);}
+  .caveat{margin:24px 0;background:#f6ede4;border-left:3px solid var(--warn);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#3f2a1c;}
+  .caveat .tag{color:var(--warn);}
+  .calc{margin:26px 0;background:var(--calc-bg);border:1px solid #c9dfc3;border-left:3px solid var(--calc);padding:18px 24px 8px;border-radius:2px;}
+  .calc .tag{color:var(--calc);}
+  .fig{margin:26px 0;padding:18px 20px 20px;background:#f8fbf7;border:1px solid var(--rule);border-radius:4px;}
+  .fig .cap{font-size:12.5px;color:var(--ink-soft);margin-bottom:10px;letter-spacing:.03em;}
+  .fig canvas{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--grid);border-radius:2px;touch-action:none;}
+  .controls{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:14px;font-size:13px;color:var(--ink-soft);}
+  .controls label{display:flex;flex-direction:column;gap:4px;min-width:220px;flex:1;}
+  .controls .val{color:var(--acc);font-weight:700;}
+  input[type=range]{width:100%;accent-color:var(--acc);}
+  .btn{font-size:13px;color:var(--acc);background:#eef6eb;border:1px solid var(--rule);border-radius:3px;padding:8px 14px;cursor:pointer;font-weight:600;}
+  .btn:hover{background:#e2efdd;}
+  .readout{font-size:13.5px;margin-top:10px;padding:9px 13px;border-radius:3px;font-weight:600;line-height:1.6;background:#e5efe2;color:#245c3a;}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--ink-soft);margin-top:8px;}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .swatch{width:12px;height:12px;border-radius:50%;display:inline-block;}
+  table.dt{width:100%;border-collapse:collapse;margin:22px 0;font-size:13.5px;}
+  table.dt th,table.dt td{border:1px solid var(--rule);padding:9px 12px;text-align:left;line-height:1.6;vertical-align:top;}
+  table.dt th{background:var(--side-bg);color:var(--side);font-weight:700;letter-spacing:.04em;font-size:12.5px;}
+  table.dt td .g{color:var(--acc);font-weight:700;}
+  .tw{overflow-x:auto;}
+  mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%;}
+  .divider{text-align:center;color:var(--hair);letter-spacing:1em;margin:46px 0;font-size:12px;}
+  .keybox{margin:30px 0;padding:20px 26px;border:1.5px solid var(--ink);background:#fcfefb;border-radius:2px;}
+  .keybox .lbl{font-size:11px;letter-spacing:.2em;color:var(--ink-soft);font-weight:700;margin-bottom:4px;}
+  .prob{margin:30px 0;padding:22px 26px 10px;border:1.5px dashed var(--acc);border-radius:2px;background:#eef6eb;}
+  .prob .lbl{font-size:11px;letter-spacing:.2em;color:var(--acc);font-weight:700;margin-bottom:10px;}
+  .prob ol{margin:0;padding-left:1.3em;} .prob li{margin:10px 0;}
+  details{margin-top:12px;font-size:14px;}
+  summary{cursor:pointer;color:var(--acc);font-weight:600;letter-spacing:.04em;}
+  details[open] summary{margin-bottom:8px;} .ans{color:#1f4f33;line-height:1.75;}
+  .record{margin:52px 0 8px;padding:30px 34px;border:1.5px solid var(--rule);border-radius:2px;background:linear-gradient(180deg,#fcfefb,#e8f1e5);}
+  .record h2{margin-top:0;} .record p:last-child{margin-bottom:0;}
+  .nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 0;}
+  .nav a{font-size:13px;color:var(--acc);text-decoration:none;padding:10px 16px;border:1px solid var(--rule);border-radius:3px;background:#eef6eb;font-weight:600;letter-spacing:.03em;}
+  .nav a:hover{background:#e2efdd;}
+  .foot{margin-top:56px;padding-top:20px;border-top:1px solid var(--rule);font-size:12px;color:var(--ink-soft);line-height:1.7;letter-spacing:.03em;}
+  .hint{max-width:770px;margin:18px auto 0;font-size:12.5px;color:#5a6a5e;text-align:center;letter-spacing:.05em;}
+  .toc a{color:var(--ink);text-decoration:none;display:block;padding:18px 22px;border:1px solid var(--rule);border-radius:3px;background:#fbfdfa;margin:14px 0;}
+  .toc a:hover{background:#eef6eb;}
+  .toc .no{font-size:12px;letter-spacing:.16em;color:var(--acc);font-weight:700;}
+  .toc .tt{font-size:20px;font-weight:600;display:block;margin:2px 0 4px;}
+  .toc .ds{font-size:14px;color:var(--ink-soft);line-height:1.75;display:block;}
+  .toc .hk{font-size:12.5px;color:var(--side);font-weight:700;display:block;margin-top:6px;}
+  @media print{
+    @page{size:A4;margin:18mm 16mm;}
+    body{background:#fff;font-size:11pt;line-height:1.72;}
+    .sheet{box-shadow:none;border:none;margin:0;max-width:none;padding:0;}
+    h1{font-size:24pt;} h1 .sub{font-size:12.5pt;}
+    h2{font-size:15pt;margin-top:24pt;break-after:avoid;}
+    .aside,.caveat,.calc,.keybox,.record,.prob,.fig,table.dt{break-inside:avoid;}
+    .controls,details,.no-print,.nav{display:none;}
+  }
+  @media (max-width:640px){ .sheet{padding:40px 16px 60px;margin:0;} h1{font-size:25px;} body{font-size:16px;} .controls label{min-width:100%;} }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="series"><span>進化は計算機</span><span class="ep">番外編 ③ ／ 透明</span></div>
+  <p class="eyebrow">「宇宙は計算機」の見方で、水とガラスを見る</p>
+  <h1>透明は、いちばん安い計算
+    <span class="sub">光が物質を通るとき、物質は光子を<em>消さずに、位相を遅らせるだけ</em>。それは可逆な計算で、ビットを一つも消さない。<br>透明さの限界を決めているのは、<strong>平均からのゆらぎ 1/√N</strong> ── 水では 400 m、光ファイバーでは「1500 K で凍ったノイズ」。</span>
+  </h1>
+  <div class="byline">
+    <span>道具：Landauer の原理、粗視化（第1回）、ゆらぎ 1/√N（第5回）</span>
+    <span>フック式：散乱 ∝ \(k_BT\,\kappa_T/\lambda^4\)</span>
+  </div>
+
+  <p class="lead">「ガラスや水は、計算がめんどくさいから透明になっている」── この直感を、計算の言葉で正確にするとどうなるか。答えは少し逆向きで、しかもずっと定量的になります。透明な物質は計算をさぼっているのではなく、<strong>1 波長の箱の中の 10⁹ 個の分子が、全員でそろって一つの簡単な計算（位相を遅らせる）だけをしている</strong>状態です。高くつくのは、光子を<em>消す</em>計算のほうです。</p>
+
+  <h2><span class="n">01</span>吸収はビットを消す、透過は消さない</h2>
+  <p>光子が吸収されると、そのエネルギーは最後には熱になります。Landauer の原理の言葉では、熱になったエネルギー \(E\) は、温度 \(T\) で \(E/(k_BT\ln2)\) ビットぶんの情報を消したのと同じです。</p>
+  <div class="calc">
+    <span class="tag">可視光の光子 1 個を室温で吸収すると</span>
+    $$\frac{E}{k_BT\ln2}=\frac{2.25\ \text{eV}}{0.0253\ \text{eV}\times0.693}\approx\mathbf{129\ ビット}\qquad(550\ \text{nm、}293\ \text{K})$$
+    <p style="margin:10px 0 0;">青（450 nm）なら 157 ビット、赤（650 nm）なら 109 ビット。</p>
+  </div>
+  <p>一方、透明な物質の中で光に起きるのは<strong>位相の遅れ</strong>だけです。屈折率 n は、光が「n 倍ゆっくり進む」ことを表していて、出てきた光は入る前の情報（色・向き・偏光・像）をそのまま持っています。これは可逆な操作で、消えるビットはゼロ。ガラス越しに景色が<em>そのまま</em>見えるのは、この計算が可逆だからです。</p>
+  <div class="tw"><table class="dt">
+    <tr><th></th><th>透過（位相の遅れ）</th><th>吸収</th><th>散乱</th></tr>
+    <tr><td>光子</td><td>残る</td><td>消える → 熱</td><td>残るが、向きが変わる</td></tr>
+    <tr><td>計算の言葉</td><td>可逆なユニタリ変換</td><td>~100 ビットを消去</td><td>情報が環境に漏れる（像がぼける）</td></tr>
+    <tr><td>何が決めるか</td><td>平均の密度（屈折率）</td><td>ちょうど合うエネルギー準位があるか</td><td>密度の<strong>ゆらぎ</strong></td></tr>
+  </table></div>
+
+  <h2><span class="n">02</span>透明になれる理由 ── 合う準位がない窓</h2>
+  <p>光子が吸収されるには、物質の中に、そのエネルギーにちょうど合う遷移が必要です。可視光は 1.6〜3.3 eV。水とガラスには、この範囲に合うものがほとんどありません。</p>
+  <div class="tw"><table class="dt">
+    <tr><th></th><th>電子を励起（紫外）</th><th>可視光</th><th>分子・格子の振動（赤外）</th></tr>
+    <tr><td>水</td><td>約 7〜8 eV 以上</td><td>1.6〜3.3 eV：<span class="g">窓</span></td><td>O–H 伸縮 0.45 eV</td></tr>
+    <tr><td>石英ガラス</td><td>約 9 eV 以上</td><td>1.6〜3.3 eV：<span class="g">窓</span></td><td>Si–O 0.13 eV</td></tr>
+    <tr><td>金属</td><td colspan="3">連続的な準位があり、どのエネルギーでも吸収・反射 → 不透明</td></tr>
+  </table></div>
+  <p>電子を動かすには可視光では足りず、振動を 1 段上げるには多すぎる。その<strong>すき間</strong>に可視光が落ちている、というのが透明さの第一の理由です。</p>
+
+  <h2><span class="n">03</span>水が青いのは、5 段跳びの値段</h2>
+  <p>ただし、水の窓は完全には閉じていません。O–H 伸縮振動はバネとして完全ではない（非調和）ので、1 段ずつではなく、<strong>何段もまとめて</strong>跳ぶ遷移（倍音）がわずかに起きます。Morse 振動子で計算すると、倍音の位置は</p>
+  <div class="tw"><table class="dt">
+    <tr><th>跳ぶ段数 v</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr>
+    <tr><td>Morse 振動子（気体の O–H）</td><td>2730 nm</td><td>1400 nm</td><td>953 nm</td><td>733 nm</td><td><strong>601 nm</strong></td><td>514 nm</td></tr>
+    <tr><td>強さ（v=1 に対する比、計算）</td><td>1</td><td>2×10⁻²</td><td>1×10⁻³</td><td>7×10⁻⁵</td><td>7×10⁻⁶</td><td>8×10⁻⁷</td></tr>
+    <tr><td>液体の水の吸収（実測、v=1 との比）</td><td>1</td><td>2×10⁻³</td><td>4×10⁻⁵</td><td>2×10⁻⁶</td><td>2×10⁻⁷</td><td>──</td></tr>
+  </table></div>
+  <p>1 段増えるごとに、強さは 10〜50 分の 1 になります。<em>多くの量子を一度に動かす計算は、指数的に高くつく</em>。赤い光（600〜740 nm）は 4〜5 段跳びにちょうど当たり、わずかに吸われます（吸収の長さは数 m）。青い光は 6 段以上が必要でほとんど吸われない（吸収の長さは 100 m 程度）。だから<strong>深い水は青い</strong>。電子ではなく<em>振動</em>が色を決めている珍しい例です（Braun–Smirnov 1993）。</p>
+  <div class="caveat">
+    <span class="tag">数字の精度</span>
+    <p style="margin:0;">倍音の位置は気体の O–H の定数を使ったので、液体（水素結合で少し赤い側へずれる）とは 5〜10% 違います。強さの減り方も、双極子の形の仮定によって 1 桁変わります（線形の双極子では上の表、非線形にすると減り方がゆるくなる）。「1 段ごとに 1〜2 桁落ちる」という傾向だけが確かです。</p>
+  </div>
+
+  <div class="fig">
+    <div class="cap">図：白い光が、純水の中を深さ d だけ進んだあとの色（Pope–Fry 1997 の吸収係数から計算）。グラフは吸収係数（1/m、対数）。赤い側が 5 段跳びの倍音で持ち上がっている</div>
+    <canvas id="cv" width="680" height="280"></canvas>
+    <div class="controls">
+      <label>水の深さ d<span class="val" id="vd">1 m</span>
+        <input type="range" id="sd" min="0" max="100" step="1" value="30"></label>
+    </div>
+    <div class="readout" id="rd"></div>
+  </div>
+
+  <h2><span class="n">04</span>透明さの限界は、ゆらぎ 1/√N</h2>
+  <p>ここが「計算機」の見方でいちばん面白いところです。屈折率 n は、<em>粗視化された量</em>です。光の波長 λ は分子よりずっと大きいので、光は個々の分子を見ずに、λ 程度の箱の中の平均だけを見ています。</p>
+  <div class="calc">
+    <span class="tag">光が「平均をとっている」分子の数</span>
+    $$N\approx n_{\rm 分子}\Big(\frac{\lambda}{n}\Big)^3=3.3\times10^{28}\times(374\ \text{nm})^3\approx1.7\times10^{9}$$
+    $$\frac1{\sqrt N}\approx2.4\times10^{-5}$$
+  </div>
+  <p>もし分子がきっちり等間隔に並んでいれば、平均は完全で、光は散乱されません（完全な結晶は、理想的には散乱しない）。けれども液体では、分子の数が箱ごとに \(\sqrt N\) くらいゆらぎます。このゆらぎだけが、光を横へ散らします。ゆらぎの大きさは熱力学で決まっていて（圧縮率 κ_T と温度）、Einstein と Smoluchowski が 1910 年に計算しました。</p>
+  <div class="calc">
+    <span class="tag">純水の散乱係数（Einstein–Smoluchowski、計算と実測）</span>
+    $$b(\lambda)\;\propto\;\frac{k_BT\,\kappa_T}{\lambda^4}\Big(\rho\frac{\partial\varepsilon}{\partial\rho}\Big)^2$$
+  </div>
+  <div class="tw"><table class="dt">
+    <tr><th>波長</th><th>計算（ゆらぎだけ）</th><th>実測（純水、Morel）</th><th>散乱の長さ 1/b</th></tr>
+    <tr><td>400 nm</td><td>0.0065 /m</td><td>0.0058 /m</td><td>約 150 m</td></tr>
+    <tr><td>500 nm</td><td>0.0026 /m</td><td>0.0022 /m</td><td>約 400 m</td></tr>
+    <tr><td>600 nm</td><td>0.0013 /m</td><td>0.0011 /m</td><td>約 800 m</td></tr>
+  </table></div>
+  <p>パラメータの調整なしに 15% で合います。水の透明さの限界は、<strong>平均のゆらぎ 1/√N</strong> で決まっている ── これは第5回の宇宙定数とまったく同じ構造です。あちらでは宇宙全体の平均のゆらぎ \(1/\sqrt{N_4}\) が Λ の大きさを決め、こちらでは 1 波長の箱の平均のゆらぎが、光が見通せる距離を決めます。</p>
+
+  <h2><span class="n">05</span>ガラスは、1500 K で凍ったノイズ</h2>
+  <p>ガラスはもっと劇的です。ガラスは液体が冷えて、流れなくなった状態です。冷える途中、ガラス転移の温度 \(T_f\)（石英では約 1500 K）で分子の配置が<strong>凍結</strong>します。だから室温のガラスの中の密度ゆらぎは、室温のものではなく、<em>1500 K のときのゆらぎの写真</em>です。</p>
+  <div class="calc">
+    <span class="tag">光ファイバーの損失の下限（凍結したゆらぎによる散乱）</span>
+    $$\alpha=\frac{8\pi^3}{3\lambda^4}\,n^8p^2\,k_BT_f\,\kappa_T$$
+  </div>
+  <div class="tw"><table class="dt">
+    <tr><th>波長</th><th>計算（T_f = 1500 K）</th><th>実際の最良のファイバー</th></tr>
+    <tr><td>850 nm</td><td>1.4 dB/km</td><td>約 2 dB/km</td></tr>
+    <tr><td>1310 nm</td><td>0.24 dB/km</td><td>約 0.3 dB/km</td></tr>
+    <tr><td>1550 nm</td><td><strong>0.124 dB/km</strong></td><td>約 0.14〜0.15 dB/km（うち散乱 ~0.12）</td></tr>
+    <tr><td>1550 nm、もし室温で凍ったら</td><td>0.025 dB/km</td><td>（つくれない）</td></tr>
+  </table></div>
+  <p>1550 nm で 0.124 dB/km ということは、光は <strong>約 24 km</strong> 進んで、やっと半分になる。地球を回る通信は、ガラスの<em>凍ったノイズの床</em>の上で動いています。損失をこれ以上減らすには、ガラスをもっと低い温度で凍らせる（ゆっくり冷やす、組成を変える）しかなく、実際に超低損失ファイバーはその方向で作られています。</p>
+  <div class="keybox">
+    <div class="lbl">この回の芯</div>
+    <p style="margin:6px 0 0;">透明とは、<strong>10⁹ 個の分子が一つの可逆な計算（位相の遅れ）を一緒にしていて、ビットを消さない</strong>状態。消さないでいられる理由は「合う準位がない窓」、限界を決めるのは「平均のゆらぎ 1/√N」。水では熱のゆらぎで 400 m、ガラスでは 1500 K で凍ったゆらぎで 24 km（半分になる距離）。</p>
+  </div>
+
+  <h2><span class="n">06</span>「見た部分だけレンダリングする」ゲーム機？</h2>
+  <p>「宇宙は、自分が見た部分だけをレンダリングしているゲーム機だ」という感覚を、この回の計算に当てるとどうなるか。半分は当たっていて、半分は物理と食い違います。</p>
+  <p><strong>当たっている半分：解像度にはお金がかかる。</strong>ゲームは、遠くのものを粗く描き（LOD）、細かく見る場所にだけ計算を使います。物理でも、細かく見るには波長の短い光が要り、光子のエネルギーは \(E=hc/\Delta x\) で上がります。</p>
+  <div class="tw"><table class="dt">
+    <tr><th>見たい細かさ Δx</th><th>必要な光子のエネルギー</th><th>見るとどうなるか</th></tr>
+    <tr><td>500 nm（細胞）</td><td>2.5 eV（可視光）</td><td>可逆に通り抜ける：見ても壊れない</td></tr>
+    <tr><td>1 nm（分子）</td><td>1.2 keV（軟 X 線）</td><td>電子をたたき出す：見ると壊れる</td></tr>
+    <tr><td>0.1 nm（原子）</td><td>12 keV（X 線）</td><td>結晶でなら回折で見える</td></tr>
+    <tr><td>1 fm（陽子の中）</td><td>1.2 GeV（加速器）</td><td>新しい粒子が生まれる</td></tr>
+  </table></div>
+  <p>細かく見ようとするほど、見られる側で<em>不可逆な計算</em>（イオン化、粒子の生成）が起きる。見ることは、ただ写し取ることではなく、相手に計算をさせることです。可視光の世界がガラス越しに「そのまま」見えるのは、可視光が<strong>いちばん粗い、安い解像度</strong>だからとも言えます。</p>
+  <p><strong>食い違う半分：見ていないところも計算されている。</strong>誰も見ていない深海の水も、1 波長ごとに 10⁹ 個の分子が動いていて、ゆらぎは 1/√N で光を散らし続けています。上の散乱の計算は、観測者を一度も使っていません。量子力学の「観測」も、意識が描くのではなく、<em>環境との相互作用で記録が残る</em>こと（デコヒーレンス）だと理解されています。光子が水の分子に吸われた瞬間に「記録」はできていて、人が見る必要はありません。ゲーム機にたとえるなら、<em>描画（どの記録が残るか）は相互作用が決めていて、プレイヤーの視線ではない</em>、というのが現在の物理の立場です。</p>
+
+  <div class="caveat">
+    <span class="tag">正直な線</span>
+    <p style="margin-top:0;">Landauer の原理、透明の窓、水の青さが振動の倍音から来ること（Braun–Smirnov 1993）、Einstein–Smoluchowski の散乱、ガラスの凍結ゆらぎによるファイバー損失の下限は<strong>既知の物理</strong>で、数値は標準的な物性値を入れて計算し直したものです（research/t1_transparency.py）。新しいのは「透明 = ビットを消さない可逆計算、限界 = 平均のゆらぎ 1/√N」という見方で、第5回の宇宙定数と同じ構造だと並べたことです。</p>
+    <p style="margin-bottom:0;">「計算がめんどくさいから透明」「見た部分だけをレンダリング」は<strong>比喩</strong>です。物質が透明になったのは、計算の手間を省くためではなく、エネルギー準位の並びの結果です。見ていない場所も物理法則どおりに動いているので、観測者が描いている、という主張を支える実験はありません。</p>
+  </div>
+
+  <div class="prob">
+    <div class="lbl">練習問題</div>
+    <ol>
+      <li>0.124 dB/km の損失で、光が半分になる距離を求めよ。
+        <details><summary>答えを見る</summary><div class="ans">半分は 10 log₁₀ 2 ≈ 3.01 dB。3.01 / 0.124 ≈ 24 km。100 km 進むと 12.4 dB、つまり約 1/17 が残る。</div></details></li>
+      <li>散乱が \(1/\lambda^4\) に比例するとき、450 nm の青は 650 nm の赤の何倍散乱されるか。
+        <details><summary>答えを見る</summary><div class="ans">\((650/450)^4\approx4.4\) 倍。空が青いのと同じ理由。</div></details></li>
+      <li>1 nm を見るための光子 1 個を室温で吸収させると、何ビットぶんの熱になるか。
+        <details><summary>答えを見る</summary><div class="ans">1240 eV / (0.0253 eV × 0.693) ≈ 7×10⁴ ビット。可視光の約 550 倍。</div></details></li>
+    </ol>
+  </div>
+
+  <div class="record">
+    <h2 style="border:none;"><span class="n">番外編③まとめ</span>透明は、消さない計算</h2>
+    <p>可視光の光子を 1 個吸うことは、約 130 ビットを消すこと。透明な物質はそれをせず、位相を遅らせるだけの可逆な計算をしている。そうできるのは、可視光が電子の準位と振動の準位の<strong>すき間</strong>に落ちているから。水は 5 段跳びの振動の倍音で赤をわずかに吸うので青い。透明さの限界は 1 波長の箱の中の <strong>平均のゆらぎ 1/√N</strong>で、水では 400 m（計算と実測が 15% で一致）、光ファイバーでは 1500 K で凍ったノイズが 0.12 dB/km の床を決める。細かく見るほど見られる側で不可逆な計算が起きるが、見ていない場所も計算は止まっていない。</p>
+  </div>
+
+  <div class="nav">
+    <a href="shinka-bangai-koide.html">← 番外編②：Koide の公式</a>
+    <a href="index.html">目次へ</a>
+  </div>
+  <div class="foot">「進化は計算機」番外編③。Landauer（1961）、Einstein（1910）・Smoluchowski（1908）の密度ゆらぎ散乱、Morel（1974）の純水の散乱係数、Pope–Fry（1997）の純水の吸収係数、Braun–Smirnov（1993）の水の色、Lines（1984）などの石英ガラスの散乱損失の理論によります。数値は research/t1_transparency.py。姉妹編：<a href="../wakaru-uchu-keisanki/uchu-keisanki-index.html">宇宙は計算機</a>。</div>
+
+</div>
+<p class="hint no-print">印刷 / PDF 化：Ctrl+P。画面では水の深さを動かすと、白い光が何色になって届くかを、実測の吸収係数から計算して塗り直します。</p>
+<script>
+/* 共通：HiDPI canvas */
+function setupHiDPI(c){if(!c._w0){c._w0=c.width;c._h0=c.height;}var r=window.devicePixelRatio||1,w=c.clientWidth||c._w0,h=c._h0*w/c._w0;
+  c.width=Math.round(w*r);c.height=Math.round(h*r);var x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);return {ctx:x,w:w,h:h};}
+function randn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+</script>
+
+<script>
+(function(){
+  var cv=document.getElementById('cv'),sd=document.getElementById('sd'),vd=document.getElementById('vd'),rd=document.getElementById('rd');
+  // Pope & Fry 1997 pure water absorption (1/m), plus Morel scattering ~ 0.0022*(500/l)^4.32
+  var L=[380,400,420,440,460,480,500,520,540,560,580,600,620,640,660,680,700,720],
+      A=[0.0114,0.0066,0.0045,0.0064,0.0098,0.0150,0.0204,0.0477,0.0503,0.0619,0.0896,0.2224,0.2755,0.3116,0.4100,0.4550,0.6500,1.0];
+  function a(l){for(var i=0;i<L.length-1;i++)if(l<=L[i+1]){var t=(l-L[i])/(L[i+1]-L[i]);return Math.exp(Math.log(A[i])*(1-t)+Math.log(A[i+1])*t);}return A[A.length-1];}
+  function b(l){return 0.0022*Math.pow(500/l,4.32);}
+  // crude color matching: gaussian sensitivity bands
+  function band(l,c,w){return Math.exp(-Math.pow((l-c)/w,2));}
+  function color(d){var R=0,G=0,B=0,R0=0,G0=0,B0=0;for(var l=400;l<=700;l+=5){var T=Math.exp(-(a(l)+b(l))*d);var r=band(l,600,40),g=band(l,545,40),bb=band(l,450,30);R+=r*T;G+=g*T;B+=bb*T;R0+=r;G0+=g;B0+=bb;}
+    return [R/R0,G/G0,B/B0];}
+  function draw(){
+    var d=Math.pow(10,sd.value/25-1); // 0.1 m .. 1000 m
+    vd.textContent=d<1?d.toFixed(2)+' m':d<10?d.toFixed(1)+' m':Math.round(d)+' m';
+    var dd=setupHiDPI(cv),c=dd.ctx,w=dd.w,h=dd.h;c.clearRect(0,0,w,h);
+    var sw=150,ml=sw+70,mr=w-14,mt=14,mb=h-34,l0=380,l1=720,y0=-3,y1=0.5;
+    function X(l){return ml+(l-l0)/(l1-l0)*(mr-ml);}function Y(v){return mb-(Math.log10(v)-y0)/(y1-y0)*(mb-mt);}
+    var col=color(d),g=1/2.2;
+    c.fillStyle='rgb('+col.map(function(v){return Math.round(255*Math.pow(v,g));}).join(',')+')';
+    c.fillRect(10,mt,sw-10,mb-mt);c.strokeStyle='#aaa';c.strokeRect(10,mt,sw-10,mb-mt);
+    c.fillStyle='#6a7a6e';c.font='11px sans-serif';c.fillText('深さ '+vd.textContent+' の色',20,mb+16);
+    // visible gradient strip
+    for(var l=l0;l<l1;l+=2){var hue=l<440?270-(l-380)*0.5:l<490?240-(l-440)*1.2:l<580?180-(l-490)*1.3:Math.max(0,60-(l-580)*0.45);c.fillStyle='hsla('+hue+',80%,55%,0.18)';c.fillRect(X(l),mt,X(l+2)-X(l)+0.5,mb-mt);}
+    c.strokeStyle='#dbe9d6';c.fillStyle='#6a7a6e';
+    for(var v=-3;v<=0;v++){c.beginPath();c.moveTo(ml,Y(Math.pow(10,v)));c.lineTo(mr,Y(Math.pow(10,v)));c.stroke();c.fillText('1e'+v,ml-34,Y(Math.pow(10,v))+4);}
+    for(var l=400;l<=700;l+=50){c.fillText(l,X(l)-10,mb+16);}
+    c.fillText('波長 (nm)',(ml+mr)/2-20,h-4);
+    c.strokeStyle='#2f6fb0';c.lineWidth=2.5;c.beginPath();for(var l=l0;l<=l1;l+=2){var y=Y(a(l));l==l0?c.moveTo(X(l),y):c.lineTo(X(l),y);}c.stroke();
+    c.strokeStyle='#c0603a';c.lineWidth=1.5;c.setLineDash([4,3]);c.beginPath();for(var l=l0;l<=l1;l+=2){var y=Y(b(l));l==l0?c.moveTo(X(l),y):c.lineTo(X(l),y);}c.stroke();c.setLineDash([]);
+    c.fillStyle='#2f6fb0';c.fillText('吸収（振動の倍音）',X(600),Y(0.6)-6);c.fillStyle='#c0603a';c.fillText('散乱（ゆらぎ 1/√N）',X(400),Y(0.0015)+14);
+    // mark 1/d line
+    c.strokeStyle='#555';c.setLineDash([2,4]);c.beginPath();c.moveTo(ml,Y(1/d));c.lineTo(mr,Y(1/d));c.stroke();c.setLineDash([]);
+    rd.textContent='深さ '+vd.textContent+'：赤の残り '+(100*col[0]).toFixed(1)+'%、緑 '+(100*col[1]).toFixed(1)+'%、青 '+(100*col[2]).toFixed(1)+'%。点線 1/d より上の波長は、この深さまでにほぼ消える';
+  }
+  sd.addEventListener('input',draw);window.addEventListener('resize',draw);draw();
+})();
+</script>
+
+</body>
+</html>
