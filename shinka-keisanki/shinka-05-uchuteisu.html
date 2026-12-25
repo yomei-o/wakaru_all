@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>宇宙定数は、ノイズの床 ── 平均を引かない進化と確率的インフレーション ｜ 進化は計算機 第5回</title>
+<script>
+  window.MathJax = { tex:{inlineMath:[['\\(','\\)']],displayMath:[['$$','$$']]}, svg:{fontCache:'global'} };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" id="MathJax-script"></script>
+<style>
+  :root{
+    --ink:#16211a; --ink-soft:#4a5a4f;
+    --paper:#f1f6ef; --paper-edge:#d6e4d2;   /* 緑の紙：進化・集団 */
+    --side:#2f5a3c; --side-bg:#e5efe2;
+    --warn:#8a4b2f;
+    --calc:#2a6a45; --calc-bg:#e5efe2;
+    --rule:#cfe0ca; --hair:#a9c9a2;
+    --acc:#2f8a55;
+    --grid:#dbe9d6;
+    --c1:#c0603a; --c2:#2f6fb0; --c3:#2f8a55; --c4:#8a5cb0;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0;background:var(--paper-edge);color:var(--ink);
+    font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho",'Noto Serif JP',serif;
+    line-height:1.92;font-size:17px;letter-spacing:.01em;}
+  .sheet{max-width:770px;margin:32px auto;background:var(--paper);
+    padding:64px 70px 90px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 20px 60px rgba(0,0,0,.10);
+    border:1px solid var(--paper-edge);}
+  .sans,.series,.eyebrow,.byline,h2 .n,.aside,.caveat,.calc .tag,.fig .cap,.controls,.readout,.legend,table.dt,.keybox .lbl,.prob .lbl,details,.nav a,.foot,.hint,.btn{
+    font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",'Noto Sans JP',sans-serif;}
+  .series{font-size:12px;letter-spacing:.3em;color:var(--acc);margin:0 0 6px;font-weight:700;
+    display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;}
+  .series .ep{color:var(--ink-soft);letter-spacing:.14em;font-weight:600;font-size:11.5px;}
+  .eyebrow{font-size:12px;letter-spacing:.16em;color:var(--side);margin:0 0 22px;font-weight:600;}
+  h1{font-size:34px;line-height:1.3;margin:0 0 8px;font-weight:600;letter-spacing:.02em;}
+  h1 .sub{display:block;font-size:18px;color:var(--ink-soft);font-weight:400;margin-top:14px;letter-spacing:.05em;line-height:1.7;}
+  .byline{font-size:12.5px;color:var(--ink-soft);letter-spacing:.06em;margin-top:26px;padding-top:18px;
+    border-top:2px solid var(--ink);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+  h2{font-size:23px;font-weight:600;margin:54px 0 4px;letter-spacing:.03em;line-height:1.42;}
+  h2 .n{color:var(--acc);font-size:13.5px;letter-spacing:.12em;display:block;margin-bottom:3px;font-weight:600;}
+  h3{font-size:17px;font-weight:600;margin:28px 0 2px;letter-spacing:.02em;}
+  p{margin:15px 0;}
+  .lead{font-size:19px;line-height:1.85;}
+  em{font-style:normal;background:linear-gradient(transparent 62%, #c5e2bf 62%);padding:0 .05em;}
+  strong{font-weight:600;}
+  .aside{margin:24px 0;background:var(--side-bg);border-left:3px solid var(--side);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#1f3a28;}
+  .aside .tag,.caveat .tag,.calc .tag{display:block;font-size:11px;letter-spacing:.2em;font-weight:700;margin-bottom:7px;}
+  .aside .tag{color:var(--side);}
+  .caveat{margin:24px 0;background:#f6ede4;border-left:3px solid var(--warn);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#3f2a1c;}
+  .caveat .tag{color:var(--warn);}
+  .calc{margin:26px 0;background:var(--calc-bg);border:1px solid #c9dfc3;border-left:3px solid var(--calc);padding:18px 24px 8px;border-radius:2px;}
+  .calc .tag{color:var(--calc);}
+  .fig{margin:26px 0;padding:18px 20px 20px;background:#f8fbf7;border:1px solid var(--rule);border-radius:4px;}
+  .fig .cap{font-size:12.5px;color:var(--ink-soft);margin-bottom:10px;letter-spacing:.03em;}
+  .fig canvas{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--grid);border-radius:2px;touch-action:none;}
+  .controls{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:14px;font-size:13px;color:var(--ink-soft);}
+  .controls label{display:flex;flex-direction:column;gap:4px;min-width:220px;flex:1;}
+  .controls .val{color:var(--acc);font-weight:700;}
+  input[type=range]{width:100%;accent-color:var(--acc);}
+  .btn{font-size:13px;color:var(--acc);background:#eef6eb;border:1px solid var(--rule);border-radius:3px;padding:8px 14px;cursor:pointer;font-weight:600;}
+  .btn:hover{background:#e2efdd;}
+  .readout{font-size:13.5px;margin-top:10px;padding:9px 13px;border-radius:3px;font-weight:600;line-height:1.6;background:#e5efe2;color:#245c3a;}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--ink-soft);margin-top:8px;}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .swatch{width:12px;height:12px;border-radius:50%;display:inline-block;}
+  table.dt{width:100%;border-collapse:collapse;margin:22px 0;font-size:13.5px;}
+  table.dt th,table.dt td{border:1px solid var(--rule);padding:9px 12px;text-align:left;line-height:1.6;vertical-align:top;}
+  table.dt th{background:var(--side-bg);color:var(--side);font-weight:700;letter-spacing:.04em;font-size:12.5px;}
+  table.dt td .g{color:var(--acc);font-weight:700;}
+  .tw{overflow-x:auto;}
+  mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%;}
+  .divider{text-align:center;color:var(--hair);letter-spacing:1em;margin:46px 0;font-size:12px;}
+  .keybox{margin:30px 0;padding:20px 26px;border:1.5px solid var(--ink);background:#fcfefb;border-radius:2px;}
+  .keybox .lbl{font-size:11px;letter-spacing:.2em;color:var(--ink-soft);font-weight:700;margin-bottom:4px;}
+  .prob{margin:30px 0;padding:22px 26px 10px;border:1.5px dashed var(--acc);border-radius:2px;background:#eef6eb;}
+  .prob .lbl{font-size:11px;letter-spacing:.2em;color:var(--acc);font-weight:700;margin-bottom:10px;}
+  .prob ol{margin:0;padding-left:1.3em;} .prob li{margin:10px 0;}
+  details{margin-top:12px;font-size:14px;}
+  summary{cursor:pointer;color:var(--acc);font-weight:600;letter-spacing:.04em;}
+  details[open] summary{margin-bottom:8px;} .ans{color:#1f4f33;line-height:1.75;}
+  .record{margin:52px 0 8px;padding:30px 34px;border:1.5px solid var(--rule);border-radius:2px;background:linear-gradient(180deg,#fcfefb,#e8f1e5);}
+  .record h2{margin-top:0;} .record p:last-child{margin-bottom:0;}
+  .nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 0;}
+  .nav a{font-size:13px;color:var(--acc);text-decoration:none;padding:10px 16px;border:1px solid var(--rule);border-radius:3px;background:#eef6eb;font-weight:600;letter-spacing:.03em;}
+  .nav a:hover{background:#e2efdd;}
+  .foot{margin-top:56px;padding-top:20px;border-top:1px solid var(--rule);font-size:12px;color:var(--ink-soft);line-height:1.7;letter-spacing:.03em;}
+  .hint{max-width:770px;margin:18px auto 0;font-size:12.5px;color:#5a6a5e;text-align:center;letter-spacing:.05em;}
+  .toc a{color:var(--ink);text-decoration:none;display:block;padding:18px 22px;border:1px solid var(--rule);border-radius:3px;background:#fbfdfa;margin:14px 0;}
+  .toc a:hover{background:#eef6eb;}
+  .toc .no{font-size:12px;letter-spacing:.16em;color:var(--acc);font-weight:700;}
+  .toc .tt{font-size:20px;font-weight:600;display:block;margin:2px 0 4px;}
+  .toc .ds{font-size:14px;color:var(--ink-soft);line-height:1.75;display:block;}
+  .toc .hk{font-size:12.5px;color:var(--side);font-weight:700;display:block;margin-top:6px;}
+  @media print{
+    @page{size:A4;margin:18mm 16mm;}
+    body{background:#fff;font-size:11pt;line-height:1.72;}
+    .sheet{box-shadow:none;border:none;margin:0;max-width:none;padding:0;}
+    h1{font-size:24pt;} h1 .sub{font-size:12.5pt;}
+    h2{font-size:15pt;margin-top:24pt;break-after:avoid;}
+    .aside,.caveat,.calc,.keybox,.record,.prob,.fig,table.dt{break-inside:avoid;}
+    .controls,details,.no-print,.nav{display:none;}
+  }
+  @media (max-width:640px){ .sheet{padding:40px 16px 60px;margin:0;} h1{font-size:25px;} body{font-size:16px;} .controls label{min-width:100%;} }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="series"><span>進化は計算機</span><span class="ep">第 5 回 ／ 宇宙定数はノイズの床</span></div>
+  <p class="eyebrow">平均を引くことは、真空エネルギーを相殺すること</p>
+  <h1>宇宙定数は、ノイズの床
+    <span class="sub">平均適応度を引かない ES は、インフレーション宇宙と<strong>同じ定常分布</strong>を持つ。<br>そして宇宙サイズの平均が見分けられる最小の信号を計算すると、<em>観測された宇宙定数と同じ桁</em>になる。</span>
+  </h1>
+  <div class="byline">
+    <span>道具：第1回の ES、1/√N、「宇宙は計算機」第2回の演算数</span>
+    <span>フック式：\(\Lambda\,\ell_P^2\approx1/\sqrt{N_4}\approx1/N_{\rm ops}\)</span>
+  </div>
+
+  <p class="lead">第1回の ES の式 \(\hat g=\frac{1}{N\sigma}\sum L_i\epsilon_i\) には、実務では必ず入れる一工夫があります。損失から<strong>平均を引く</strong>（ベースライン）。定数を引いても勾配の期待値は変わらないのに、ノイズが劇的に減るからです。この「定数は平均には効かないが、ノイズだけを作る」という性質は、宇宙論の<strong>真空エネルギー</strong>とそっくりです。真空エネルギーは身のまわりの物理には効かないのに、宇宙の膨張を通じてゆらぎを作る。この回は、その類似がどこまで正確かを測ります。</p>
+
+  <h2><span class="n">01</span>平均を引かない ES は、インフレーション宇宙</h2>
+  <p>地形を \(L=L_0+a\theta^2/2\) とし、ベースラインを引かずに ES を走らせます。定数 \(L_0\) は勾配の期待値には効きませんが、推定のノイズの分散を \(\propto L^2\) で増やします。確率微分方程式として解くと、θ の定常分布が出ます。</p>
+  <div class="calc">
+    <span class="tag">ベースラインなし ES の定常分布</span>
+    $$P(\theta)\;\propto\;L(\theta)^{-2}\,\exp\!\Big(+\frac{c}{L(\theta)}\Big),\qquad c=\frac{2N\sigma^2}{\eta}$$
+    <p style="margin:10px 0 0;">確率的インフレーション（インフレーション中の場のゆらぎを確率過程として扱う理論）の定常分布も、Hartle–Hawking の波動関数も、<strong>\(\exp(+\text{定数}/V)\)</strong> という同じ形をしています。インフレーションでは、真空エネルギー V が大きいほどハッブル定数 \(H\propto\sqrt V\) が大きく、ゆらぎも大きい。ES では、損失 L が大きいほどノイズが大きい。<em>同じ構造が、同じ分布を生みます</em>。</p>
+  </div>
+  <div class="tw"><table class="dt">
+    <tr><th>|θ| の範囲</th><th>シミュレーション</th><th>理論 \(L^{-2}e^{c/L}\)</th></tr>
+    <tr><td>P(|θ| &gt; 1)</td><td>4.99×10⁻²</td><td>4.95×10⁻²</td></tr>
+    <tr><td>P(|θ| &gt; 4)</td><td>3.09×10⁻⁴</td><td>3.25×10⁻⁴</td></tr>
+    <tr><td>P(|θ| &gt; 16)</td><td>3.46×10⁻⁶</td><td>4.20×10⁻⁶</td></tr>
+  </table></div>
+  <p>裾は \(\theta^{-3}\) のべき則で、理論と合っています（c = 5、N = 2）。もう一つ、連続時間では分布がきちんと正規化できるのに、離散ステップでは一部の鎖が<strong>有限時間で無限大へ暴走</strong>しました。ノイズが \(\theta^2\) で増えるためで、インフレーションの言葉でいえば永久インフレーション的な暴走の離散版です。</p>
+
+  <h2><span class="n">02</span>学べる限界 ── \(N\gtrsim(L_0/s)^2\)</h2>
+  <p>では、定数のずれ \(L_0\) が大きいと、どれだけの集団があれば学べるか。坂 \(L=L_0+s\theta\) で、ベースラインなし ES が勾配の向きを当てる確率は \(\Phi(\sqrt N\,s/L_0)\) です。</p>
+  <div class="calc">
+    <span class="tag">学習可能性の閾値</span>
+    $$N\;\gtrsim\;\Big(\frac{L_0}{s}\Big)^2\qquad\Longleftrightarrow\qquad \frac{s}{L_0}\;\gtrsim\;\frac{1}{\sqrt N}$$
+    <p style="margin:10px 0 0;">\(L_0/s\) = 10, 100, 1000 で確かめると、成功率は \(N/(L_0/s)^2\) だけで決まる一本の曲線に乗りました。<strong>見分けられる最小の信号は、ずれの 1/√N 倍</strong>。「わかる繰り込み」第1回の 1/√N そのものです。</p>
+  </div>
+
+  <h2><span class="n">03</span>宇宙に当てはめる</h2>
+  <p>宇宙の真空エネルギーの「自然な」大きさはプランクスケール（1）です。観測された宇宙定数はその \(10^{-122}\) 倍しかない ── 「わかる繰り込み」第6回の、物理最大の謎の一つです。ここで、宇宙が時空のプランク体積セルごとの真空のゆらぎを<strong>母集団として平均している</strong>と仮定してみます。</p>
+  <div class="tw"><table class="dt">
+    <tr><th>量（プランク単位）</th><th>値</th></tr>
+    <tr><td>宇宙年齢 / プランク時間</td><td>8.1×10⁶⁰</td></tr>
+    <tr><td>過去光円錐の中のプランク体積セル数 \(N_4=(t/t_P)^4\)</td><td>4.3×10²⁴³</td></tr>
+    <tr><td>宇宙の総演算数 \(N_{\rm ops}=(t/t_P)^2\)（「宇宙は計算機」第2回）</td><td>6.5×10¹²¹</td></tr>
+    <tr><td>\(1/\sqrt{N_4}=1/N_{\rm ops}\)</td><td>1.5×10⁻¹²²</td></tr>
+    <tr><td><strong>観測された宇宙定数</strong> \(\Lambda\ell_P^2\)</td><td><span class="g">2.9×10⁻¹²²</span>（比 1.9）</td></tr>
+  </table></div>
+  <div class="keybox">
+    <div class="lbl">この回の芯</div>
+    <p style="margin:6px 0 0;">\(N_4\) 個のセルで平均する「宇宙サイズの ES」が見分けられる最小の信号は \(1/\sqrt{N_4}\) で、<strong>観測された宇宙定数と同じ桁</strong>。宇宙定数は「宇宙サイズの平均が持つノイズの床」であり、「宇宙は計算機」の言葉では <em>Λ ≈ 1/（宇宙の総演算数）</em>。宇宙はちょうど、学べるかどうかの境目に乗っている。</p>
+  </div>
+  <p>構造の対応もあります。ユニモジュラー重力では、Λ は時空の 4 体積 V と組になる量で、V が \(\sqrt V\) だけゆらぐことから \(\Delta\Lambda\sim1/\sqrt V\) が出ます。ES では、ベースライン b がノイズの和 \(\sum\epsilon_i\)（大きさ \(\sqrt N\) でゆらぐ）と掛け合わさり、誤差 \(b/\sqrt N\) が出る。<strong>Λ·V と b·Σε</strong> が同じ役を演じています。生物が<em>相対適応度</em> \(w/\bar w\) を使う（平均で割る）ことは、ベースラインの自動調整、つまり宇宙定数の自己調整にあたります。</p>
+
+  <h2><span class="n">04</span>Λ は時間とともに揺れる ── おもちゃの宇宙</h2>
+  <p>この見方は予言をします。平均をとるセルの数 \(N_4\propto t^4\) は時間とともに増えるので、残差としての Λ は<strong>大きさ \(\propto1/\sqrt{N_4}\propto t^{-2}\propto H^2\) で、符号ごと揺れ続ける</strong>はずです。下の図は、母集団平均の残差を Λ とみなした「おもちゃの宇宙」です。</p>
+  <div class="fig">
+    <div class="cap">図：横軸は時刻（対数）、縦軸は \(\Lambda/H^2\)。宇宙のセル数 \(N\propto t^4\) の平均の残差を Λ とした。どの時代でも \(\Lambda/H^2\) は O(1) に保たれる（Λ が H² を追いかける）が、符号は何度も入れ替わる</div>
+    <canvas id="cv" width="680" height="300"></canvas>
+    <div class="controls"><button class="btn" id="re">宇宙をやり直す</button></div>
+    <div class="readout" id="rd"></div>
+  </div>
+  <p>2000 本の歴史で確かめると、\(\Lambda/H^2\) のばらつきはどの時代も約 1、時刻 t と t′ での相関は \((t/t')^2\) で減衰しました（理論 0.368 に対し実測 0.372）。宇宙年齢がおよそ 1.6 倍になる間に、Λ はほぼ別の値に入れ替わります。</p>
+
+  <div class="caveat">
+    <span class="tag">正直な線</span>
+    <p style="margin-top:0;"><strong>Λ ~ 1/√N₄ という数値の一致は既知です。</strong>Sorkin がユニモジュラー重力と因果集合理論から「everpresent Λ」として、加速膨張の観測（1998）より前の 1980 年代後半に予言しました。Lloyd の演算数との接続も、Ng の時空泡の議論で知られています。この回は、それを ES の言葉で再発見したものです。</p>
+    <p>新しそうなのは、(1) ベースラインなし ES と確率的インフレーションの定常分布 \(\exp(+c/L)\) が数学的に一致すること、(2) Λ を「ES の学習可能性の閾値」「自己調整したベースラインの残差」として読むことです。</p>
+    <p style="margin-bottom:0;">観測との関係はまだ決着していません。Planck と BAO のデータに当てはめた研究（Zwane–Afshordi–Sorkin ら）では、許される Λ の変動は<strong>典型的な everpresent Λ より小さい</strong>とされています。一方、DESI の 2025 年の結果は「時間とともに減るダークエネルギー」を示唆しており、everpresent Λ を見直す価値があるという指摘もあります。「宇宙が本当に何かを平均している」という仮定は、何も証明されていません。</p>
+  </div>
+
+  <div class="prob">
+    <div class="lbl">練習問題</div>
+    <ol>
+      <li>ベースラインを引くと、なぜ勾配の期待値は変わらないのか。
+        <details><summary>答えを見る</summary><div class="ans">定数 b について \(\mathbb E[b\,\epsilon]=b\,\mathbb E[\epsilon]=0\)。定数は勾配の期待値に寄与しない。ただし有限の N では \(b\sum\epsilon_i/N\) が \(b/\sqrt N\) の大きさのノイズとして残る。</div></details></li>
+      <li>\(L_0/s=10^{122}\) の信号を学ぶには、集団サイズ N はいくつ必要か。
+        <details><summary>答えを見る</summary><div class="ans">\(N\gtrsim(10^{122})^2=10^{244}\)。宇宙の過去光円錐の中のプランク体積セル数 \(4\times10^{243}\) とほぼ同じ。</div></details></li>
+      <li>セル数 \(N\propto t^4\) のとき、残差 Λ が \(H^2\) を追いかける理由を説明せよ。
+        <details><summary>答えを見る</summary><div class="ans">残差は \(1/\sqrt N\propto t^{-2}\)。宇宙論ではハッブル定数が \(H\sim1/t\) なので \(H^2\propto t^{-2}\)。両者が同じ速さで減るので、比 Λ/H² は O(1) に保たれる。</div></details></li>
+    </ol>
+  </div>
+
+  <div class="record">
+    <h2 style="border:none;"><span class="n">第5回まとめ</span>宇宙定数は、平均のノイズ</h2>
+    <p>平均を引かない ES の定常分布は \(L^{-2}e^{c/L}\) で、確率的インフレーションと同じ形。ずれ \(L_0\) の下で学べる信号は \(L_0/\sqrt N\) まで。宇宙のセル数 \(N_4\sim10^{244}\) を入れると \(1/\sqrt{N_4}\approx1.5\times10^{-122}\) で、<strong>観測された Λ（2.9×10⁻¹²²）と同じ桁</strong>。これは Sorkin の everpresent Λ の再発見で、Λ が符号ごと揺れて H² を追うという予言は、観測との比較が続いている。</p>
+  </div>
+
+  <div class="nav">
+    <a href="shinka-04-hozon.html">← 第4回：保存量と早すぎる収束</a>
+    <a href="index.html">目次へ</a>
+    <a href="shinka-06-chojun.html">第6回：超準解析で書く →</a>
+  </div>
+  <div class="foot">「進化は計算機」シリーズ第5回。確率的インフレーション（Starobinsky）、Hartle–Hawking の無境界提案、everpresent Λ（Sorkin 1987〜、Ahmed–Dodelson–Greene–Sorkin 2004、Zwane–Afshordi–Sorkin 2018）、時空泡と計算容量（Ng）、宇宙の計算容量（Lloyd 2002）、ES のベースライン（Wierstra ら）は既知です。数値は research/c1_inflation.py・c2_tail.py・c3_threshold.py・c4_everpresent.py。姉妹編：<a href="../wakaru-uchu-keisanki/uchu-keisanki-02-dou-keisan.html">宇宙は計算機 第2回</a> ／ <a href="../wakaru-kurikomi/wakaru-kurikomi-06-kaisou.html">わかる繰り込み 第6回</a>。</div>
+
+</div>
+<p class="hint no-print">印刷 / PDF 化：Ctrl+P。画面では「宇宙をやり直す」を押すと、母集団平均の残差としての Λ の歴史を新しく引き直します。</p>
+<script>
+/* 共通：HiDPI canvas */
+function setupHiDPI(c){if(!c._w0){c._w0=c.width;c._h0=c.height;}var r=window.devicePixelRatio||1,w=c.clientWidth||c._w0,h=c._h0*w/c._w0;
+  c.width=Math.round(w*r);c.height=Math.round(h*r);var x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);return {ctx:x,w:w,h:h};}
+function randn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+</script>
+
+<script>
+(function(){
+  var cv=document.getElementById('cv'),rd=document.getElementById('rd'),re=document.getElementById('re');
+  var M=600,lt0=0,lt1=Math.log(1e6),paths=[];
+  function sim(){var S=0,Nprev=0,out=[];for(var i=0;i<M;i++){var t=Math.exp(lt0+(lt1-lt0)*i/(M-1)),N=Math.pow(t,4);S+=randn()*Math.sqrt(N-Nprev);Nprev=N;out.push(S/N*t*t);}return out;}
+  function newU(){paths=[sim(),sim(),sim()];draw();}
+  function draw(){
+    var d=setupHiDPI(cv),c=d.ctx,w=d.w,h=d.h;c.clearRect(0,0,w,h);
+    var ml=40,mr=w-12,mt=12,mb=h-30;function X(i){return ml+i/(M-1)*(mr-ml);}function Y(v){return (mt+mb)/2-v/3.2*(mb-mt)/2;}
+    c.font='11px sans-serif';c.fillStyle='#6a7a6e';c.strokeStyle='#dbe9d6';
+    for(var v=-3;v<=3;v++){c.beginPath();c.moveTo(ml,Y(v));c.lineTo(mr,Y(v));c.stroke();c.fillText(v,ml-18,Y(v)+4);}
+    for(var e=0;e<=6;e++){var i=e/6*(M-1);c.beginPath();c.moveTo(X(i),mt);c.lineTo(X(i),mb);c.stroke();c.fillText('t=10^'+e,X(i)-14,mb+16);}
+    c.strokeStyle='#999';c.beginPath();c.moveTo(ml,Y(0));c.lineTo(mr,Y(0));c.stroke();
+    var cols=['#2f8a55','#2f6fb0','#c0603a'],flips=0;
+    paths.forEach(function(p,k){c.strokeStyle=cols[k];c.lineWidth=1.6;c.beginPath();p.forEach(function(v,i){var y=Y(Math.max(-3.2,Math.min(3.2,v)));i?c.lineTo(X(i),y):c.moveTo(X(i),y);if(i&&(v>0)!==(p[i-1]>0))flips++;});c.stroke();});
+    var sd=0,n=0;paths.forEach(function(p){p.forEach(function(v){sd+=v*v;n++;});});
+    rd.textContent='3 本の歴史：Λ/H² の二乗平均の平方根 ≈ '+Math.sqrt(sd/n).toFixed(2)+'（理論 1）、符号の入れ替わり 合計 '+flips+' 回。Λ は H² を追いかけながら、正にも負にもなる';
+  }
+  re.addEventListener('click',newU);window.addEventListener('resize',draw);newU();
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!--title:数えるだけで微分できる ── 進化戦略と Stein の補題 ｜ 進化は計算機 第1回|hint:印刷 / PDF 化：Ctrl+P（Mac は ⌘+P）。画面ではスライダーで変異の幅 σ を動かすと、粗視化された地形 L_σ がその場で計算し直されます。-->
+  <div class="series"><span>進化は計算機</span><span class="ep">第 1 回 ／ ES と Stein の補題</span></div>
+  <p class="eyebrow">微分を知らない者が、微分を手に入れる方法</p>
+  <h1>数えるだけで、微分できる
+    <span class="sub">でたらめに変異させ、結果を<strong>重み付きで足すだけ</strong>で、勾配が出てくる。<br>ただしそれは元の地形の勾配ではなく、<em>粗視化された地形</em>の勾配 ── 進化は繰り込まれた世界を下っている。</span>
+  </h1>
+  <div class="byline">
+    <span>道具：平均、ガウス分布、部分積分</span>
+    <span>フック式：\(\nabla L_\sigma=\tfrac1\sigma\mathbb E[L(\theta+\sigma\epsilon)\,\epsilon]\)</span>
+  </div>
+
+  <p class="lead">ニューラルネットは<strong>誤差逆伝播</strong>で学びます。損失 \(L(\theta)\) を微分して、坂を下る方向を計算する。ところが生物は微分を知りません。親とわずかに違う子を大量に生み、うまくいった子が多く残る ── それだけです。この「でたらめに試して、良かったものに寄る」やり方を<strong>進化戦略（ES）</strong>と呼びます。このシリーズの出発点は一つの等式です ── <em>ES の平均的な一歩は、ある地形の勾配と厳密に一致する</em>。問題は「どの地形の」か、です。</p>
+
+  <h2><span class="n">01</span>ES の一歩 ── 変異と選択</h2>
+  <p>パラメータ（あるいは DNA）を \(\theta\) とします。ガウス分布の小さなずれ \(\epsilon\sim\mathcal N(0,I)\) を幅 \(\sigma\) で加えた子 \(\theta+\sigma\epsilon\) を作り、その損失 \(L(\theta+\sigma\epsilon)\) を測る。損失の小さい子のずれの向きへ親を動かせば、坂を下れるはずです。式で書くと、ES の推定量はこうなります。</p>
+  <div class="calc">
+    <span class="tag">ES の勾配推定（微分を一度も使わない）</span>
+    $$\hat g=\frac{1}{N\sigma}\sum_{i=1}^{N}L(\theta+\sigma\epsilon_i)\,\epsilon_i$$
+    <p style="margin:10px 0 0;">\(L\) の値を「測る」だけ。\(L\) の式も、微分の規則も要らない。生物で言えば、子の生死（適応度）と、その子の変異の向きの<strong>相関</strong>をとっているだけです。</p>
+  </div>
+
+  <h2><span class="n">02</span>Stein の補題 ── 測ることと微分することが一致する</h2>
+  <p>\(N\to\infty\) で \(\hat g\) は期待値に収束します。ガウス分布には特別な性質があって、\(\mathbb E[f(\epsilon)\,\epsilon]=\mathbb E[f'(\epsilon)]\)（<strong>Stein の補題</strong>、ガウス部分積分）が成り立つ。これを使うと：</p>
+  <div class="calc">
+    <span class="tag">基本恒等式</span>
+    $$\frac{1}{\sigma}\,\mathbb E\big[L(\theta+\sigma\epsilon)\,\epsilon\big]\;=\;\mathbb E\big[\nabla L(\theta+\sigma\epsilon)\big]\;=\;\nabla L_\sigma(\theta),\qquad L_\sigma=L*\mathcal N(0,\sigma^2)$$
+    <p style="margin:10px 0 0;">左は<strong>微分ゼロ回</strong>の量、右は<strong>近所の無限個の点で微分して平均した量</strong>。二つは厳密に等しい。</p>
+  </div>
+  <p>つまり ES は「微分の近似」ではありません。<em>ぼかした地形 \(L_\sigma\) の、正確な勾配</em>を計算しています。ぼかしの幅が変異の幅 \(\sigma\) です。</p>
+
+  <h2><span class="n">03</span>ぼかすことは、繰り込むこと</h2>
+  <p>ガウスでぼかした地形 \(L_\sigma\) は、\(\sigma\) について<strong>熱方程式</strong>を満たします。</p>
+  <div class="calc">
+    <span class="tag">変異の幅は、繰り込みのスケール</span>
+    $$\frac{\partial L_\sigma}{\partial(\sigma^2/2)}=\Delta L_\sigma,\qquad \widehat{L_\sigma}(k)=e^{-k^2\sigma^2/2}\,\widehat L(k)$$
+    <p style="margin:10px 0 0;">波数 \(k\) の凸凹は \(e^{-k^2\sigma^2/2}\) で消える。細かい凸凹（局所解）は <strong>irrelevant</strong>、大きな谷の形は <strong>relevant</strong>。「わかる繰り込み」第4回の分類が、そのまま地形の上で起きる。</p>
+  </div>
+  <p>下の図で確かめてください。灰色が本当の地形、緑が変異の幅 \(\sigma\) で見た地形です。</p>
+
+  <div class="fig">
+    <div class="cap">図：本当の地形 \(L(x)=x^2/2+2(1-\cos2\pi x)\)（灰）と、変異の幅 σ で粗視化した地形 \(L_\sigma\)（緑）。σ を上げると細かい谷が消え、大きな谷だけが残る。橙の点は \(L_\sigma\) の局所解</div>
+    <canvas id="cv" width="680" height="330"></canvas>
+    <div class="controls">
+      <label>変異の幅 σ<span class="val" id="vs">0.10</span>
+        <input type="range" id="ss" min="0" max="80" step="1" value="10"></label>
+    </div>
+    <div class="readout" id="rd"></div>
+    <div class="legend">
+      <span><i class="swatch" style="background:#b8c2bb;"></i>本当の地形 L</span>
+      <span><i class="swatch" style="background:var(--c3);"></i>粗視化した地形 L_σ（ES が実際に下る地形）</span>
+      <span><i class="swatch" style="background:var(--c1);"></i>L_σ の局所解</span>
+    </div>
+  </div>
+  <p>σ を上げていくと、まず遠くの谷から消えます。遠くでは大きな谷の坂（傾き \(|x|\)）が急なので、弱った凸凹では坂を打ち消せないからです。最後まで残るのは中央の隣、\(x\approx\pm1\) の谷で、それが消えて谷が一つになるのは <strong>σ ≈ 0.38</strong> です。条件は「凸凹の坂の振幅 \(2\cdot2\pi\,e^{-(2\pi)^2\sigma^2/2}\) が、大きな谷の坂 \(|x|\approx0.75\) を下回ること」。<em>ES が局所解から抜け出せるかどうかは、この「凸凹が irrelevant になるスケール」で決まります</em>。実際に x=4 から ES を走らせると、脱出の閾値は σ = 0.35 と 0.45 の間にあり、集団サイズ N によりませんでした（研究ログ）。</p>
+
+  <h2><span class="n">04</span>種明かし ── 生物は、繰り込まれた世界を下る</h2>
+  <div class="keybox">
+    <div class="lbl">この回の芯</div>
+    <p style="margin:6px 0 0;">進化（ES）は微分を使わずに、<strong>変異の幅でぼかした地形の、正確な勾配</strong>を下る。変異の幅は<em>繰り込みのスケール</em>そのもの。細かい凸凹は捨てられ、大きな谷の形だけが選択に効く。</p>
+  </div>
+  <p>ここから先のシリーズは、この一つの等式を、物理のいろいろな場所につないでいきます。選択の強さは<strong>温度</strong>になり（第2回）、変異の分布の裾は<strong>時空の幾何</strong>になり（第3・4回）、平均適応度を引くかどうかは<strong>宇宙定数</strong>の話になります（第5回）。そして全部を一つの言葉で書くために、最後に<strong>超準解析</strong>を使います（第6回）。</p>
+
+  <div class="caveat">
+    <span class="tag">正直な線</span>
+    <p style="margin-top:0;">Stein の補題、ES がガウス平滑化した地形の勾配を推定すること、平滑化が熱方程式に従うことは<strong>確立した数学</strong>です（Salimans ら 2017 などの ES 研究でも標準）。平滑化と繰り込みの対応も、スケール空間理論として知られています。</p>
+    <p style="margin-bottom:0;">「生物の進化が ES そのもの」は<strong>比喩</strong>です。実際の変異は等方的なガウスではなく、選択は線形な重みではなく、個体は独立でもありません。このシリーズは「同じ数学が出てくる」ことを示しますが、「進化がこの計算をしている」ことまでは主張しません。</p>
+  </div>
+
+  <div class="prob">
+    <div class="lbl">練習問題</div>
+    <ol>
+      <li>\(L(\theta)=a\theta\)（ただの坂）のとき、ES の推定量の期待値を Stein の補題を使わずに計算せよ。
+        <details><summary>答えを見る</summary><div class="ans">\(\mathbb E[a(\theta+\sigma\epsilon)\epsilon]/\sigma=a\,\mathbb E[\epsilon^2]=a\)。ちょうど本当の勾配 \(a\) になる。坂は平滑化しても坂のまま。</div></details></li>
+      <li>\(L(\theta)=\theta^2/2\) のとき、\(L_\sigma\) を求めよ。勾配は変わるか。
+        <details><summary>答えを見る</summary><div class="ans">\(L_\sigma=\theta^2/2+\sigma^2/2\)。定数がずれるだけで、勾配 \(\theta\) は変わらない。2次の谷は「relevant」で、ぼかしても形が残る。</div></details></li>
+      <li>凸凹 \(A\cos k\theta\) は、幅 σ で見るとどれだけ小さくなるか。σ を 2 倍にすると？
+        <details><summary>答えを見る</summary><div class="ans">\(e^{-k^2\sigma^2/2}\) 倍。σ を 2 倍にすると指数が 4 倍になり、\(e^{-2k^2\sigma^2}\) 倍。細かい凸凹ほど、またぼかすほど、急激に消える。</div></details></li>
+    </ol>
+  </div>
+
+  <div class="record">
+    <h2 style="border:none;"><span class="n">第1回まとめ</span>進化は、繰り込まれた地形を下る</h2>
+    <p>ES は子の適応度と変異の向きの相関をとるだけで、<strong>微分を一度も使わない</strong>。それでも Stein の補題により、その一歩は<em>変異の幅 σ でぼかした地形 \(L_\sigma\) の正確な勾配</em>になる。ぼかしは熱方程式に従い、σ は繰り込みのスケール。細かい凸凹は消え、大きな谷だけが残る。</p>
+  </div>
+
+  <div class="nav">
+    <a href="index.html">目次へ</a>
+    <a href="shinka-02-ondo.html">第2回：選択の温度 →</a>
+  </div>
+  <div class="foot">「進化は計算機」シリーズ第1回。出発点は論文草稿「Evolution Strategies as Infinite-Dimensional Backpropagation」（Otani 2026）。Stein の補題、ES の勾配推定（Salimans ら 2017）、ガウス平滑化と熱方程式、スケール空間理論は確立した数学です。脱出閾値の数値は付属の研究ログ（research/LOG.md）によります。姉妹編：<a href="../wakaru-kurikomi/index.html">わかる繰り込み</a> ／ <a href="../wakaru-uchu-keisanki/uchu-keisanki-index.html">宇宙は計算機</a>。</div>
+<!--SCRIPT-->
+<script>
+(function(){
+  var cv=document.getElementById('cv'),ss=document.getElementById('ss'),vs=document.getElementById('vs'),rd=document.getElementById('rd');
+  var A=2,K=2*Math.PI;
+  function L(x){return x*x/2+A*(1-Math.cos(K*x));}
+  function Ls(x,s){return x*x/2+s*s/2+A*(1-Math.exp(-K*K*s*s/2)*Math.cos(K*x));}  // 厳密な平滑化
+  function draw(){
+    var s=ss.value/100; vs.textContent=s.toFixed(2);
+    var d=setupHiDPI(cv),c=d.ctx,w=d.w,h=d.h; c.clearRect(0,0,w,h);
+    var x0=-4.5,x1=4.5,y0=0,y1=16,ml=40,mr=w-12,mt=12,mb=h-30;
+    function X(x){return ml+(x-x0)/(x1-x0)*(mr-ml);} function Y(y){return mb-(y-y0)/(y1-y0)*(mb-mt);}
+    c.strokeStyle='#dbe9d6';c.lineWidth=1;c.fillStyle='#6a7a6e';c.font='11px sans-serif';
+    for(var gx=-4;gx<=4;gx++){c.beginPath();c.moveTo(X(gx),mt);c.lineTo(X(gx),mb);c.stroke();c.fillText(gx,X(gx)-3,mb+16);}
+    for(var gy=0;gy<=16;gy+=4){c.beginPath();c.moveTo(ml,Y(gy));c.lineTo(mr,Y(gy));c.stroke();c.fillText(gy,ml-22,Y(gy)+4);}
+    function curve(f,col,lw){c.strokeStyle=col;c.lineWidth=lw;c.beginPath();for(var i=0;i<=600;i++){var x=x0+(x1-x0)*i/600,y=Math.min(f(x),y1+1);i?c.lineTo(X(x),Y(y)):c.moveTo(X(x),Y(y));}c.stroke();}
+    curve(L,'#b8c2bb',1.5); curve(function(x){return Ls(x,s);},'#2f8a55',2.6);
+    var mins=0; c.fillStyle='#c0603a';
+    for(var i=1;i<900;i++){var a=x0+(x1-x0)*(i-1)/900,b=x0+(x1-x0)*i/900,e=x0+(x1-x0)*(i+1)/900;
+      if(Ls(b,s)<Ls(a,s)&&Ls(b,s)<=Ls(e,s)){mins++;c.beginPath();c.arc(X(b),Y(Ls(b,s)),4.5,0,7);c.fill();}}
+    rd.textContent='σ = '+s.toFixed(2)+'：L_σ の局所解は '+mins+' 個'+(mins===1?' ── 谷は一つだけ。ES はどこから始めても中央へ下れる':' ── ES は途中の谷に捕まりうる');
+  }
+  ss.addEventListener('input',draw); window.addEventListener('resize',draw); draw();
+})();
+</script>

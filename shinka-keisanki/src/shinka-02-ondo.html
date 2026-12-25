@@ -1,0 +1,136 @@
+<!--title:選択の温度 ── 進化戦略はランダムエネルギー模型だった ｜ 進化は計算機 第2回|hint:印刷 / PDF 化：Ctrl+P。画面では集団サイズ N を選ぶと、ブラウザ内でモンテカルロ計算をして、選択の強さ b ごとの進み具合を描き直します。-->
+  <div class="series"><span>進化は計算機</span><span class="ep">第 2 回 ／ 選択の温度</span></div>
+  <p class="eyebrow">選択を強くしすぎると、集団は凍る</p>
+  <h1>選択の温度
+    <span class="sub">子の重みを \(e^{-\beta L}\) にすると、ES はスピングラスの<strong>ランダムエネルギー模型</strong>と同じ数学になる。<br>選択が強すぎると集団は<em>凍結</em>し、学ぶ速さは \(N\) から \(\ln N\) へ落ちる ── 有性生殖の利点と同じ形。</span>
+  </h1>
+  <div class="byline">
+    <span>道具：第1回の ES、指数関数、最大値の統計</span>
+    <span>フック式：\(b_c=\sqrt{2\ln N}\)、最適 \(b=1\)</span>
+  </div>
+
+  <p class="lead">第1回の ES は、子の損失を<strong>そのまま</strong>重みに使いました（線形な選択）。実際の選択はもっと非線形です。良い子ほど指数的に多く子孫を残す ── そこで重みを \(w_i\propto e^{-\beta L_i}\)（ボルツマン重み）にしてみます。\(\beta\) は<strong>選択の強さ</strong>、統計力学では<strong>逆温度</strong>です。すると ES は、物理学者 Derrida が 1980 年に作ったスピングラスの模型と<em>まったく同じ式</em>になります。</p>
+
+  <h2><span class="n">01</span>子の損失は、ランダムなエネルギー準位</h2>
+  <p>地形が親のまわりでほぼ坂（線形）だとすると、子の損失は \(L_i\approx L(\theta)-\sigma|\nabla L|\,z_i\)、\(z_i\sim\mathcal N(0,1)\) と書けます。\(N\) 個の子は、<strong>独立なガウス乱数のエネルギーを持つ \(N\) 個の準位</strong>です。重み \(e^{-\beta L_i}\) で足すことは、その準位系の<strong>分配関数</strong>をとることにほかなりません。</p>
+  <div class="calc">
+    <span class="tag">ES ＝ ランダムエネルギー模型（REM）</span>
+    $$Z=\sum_{i=1}^{N}e^{\,b z_i},\qquad b=\beta\,\sigma|\nabla L|,\qquad w_i=\frac{e^{bz_i}}{Z}$$
+    <p style="margin:10px 0 0;">\(b\) は「選択の強さ × 子どもたちの適応度のばらつき」。この系には<strong>凍結転移</strong>があります：\(b_c=\sqrt{2\ln N}\)。</p>
+  </div>
+
+  <h2><span class="n">02</span>二つの相 ── 集団の知恵とエリートの知恵</h2>
+  <div class="tw"><table class="dt">
+    <tr><th></th><th>高温相 \(b&lt;b_c\)</th><th>凍結相 \(b&gt;b_c\)</th></tr>
+    <tr><td>重みの分布</td><td>多数の子に広がる</td><td>ごく少数のエリートに集中</td></tr>
+    <tr><td>一歩の大きさ（σ 単位）</td><td>\(b\)（\(\beta\) に比例＝第1回の世界）</td><td>\(\sqrt{2\ln N}\) で頭打ち</td></tr>
+    <tr><td>\(\sum w_i^2\)（1/実効親数）</td><td>\(\approx e^{b^2}/N\to0\)</td><td>\(\to1-b_c/b\)（Derrida の結果）</td></tr>
+    <tr><td>学ぶ速さ（高次元）</td><td><span class="g">\(\propto N\)</span></td><td><span class="g">\(\propto\ln N\)</span></td></tr>
+  </table></div>
+  <p>数値で確かめると、\(N=10^6\)、\(b/b_c=0.25\) で一歩の大きさ 1.315（理論 1.314）、\(b/b_c=5\) で \(\sum w^2=0.84\)（\(N\to\infty\) の理論 0.80）。凍結相の頭打ちが \(\sqrt{2\ln N}\) より少し低いのは、\(N\) 個のガウス乱数の最大値にかかる既知の有限 \(N\) 補正です。</p>
+
+  <h2><span class="n">03</span>最適な選択の強さは \(b=1\)</h2>
+  <p>次元 \(d\) が大きい球面の地形で、1 世代の進み具合を計算できます。高次元では、勾配と直交する方向の変異は平均で打ち消されるしかなく、その残りが \(\sum w_i^2\) に比例します。</p>
+  <div class="calc">
+    <span class="tag">高次元極限の進み具合（σ* は正規化した変異幅）</span>
+    $$\varphi^*=\sigma^*\,\mathbb E\Big[\textstyle\sum_i w_iz_i\Big]-\frac{\sigma^{*2}}{2}\,\mathbb E\Big[\textstyle\sum_i w_i^2\Big]\quad\Longrightarrow\quad \varphi^*_{\max}=\frac{\mathbb E[\sum w z]^2}{2\,\mathbb E[\sum w^2]}$$
+    <p style="margin:10px 0 0;">高温相では \(\mathbb E[\sum wz]=b\)、\(\mathbb E[\sum w^2]=e^{b^2}/N\) なので \(\varphi^*_{\max}=\tfrac N2 b^2e^{-b^2}\)。最大は <strong>\(b=1\)</strong>。そのとき<em>実効的な親の数は \(N/e\)、進み具合は \(N/(2e)\)</em>。</p>
+  </div>
+  <p>\(N=300\) から \(10^5\) まで、モンテカルロ計算はこの値と 4 桁一致しました。下の図で確かめてください。</p>
+
+  <div class="fig">
+    <div class="cap">図：選択の強さ b（横軸、対数）ごとの、最適な変異幅での進み具合 \(\varphi^*_{\max}/N\)（緑）と、実効的な親の割合 \(N_{\rm eff}/N\)（青）。ブラウザ内でランダムエネルギー模型をモンテカルロ計算している。灰の縦線が最適点 b=1、橙の縦線が凍結転移 \(b_c=\sqrt{2\ln N}\)</div>
+    <canvas id="cv" width="680" height="340"></canvas>
+    <div class="controls">
+      <label>集団サイズ N<span class="val" id="vn">100</span>
+        <input type="range" id="sn" min="1" max="4" step="1" value="2"></label>
+      <button class="btn" id="re">乱数を引き直す</button>
+    </div>
+    <div class="readout" id="rd">計算中…</div>
+    <div class="legend">
+      <span><i class="swatch" style="background:var(--c3);"></i>進み具合 φ*max / N</span>
+      <span><i class="swatch" style="background:var(--c2);"></i>実効的な親の割合 N_eff / N</span>
+      <span><i class="swatch" style="background:#999;"></i>理論 b²e^(−b²)/2（高温相）</span>
+    </div>
+  </div>
+  <p>N を大きくすると、凍結転移 \(b_c\)（橙）は右へ逃げていきますが、最適点は <strong>b = 1 に貼りついたまま</strong>です。そして \(b_c\) を越えた先で、進み具合は崩れ落ちます。</p>
+  <p>当初、私は「最適な選択圧は凍結転移点にある（カオスの縁のように）」と予想しました。有限次元（d = 10, 100）のシミュレーションでは、確かに最適点は \(b_c\) の近くに見えました。ところが高次元極限の計算で<strong>この予想は外れ</strong>、正しい答えは \(b=1\) でした。有限次元で最適点がずれて見えたのは、曲率から来るノイズのためです。</p>
+
+  <h2><span class="n">04</span>種明かし ── 有性生殖の利点は「凍らないこと」</h2>
+  <p>高温相の進み具合は \(N\) に比例し、凍結相では \(\ln N\) にしか比例しません。これは集団遺伝学の有名な結果と同じ形をしています。<strong>無性生殖の集団</strong>では、良い変異どうしが競合し（クローン干渉）、適応の速さは集団サイズの<em>対数</em>でしか伸びない。<strong>組換え（有性生殖）のある集団</strong>では、ずっと速く伸びる。</p>
+  <div class="keybox">
+    <div class="lbl">この回の芯</div>
+    <p style="margin:6px 0 0;">ES で多くの親を<strong>平均する</strong>ことは、生物の<strong>組換え</strong>にあたる。平均は、勾配と無関係な方向の変異を打ち消す（Beyer の "genetic repair"）。選択が強すぎて親がエリート 1 個になると（凍結相）、その個体の余計な変異ごと引き継いでしまう。<em>有性生殖の利点とは、ランダムエネルギー模型の凍結相を避けること</em>、と言い換えられる。</p>
+  </div>
+  <p>高次元（d = 100）のシミュレーションでは、凍結相に入ると進み具合が<strong>マイナス</strong>になりました。エリートの余計な変異が、勾配方向の利得を上回るからです。</p>
+
+  <div class="caveat">
+    <span class="tag">正直な線</span>
+    <p style="margin-top:0;">ランダムエネルギー模型と凍結転移（Derrida 1980）、ES の進み具合の理論（Beyer、Arnold）、genetic repair、無性集団の適応速度が log N で伸びること（Desai–Fisher、Neher ら）は<strong>既知</strong>です。選択と REM の関係も、集団遺伝学では Brunet–Derrida らが調べています。</p>
+    <p style="margin-bottom:0;">ES のボルツマン重みを REM そのものとして読み、最適点 b = 1・実効親数 N/e・進み具合 N/(2e) を出す計算は、調べた範囲では先行例が見つかりませんでした（網羅的な文献調査ではありません）。「有性生殖の利点＝凍結を避ける」は<strong>形が同じという類推</strong>で、生物の組換えのしくみを説明するものではありません。</p>
+  </div>
+
+  <div class="prob">
+    <div class="lbl">練習問題</div>
+    <ol>
+      <li>N = 100 のとき、凍結転移 \(b_c\) はいくつか。N を 100 倍にすると \(b_c\) は何倍になるか。
+        <details><summary>答えを見る</summary><div class="ans">\(b_c=\sqrt{2\ln100}\approx3.03\)。N=10⁴ では \(\sqrt{2\ln10^4}\approx4.29\) で、約 1.41 倍。N を 100 倍にしても \(b_c\) は √2 倍にしかならない（対数の平方根でしか動かない）。</div></details></li>
+      <li>\(\varphi^*=\tfrac N2 b^2e^{-b^2}\) を b で微分して、最大が b = 1 であることを確かめよ。
+        <details><summary>答えを見る</summary><div class="ans">\(\tfrac{d}{db}(b^2e^{-b^2})=2b e^{-b^2}(1-b^2)\)。ゼロになるのは b = 1。そのとき \(\varphi^*=N/(2e)\)。</div></details></li>
+      <li>実効的な親の数が \(N/e\) になる理由を、\(\sum w^2=e^{b^2}/N\) から説明せよ。
+        <details><summary>答えを見る</summary><div class="ans">実効親数は \(1/\sum w^2=N e^{-b^2}\)。b = 1 を入れると \(N/e\)。全体の約 37% の子が、実質的に親として効いている。</div></details></li>
+    </ol>
+  </div>
+
+  <div class="record">
+    <h2 style="border:none;"><span class="n">第2回まとめ</span>最適な温度は、ばらつきと同じ</h2>
+    <p>ボルツマン重みの ES は<strong>ランダムエネルギー模型</strong>そのもので、\(b_c=\sqrt{2\ln N}\) で凍結する。高次元での最適点は凍結点ではなく <strong>b = 1</strong>（選択の逆温度 × 適応度のばらつき = 1）で、実効親数 N/e、進み具合 N/(2e)。凍結相では学ぶ速さが N から ln N へ落ちる ── 無性生殖と有性生殖の差と同じ形。</p>
+  </div>
+
+  <div class="nav">
+    <a href="shinka-01-stein.html">← 第1回：数えるだけで微分できる</a>
+    <a href="index.html">目次へ</a>
+    <a href="shinka-03-ads.html">第3回：裾の重い変異は AdS →</a>
+  </div>
+  <div class="foot">「進化は計算機」シリーズ第2回。ランダムエネルギー模型（Derrida 1980–81）、ES の進行率理論と重み付き組換え（Beyer、Arnold）、genetic repair 仮説（Beyer）、無性集団の適応速度（Desai–Fisher 2007、Neher–Shraiman–Fisher 2010）、選択と Bolthausen–Sznitman 合流（Brunet–Derrida ら）は既知の結果です。b = 1 と N/(2e) の数値検証は research/a1_theory.py、有限次元の計算は e2.py・e3.py・a2_finite_d.py。</div>
+<!--SCRIPT-->
+<script>
+(function(){
+  var cv=document.getElementById('cv'),sn=document.getElementById('sn'),vn=document.getElementById('vn'),rd=document.getElementById('rd'),re=document.getElementById('re');
+  var NB=48,bs=[];for(var i=0;i<NB;i++)bs.push(Math.exp(Math.log(0.1)+(Math.log(20)-Math.log(0.1))*i/(NB-1)));
+  function compute(N){
+    var T=Math.max(40,Math.round(120000/N)),m=new Float64Array(NB),y=new Float64Array(NB),z=new Float64Array(N);
+    for(var t=0;t<T;t++){
+      var zmax=-1e9;for(var i=0;i<N;i++){z[i]=randn();if(z[i]>zmax)zmax=z[i];}
+      for(var k=0;k<NB;k++){var b=bs[k],S=0,Sz=0,S2=0;
+        for(var i=0;i<N;i++){var e=Math.exp(b*(z[i]-zmax));S+=e;Sz+=e*z[i];S2+=e*e;}
+        m[k]+=Sz/S;y[k]+=S2/(S*S);}
+    }
+    var phi=[],ne=[];for(var k=0;k<NB;k++){var mm=m[k]/T,yy=y[k]/T;phi.push(mm*mm/(2*yy)/N);ne.push(1/yy/N);}
+    return {phi:phi,ne:ne};
+  }
+  function draw(){
+    var N=Math.pow(10,+sn.value);vn.textContent=N.toLocaleString();
+    var r=compute(N),d=setupHiDPI(cv),c=d.ctx,w=d.w,h=d.h;c.clearRect(0,0,w,h);
+    var ml=46,mr=w-14,mt=14,mb=h-34,lx0=Math.log(0.1),lx1=Math.log(20);
+    function X(b){return ml+(Math.log(b)-lx0)/(lx1-lx0)*(mr-ml);}function Y(v){return mb-v/0.45*(mb-mt);}function Y2(v){return mb-v*(mb-mt);}
+    c.font='11px sans-serif';c.fillStyle='#6a7a6e';c.strokeStyle='#dbe9d6';
+    [0.1,0.3,1,3,10].forEach(function(b){c.beginPath();c.moveTo(X(b),mt);c.lineTo(X(b),mb);c.stroke();c.fillText(b,X(b)-6,mb+16);});
+    c.fillText('選択の強さ b',(ml+mr)/2-30,h-4);
+    for(var v=0;v<=0.4;v+=0.1){c.beginPath();c.moveTo(ml,Y(v));c.lineTo(mr,Y(v));c.stroke();c.fillText(v.toFixed(1),ml-28,Y(v)+4);}
+    c.fillStyle='#2f6fb0';[0,0.5,1].forEach(function(v){c.fillText(v.toFixed(1),mr-22,Y2(v)+(v===1?12:-3));});c.fillText('N_eff/N',mr-70,mt+12);c.fillStyle='#2f8a55';c.fillText('φ*/N',ml+4,mt+12);c.fillStyle='#6a7a6e';
+    var bc=Math.sqrt(2*Math.log(N));
+    c.strokeStyle='#999';c.setLineDash([4,4]);c.beginPath();c.moveTo(X(1),mt);c.lineTo(X(1),mb);c.stroke();
+    c.strokeStyle='#c0603a';c.beginPath();c.moveTo(X(bc),mt);c.lineTo(X(bc),mb);c.stroke();c.setLineDash([]);
+    c.fillStyle='#c0603a';c.fillText('b_c',X(bc)+4,mt+12);c.fillStyle='#777';c.fillText('b=1',X(1)+4,mt+12);
+    c.strokeStyle='#aaa';c.lineWidth=1.2;c.beginPath();
+    for(var i=0;i<=200;i++){var b=Math.exp(lx0+(lx1-lx0)*i/200),v=b*b*Math.exp(-b*b)/2;i?c.lineTo(X(b),Y(v)):c.moveTo(X(b),Y(v));}c.stroke();
+    function line(arr,f,col){c.strokeStyle=col;c.lineWidth=2.4;c.beginPath();arr.forEach(function(v,k){k?c.lineTo(X(bs[k]),f(v)):c.moveTo(X(bs[k]),f(v));});c.stroke();}
+    line(r.phi,Y,'#2f8a55');line(r.ne,Y2,'#2f6fb0');
+    var kb=0;r.phi.forEach(function(v,k){if(v>r.phi[kb])kb=k;});
+    rd.textContent='N = '+N.toLocaleString()+'：最適な b ≈ '+bs[kb].toFixed(2)+'（理論 1）、φ*max/N ≈ '+r.phi[kb].toFixed(3)+'（理論 1/(2e) = 0.184）、凍結転移 b_c = '+bc.toFixed(2);
+  }
+  function go(){rd.textContent='計算中…';setTimeout(draw,30);}
+  sn.addEventListener('input',go);re.addEventListener('click',go);window.addEventListener('resize',go);go();
+})();
+</script>
