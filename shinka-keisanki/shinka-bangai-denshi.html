@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>繰り込みは逆伝播 ── 電子の質量はなぜ壊れないか ｜ 進化は計算機 番外編①</title>
+<script>
+  window.MathJax = { tex:{inlineMath:[['\\(','\\)']],displayMath:[['$$','$$']]}, svg:{fontCache:'global'} };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" id="MathJax-script"></script>
+<style>
+  :root{
+    --ink:#16211a; --ink-soft:#4a5a4f;
+    --paper:#f1f6ef; --paper-edge:#d6e4d2;   /* 緑の紙：進化・集団 */
+    --side:#2f5a3c; --side-bg:#e5efe2;
+    --warn:#8a4b2f;
+    --calc:#2a6a45; --calc-bg:#e5efe2;
+    --rule:#cfe0ca; --hair:#a9c9a2;
+    --acc:#2f8a55;
+    --grid:#dbe9d6;
+    --c1:#c0603a; --c2:#2f6fb0; --c3:#2f8a55; --c4:#8a5cb0;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0;background:var(--paper-edge);color:var(--ink);
+    font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho",'Noto Serif JP',serif;
+    line-height:1.92;font-size:17px;letter-spacing:.01em;}
+  .sheet{max-width:770px;margin:32px auto;background:var(--paper);
+    padding:64px 70px 90px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 20px 60px rgba(0,0,0,.10);
+    border:1px solid var(--paper-edge);}
+  .sans,.series,.eyebrow,.byline,h2 .n,.aside,.caveat,.calc .tag,.fig .cap,.controls,.readout,.legend,table.dt,.keybox .lbl,.prob .lbl,details,.nav a,.foot,.hint,.btn{
+    font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",'Noto Sans JP',sans-serif;}
+  .series{font-size:12px;letter-spacing:.3em;color:var(--acc);margin:0 0 6px;font-weight:700;
+    display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;}
+  .series .ep{color:var(--ink-soft);letter-spacing:.14em;font-weight:600;font-size:11.5px;}
+  .eyebrow{font-size:12px;letter-spacing:.16em;color:var(--side);margin:0 0 22px;font-weight:600;}
+  h1{font-size:34px;line-height:1.3;margin:0 0 8px;font-weight:600;letter-spacing:.02em;}
+  h1 .sub{display:block;font-size:18px;color:var(--ink-soft);font-weight:400;margin-top:14px;letter-spacing:.05em;line-height:1.7;}
+  .byline{font-size:12.5px;color:var(--ink-soft);letter-spacing:.06em;margin-top:26px;padding-top:18px;
+    border-top:2px solid var(--ink);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+  h2{font-size:23px;font-weight:600;margin:54px 0 4px;letter-spacing:.03em;line-height:1.42;}
+  h2 .n{color:var(--acc);font-size:13.5px;letter-spacing:.12em;display:block;margin-bottom:3px;font-weight:600;}
+  h3{font-size:17px;font-weight:600;margin:28px 0 2px;letter-spacing:.02em;}
+  p{margin:15px 0;}
+  .lead{font-size:19px;line-height:1.85;}
+  em{font-style:normal;background:linear-gradient(transparent 62%, #c5e2bf 62%);padding:0 .05em;}
+  strong{font-weight:600;}
+  .aside{margin:24px 0;background:var(--side-bg);border-left:3px solid var(--side);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#1f3a28;}
+  .aside .tag,.caveat .tag,.calc .tag{display:block;font-size:11px;letter-spacing:.2em;font-weight:700;margin-bottom:7px;}
+  .aside .tag{color:var(--side);}
+  .caveat{margin:24px 0;background:#f6ede4;border-left:3px solid var(--warn);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#3f2a1c;}
+  .caveat .tag{color:var(--warn);}
+  .calc{margin:26px 0;background:var(--calc-bg);border:1px solid #c9dfc3;border-left:3px solid var(--calc);padding:18px 24px 8px;border-radius:2px;}
+  .calc .tag{color:var(--calc);}
+  .fig{margin:26px 0;padding:18px 20px 20px;background:#f8fbf7;border:1px solid var(--rule);border-radius:4px;}
+  .fig .cap{font-size:12.5px;color:var(--ink-soft);margin-bottom:10px;letter-spacing:.03em;}
+  .fig canvas{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--grid);border-radius:2px;touch-action:none;}
+  .controls{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:14px;font-size:13px;color:var(--ink-soft);}
+  .controls label{display:flex;flex-direction:column;gap:4px;min-width:220px;flex:1;}
+  .controls .val{color:var(--acc);font-weight:700;}
+  input[type=range]{width:100%;accent-color:var(--acc);}
+  .btn{font-size:13px;color:var(--acc);background:#eef6eb;border:1px solid var(--rule);border-radius:3px;padding:8px 14px;cursor:pointer;font-weight:600;}
+  .btn:hover{background:#e2efdd;}
+  .readout{font-size:13.5px;margin-top:10px;padding:9px 13px;border-radius:3px;font-weight:600;line-height:1.6;background:#e5efe2;color:#245c3a;}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--ink-soft);margin-top:8px;}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .swatch{width:12px;height:12px;border-radius:50%;display:inline-block;}
+  table.dt{width:100%;border-collapse:collapse;margin:22px 0;font-size:13.5px;}
+  table.dt th,table.dt td{border:1px solid var(--rule);padding:9px 12px;text-align:left;line-height:1.6;vertical-align:top;}
+  table.dt th{background:var(--side-bg);color:var(--side);font-weight:700;letter-spacing:.04em;font-size:12.5px;}
+  table.dt td .g{color:var(--acc);font-weight:700;}
+  .tw{overflow-x:auto;}
+  mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%;}
+  .divider{text-align:center;color:var(--hair);letter-spacing:1em;margin:46px 0;font-size:12px;}
+  .keybox{margin:30px 0;padding:20px 26px;border:1.5px solid var(--ink);background:#fcfefb;border-radius:2px;}
+  .keybox .lbl{font-size:11px;letter-spacing:.2em;color:var(--ink-soft);font-weight:700;margin-bottom:4px;}
+  .prob{margin:30px 0;padding:22px 26px 10px;border:1.5px dashed var(--acc);border-radius:2px;background:#eef6eb;}
+  .prob .lbl{font-size:11px;letter-spacing:.2em;color:var(--acc);font-weight:700;margin-bottom:10px;}
+  .prob ol{margin:0;padding-left:1.3em;} .prob li{margin:10px 0;}
+  details{margin-top:12px;font-size:14px;}
+  summary{cursor:pointer;color:var(--acc);font-weight:600;letter-spacing:.04em;}
+  details[open] summary{margin-bottom:8px;} .ans{color:#1f4f33;line-height:1.75;}
+  .record{margin:52px 0 8px;padding:30px 34px;border:1.5px solid var(--rule);border-radius:2px;background:linear-gradient(180deg,#fcfefb,#e8f1e5);}
+  .record h2{margin-top:0;} .record p:last-child{margin-bottom:0;}
+  .nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 0;}
+  .nav a{font-size:13px;color:var(--acc);text-decoration:none;padding:10px 16px;border:1px solid var(--rule);border-radius:3px;background:#eef6eb;font-weight:600;letter-spacing:.03em;}
+  .nav a:hover{background:#e2efdd;}
+  .foot{margin-top:56px;padding-top:20px;border-top:1px solid var(--rule);font-size:12px;color:var(--ink-soft);line-height:1.7;letter-spacing:.03em;}
+  .hint{max-width:770px;margin:18px auto 0;font-size:12.5px;color:#5a6a5e;text-align:center;letter-spacing:.05em;}
+  .toc a{color:var(--ink);text-decoration:none;display:block;padding:18px 22px;border:1px solid var(--rule);border-radius:3px;background:#fbfdfa;margin:14px 0;}
+  .toc a:hover{background:#eef6eb;}
+  .toc .no{font-size:12px;letter-spacing:.16em;color:var(--acc);font-weight:700;}
+  .toc .tt{font-size:20px;font-weight:600;display:block;margin:2px 0 4px;}
+  .toc .ds{font-size:14px;color:var(--ink-soft);line-height:1.75;display:block;}
+  .toc .hk{font-size:12.5px;color:var(--side);font-weight:700;display:block;margin-top:6px;}
+  @media print{
+    @page{size:A4;margin:18mm 16mm;}
+    body{background:#fff;font-size:11pt;line-height:1.72;}
+    .sheet{box-shadow:none;border:none;margin:0;max-width:none;padding:0;}
+    h1{font-size:24pt;} h1 .sub{font-size:12.5pt;}
+    h2{font-size:15pt;margin-top:24pt;break-after:avoid;}
+    .aside,.caveat,.calc,.keybox,.record,.prob,.fig,table.dt{break-inside:avoid;}
+    .controls,details,.no-print,.nav{display:none;}
+  }
+  @media (max-width:640px){ .sheet{padding:40px 16px 60px;margin:0;} h1{font-size:25px;} body{font-size:16px;} .controls label{min-width:100%;} }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="series"><span>進化は計算機</span><span class="ep">番外編 ① ／ 繰り込みは逆伝播</span></div>
+  <p class="eyebrow">繰り込みは、もともと電子の質量のための道具だった</p>
+  <h1>繰り込みは、逆伝播
+    <span class="sub">繰り込みを「層を重ねる順伝播」と見ると、UV のパラメータへの感度は<strong>逆伝播の勾配</strong>になる。<br>勾配が爆発するのがヒッグス、消えるのがニュートリノと陽子崩壊。電子の質量は<em>対称性に守られて、勾配が 1 のまま</em>。</span>
+  </h1>
+  <div class="byline">
+    <span>道具：第1回の粗視化、連鎖律、「わかる繰り込み」第4・6回</span>
+    <span>フック式：利得 \(=(\mu/\Lambda)^{D-4}\)、電子は \(\Delta_e=1.000\)</span>
+  </div>
+
+  <p class="lead">繰り込みは、電子の質量を計算しようとして無限大が出てしまう問題から生まれました。電子のまわりの電場のエネルギーを足すと、質量が発散する。量子電磁気学（QED）はその発散を「繰り込んで」測定値に置き換えます。では、繰り込みは電子の質量の<strong>値</strong>を説明できるのか ── 答えは「できない」です。電子の質量は、標準模型ではヒッグス場との結合 \(y_e\approx2.9\times10^{-6}\) という入力です。けれども繰り込みは、<em>なぜその値が壊れずに小さいままでいられるのか</em>、そして<em>小さい値がどういう仕組みで出てきうるのか</em>には答えられます。その答えは、ニューラルネットの逆伝播の言葉で読むとよく見えます。</p>
+
+  <h2><span class="n">01</span>繰り込みは順伝播、感度は逆伝播</h2>
+  <p>繰り込み群は、理論を少しずつ粗視化していく写像の積み重ねです。プランク・スケール \(M_P\) から電弱スケール \(v\) まで、対数で約 <strong>38 層</strong>（\(\ln(M_P/v)\approx38.4\)）。各層で結合定数 \(g\) が \(g\to R(g)\) と更新される ── これはニューラルネットの順伝播と同じ形です。</p>
+  <div class="calc">
+    <span class="tag">UV のパラメータへの感度 ＝ 逆伝播の勾配</span>
+    $$\frac{\partial g_{\rm IR}}{\partial g_{\rm UV}}=\prod_{\text{層}}\frac{\partial R}{\partial g}\qquad\Longrightarrow\qquad \text{利得}\sim\Big(\frac{\mu}{\Lambda}\Big)^{D-4}$$
+    <p style="margin:10px 0 0;">次元 \(D\) の演算子の係数は、層を 1 つ通るたびに一定の割合で増えるか減る。連鎖律で掛け合わせると、<strong>D &lt; 4 は勾配爆発（relevant）、D = 4 はほぼ一定（marginal）、D &gt; 4 は勾配消失（irrelevant）</strong>。</p>
+  </div>
+  <div class="tw"><table class="dt">
+    <tr><th>演算子</th><th>次元 D</th><th>38 層を通った利得</th><th>物理で何が起きるか</th></tr>
+    <tr><td>ヒッグスの質量² \(H^2\)</td><td>2</td><td><span class="g">2.5×10³³</span>（爆発）</td><td>階層問題：UV の値を 10⁻³³ の精度で合わせないと、ヒッグスが軽くならない</td></tr>
+    <tr><td>フェルミオンの質量（対称性なしなら）</td><td>3</td><td>5×10¹⁶（爆発）</td><td>本来は爆発するはず。でも電子では起きない（次節）</td></tr>
+    <tr><td>ゲージ結合・湯川結合</td><td>4</td><td>≈ 1（対数でゆっくり走る）</td><td>微細構造定数は 1/137 → プランクで約 1/104</td></tr>
+    <tr><td>Weinberg 演算子</td><td>5</td><td><span class="g">2×10⁻¹⁷</span>（消失）</td><td>ニュートリノ質量 ~ \(v^2/M\)：M = 10¹⁴〜10¹⁶ GeV で 0.6〜0.006 eV</td></tr>
+    <tr><td>バリオン数を破る演算子</td><td>6</td><td><span class="g">4×10⁻³⁴</span>（消失）</td><td>陽子の寿命 ~ \(M^4/(\alpha^2m_p^5)\)：M = 10¹⁶ GeV で約 5×10³⁵ 年（実験の下限 2.4×10³⁴ 年）</td></tr>
+  </table></div>
+  <p>ニュートリノがあれほど軽いことと、陽子がほとんど壊れないことは、<em>勾配消失</em>で説明できます。高いエネルギーの物理が残した痕跡が、38 層を通るうちに 10⁻¹⁷、10⁻³⁴ まで減衰する。逆にヒッグスでは<em>勾配爆発</em>が起きていて、それが「わかる繰り込み」第6回の階層問題です。</p>
+
+  <div class="fig">
+    <div class="cap">図：横軸は層（プランク・スケールから電弱スケールまでの対数スケール、38 層）、縦軸は「UV の係数を少し動かしたとき、その層での影響がどれだけか」（対数）。D と γ を動かすと、勾配の増幅・減衰の様子が変わる。点線は物理の演算子の位置</div>
+    <canvas id="cv" width="680" height="320"></canvas>
+    <div class="controls">
+      <label>演算子の次元 D<span class="val" id="vd">3.0</span>
+        <input type="range" id="sd" min="20" max="60" step="1" value="30"></label>
+      <label>異常次元 γ（相互作用による次元のずれ）<span class="val" id="vg">0.00</span>
+        <input type="range" id="sg" min="-50" max="50" step="1" value="0"></label>
+      <label style="min-width:160px;flex:0">カイラル対称性
+        <select id="sc" class="btn"><option value="0">なし</option><option value="1">あり（電子）</option></select></label>
+    </div>
+    <div class="readout" id="rd"></div>
+  </div>
+
+  <h2><span class="n">02</span>電子の質量は、勾配が 1 のまま</h2>
+  <p>電子の質量の演算子 \(\bar\psi\psi\) は次元 3 なので、本来は勾配が爆発するはずです。ところが電子には<strong>カイラル対称性</strong>があります。質量がちょうどゼロなら、左巻きと右巻きの電子を別々に回転させても理論が変わらない。この対称性のせいで、量子補正は<em>質量に比例する形</em>でしか入れません。</p>
+  <div class="calc">
+    <span class="tag">電子の質量の流れ（QED、1 ループ）</span>
+    $$\frac{d\ln m_e}{d\ln\mu}=-\frac{3\alpha}{2\pi}\qquad\Longrightarrow\qquad \Delta_e=\frac{\partial\ln m_e^{\rm IR}}{\partial\ln m_e^{\rm UV}}=1.000$$
+    <p style="margin:10px 0 0;">補正は「足し算」ではなく「掛け算」。だから UV の値を少しずらすと、IR の値も同じ割合でずれるだけで、増幅されない。走る微細構造定数を入れて電子の質量をプランク・スケールまで流すと、変化は <strong>19% だけ</strong>でした（51 e-fold で）。</p>
+  </div>
+  <p>ヒッグスと比べると対照的です。ヒッグスの質量² には守ってくれる対称性がなく、重い粒子からの補正 \(\sim\Lambda^2/16\pi^2\) が<strong>足し算</strong>で入ります。プランク・スケールで切ると、感度は \(\Delta_H\approx7\times10^{32}\)。電子は「軽いけれど自然」、ヒッグスは「軽くて不自然」です。</p>
+  <div class="keybox">
+    <div class="lbl">この回の芯（前半）</div>
+    <p style="margin:6px 0 0;">繰り込みを逆伝播と見ると、<strong>電子の質量は勾配が爆発しないパラメータ</strong>。カイラル対称性が、補正を掛け算に閉じ込めているから。繰り込みは電子の質量の<em>値</em>は説明しないが、<em>値が壊れない理由</em>は説明する。</p>
+  </div>
+
+  <h2><span class="n">03</span>電子が軽い理由の候補 ── 勾配消失で軽くなる</h2>
+  <p>では \(y_e\approx2.9\times10^{-6}\) という小ささはどこから来るのか。一つの有力な考え方は、電子の湯川結合そのものが、大きな<strong>異常次元</strong> \(\gamma\) を持つ演算子から来ているというものです（部分複合性、Nelson–Strassler の機構）。異常次元があると、プランク・スケールでは O(1) だった結合が、層を通るたびに少しずつ減衰します。</p>
+  <div class="calc">
+    <span class="tag">必要な異常次元</span>
+    $$y_f=\Big(\frac{1\,\text{TeV}}{M_P}\Big)^{\gamma_f}\qquad\Longrightarrow\qquad \gamma_f=\frac{\ln y_f}{\ln(1\,\text{TeV}/M_P)}$$
+  </div>
+  <div class="tw"><table class="dt">
+    <tr><th></th><th>第 1 世代</th><th>第 2 世代</th><th>第 3 世代</th></tr>
+    <tr><td>荷電レプトン</td><td>e：<span class="g">0.344</span></td><td>μ：0.200</td><td>τ：0.124</td></tr>
+    <tr><td>上型クォーク</td><td>u：0.305</td><td>c：0.133</td><td>t：0.000</td></tr>
+    <tr><td>下型クォーク</td><td>d：0.284</td><td>s：0.203</td><td>b：0.101</td></tr>
+  </table></div>
+  <p>きれいに並びます。第 1 世代は γ ≈ 0.3、第 2 世代は 0.2、第 3 世代は 0.1 前後。<em>O(1) より小さな異常次元が、38 層の繰り込みで指数的に効いて、6 桁にわたる質量の階層を作る</em>。逆伝播の言葉では、電子は「いちばん勾配が消えた粒子」です。</p>
+  <div class="caveat">
+    <span class="tag">この表を読むときの注意</span>
+    <p style="margin:0;">この表は、質量の階層を γ の言葉に<strong>言い換えただけ</strong>です。γ の値を予言したわけではありません。「世代ごとにそろう」のも、質量が世代ごとにそろっていることの言い換えです。UV のスケール（ここでは M_P と 1 TeV）を変えると γ の値も変わり、比 \(\ln y_e:\ln y_\mu:\ln y_\tau\) だけが意味を持ちます。</p>
+  </div>
+
+  <h2><span class="n">04</span>数合わせの罠 ── 0.3% の一致は安い</h2>
+  <p>電子の質量の「説明」を探していると、きれいな一致に出会います。たとえば</p>
+  <div class="calc">
+    <span class="tag">見つけた一致</span>
+    $$\ln\frac{M_P}{m_e}=51.53\qquad\text{と}\qquad\frac{3}{8\alpha}=51.39\qquad(\text{差 }0.27\%)$$
+  </div>
+  <p>美しく見えますが、検定してみました。\(\frac pq\,\alpha^{-a}\pi^k2^j\)（p, q ≤ 12 など）の形の「簡単な式」は約 4000 通りあり、<strong>10〜100 のでたらめな数のうち 94% は、0.3% 以内で一致する式が見つかります</strong>。この一致には意味がありません。</p>
+  <p>一方、本当に不思議な一致もあります。荷電レプトンの質量の <strong>Koide の公式</strong>です。</p>
+  <div class="calc">
+    <span class="tag">Koide の公式（1981）</span>
+    $$K=\frac{m_e+m_\mu+m_\tau}{\big(\sqrt{m_e}+\sqrt{m_\mu}+\sqrt{m_\tau}\big)^2}=0.6666605\quad\text{vs}\quad\frac23=0.6666667$$
+    <p style="margin:10px 0 0;">差は 6×10⁻⁶ で、τ の質量の測定誤差の範囲内。でたらめな 3 つの質量（対数一様）で同じ精度になる確率は約 6×10⁻⁵。式を一つ選んだことを考えても、偶然とは言いにくい。</p>
+  </div>
+  <p>そして繰り込みの言葉で見ると、Koide の公式には奇妙な性質があります。QED で走る質量（共通のスケール μ での値）に直すと、K は 2/3 から <strong>1.2×10⁻³</strong> ずれるのです（μ = m_τ でも M_Z でも同じ）。成り立つのは、各粒子を自分のスケールで測った<strong>極質量（pole mass）</strong>だけ。もし高いエネルギーで何かの対称性が 2/3 を決めているなら、逆伝播（繰り込みの流れ）の途中で崩れるはずです。<em>Koide の関係は、UV のパラメータではなく IR の観測量の間の関係</em>に見えます。これは未解決の謎です。</p>
+
+  <div class="caveat">
+    <span class="tag">正直な線</span>
+    <p style="margin-top:0;">演算子の次元による relevant／marginal／irrelevant の分類、カイラル対称性による電子の質量の保護（'t Hooft の自然さ）、階層問題、seesaw 機構のニュートリノ質量、大統一理論の陽子崩壊、部分複合性・Nelson–Strassler の機構、Koide の公式とその走る質量での破れは、すべて<strong>既知</strong>です。「繰り込み群の感度 ＝ 逆伝播の勾配」という見方も、深層学習と繰り込みの関係として部分的に論じられています（Mehta–Schwab 2014、Roberts–Yaida–Hanin 2022、「考えるAIと物理」第5回の随伴方程式）。</p>
+    <p style="margin-bottom:0;"><strong>電子の質量の値は、この回でも説明できていません。</strong>γ の表は言い換えで、ヒッグスの感度は切断を M_P とした素朴な見積もりです。ln(M_P/m_e) ≈ 3/(8α) は検定の結果、偶然と判断しました。</p>
+  </div>
+
+  <div class="prob">
+    <div class="lbl">練習問題</div>
+    <ol>
+      <li>次元 6 の演算子の効果が、プランク・スケールから電弱スケールまでで何桁弱まるか。
+        <details><summary>答えを見る</summary><div class="ans">利得は \((v/M_P)^{2}=e^{-2\times38.4}\approx4\times10^{-34}\)。約 33 桁。陽子がほとんど崩壊しない理由。</div></details></li>
+      <li>補正が掛け算 \(m\to m(1+c)\) のとき、\(\partial\ln m_{\rm IR}/\partial\ln m_{\rm UV}\) はいくつか。足し算 \(m^2\to m^2+C\) のときは？
+        <details><summary>答えを見る</summary><div class="ans">掛け算なら 1（c によらない）。足し算なら \(m^2_{\rm UV}/m^2_{\rm IR}=1+C/m^2_{\rm IR}\) で、C が大きいほど爆発する。</div></details></li>
+      <li>Koide の公式が「√m のベクトルが (1,1,1) と 45° をなす」と言い換えられることを確かめよ。
+        <details><summary>答えを見る</summary><div class="ans">\(\vec s=(\sqrt{m_e},\sqrt{m_\mu},\sqrt{m_\tau})\) とすると \(K=|\vec s|^2/(\vec s\cdot(1,1,1))^2\)。\(\cos\theta=\vec s\cdot(1,1,1)/(\sqrt3|\vec s|)\) なので \(K=1/(3\cos^2\theta)\)。K = 2/3 は \(\cos^2\theta=1/2\)、つまり θ = 45°（Foot の幾何学的解釈）。</div></details></li>
+    </ol>
+  </div>
+
+  <div class="record">
+    <h2 style="border:none;"><span class="n">番外編①まとめ</span>電子は、対称性に守られた勾配</h2>
+    <p>繰り込みを 38 層の順伝播と見ると、UV への感度は逆伝播の勾配で、利得は \((\mu/\Lambda)^{D-4}\)。ヒッグスは勾配爆発（階層問題）、ニュートリノ質量と陽子崩壊は勾配消失。電子の質量は次元 3 なのに、<strong>カイラル対称性で補正が掛け算に閉じ込められ、勾配が 1 のまま</strong>（プランクまで流しても 19%）。小ささの候補は γ ≈ 0.34 の勾配消失だが、それは言い換えで、値はまだ誰にも説明できていない。Koide の公式は、検定に耐える数少ない謎の一致。</p>
+  </div>
+
+  <div class="nav">
+    <a href="shinka-06-chojun.html">← 第6回：超準解析で書く</a>
+    <a href="index.html">目次へ</a>
+  </div>
+  <div class="foot">「進化は計算機」番外編①。演算子の次元と繰り込み群（Wilson）、自然さ（'t Hooft 1980）、階層問題、seesaw 機構、陽子崩壊の実験下限（Super-Kamiokande、p → e⁺π⁰ で 2.4×10³⁴ 年）、部分複合性（Kaplan 1991）、Nelson–Strassler（2000）、Koide の公式（1981）は既知の結果です。数値は research/m1_electron.py・m2_gains.py。姉妹編：<a href="../wakaru-kurikomi/wakaru-kurikomi-06-kaisou.html">わかる繰り込み 第6回（階層問題）</a> ／ <a href="../kangaeru-ai/kangaeru-ai-05-llm.html">考えるAIと物理 第5回（逆伝播は時間反転）</a>。</div>
+
+</div>
+<p class="hint no-print">印刷 / PDF 化：Ctrl+P。画面では演算子の次元 D と異常次元 γ を動かすと、プランク・スケールから電弱スケールまでの「勾配の増幅率」が層ごとに描き直されます。</p>
+<script>
+/* 共通：HiDPI canvas */
+function setupHiDPI(c){if(!c._w0){c._w0=c.width;c._h0=c.height;}var r=window.devicePixelRatio||1,w=c.clientWidth||c._w0,h=c._h0*w/c._w0;
+  c.width=Math.round(w*r);c.height=Math.round(h*r);var x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);return {ctx:x,w:w,h:h};}
+function randn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+</script>
+
+<script>
+(function(){
+  var cv=document.getElementById('cv'),sd=document.getElementById('sd'),sg=document.getElementById('sg'),sc=document.getElementById('sc'),vd=document.getElementById('vd'),vg=document.getElementById('vg'),rd=document.getElementById('rd');
+  var NL=38.4,LOG10E=Math.LOG10E;
+  function draw(){
+    var D=sd.value/10,g=sg.value/100,chi=sc.value==='1';vd.textContent=D.toFixed(1);vg.textContent=g.toFixed(2);
+    var d=setupHiDPI(cv),c=d.ctx,w=d.w,h=d.h;c.clearRect(0,0,w,h);
+    var ml=50,mr=w-14,mt=14,mb=h-34,y0=-36,y1=36;
+    function X(l){return ml+l/NL*(mr-ml);}function Y(v){return mb-(Math.max(y0,Math.min(y1,v))-y0)/(y1-y0)*(mb-mt);}
+    c.font='11px sans-serif';c.fillStyle='#6a7a6e';c.strokeStyle='#dbe9d6';
+    for(var v=y0;v<=y1;v+=12){c.beginPath();c.moveTo(ml,Y(v));c.lineTo(mr,Y(v));c.stroke();c.fillText('1e'+v,ml-44,Y(v)+4);}
+    for(var l=0;l<=35;l+=5){c.beginPath();c.moveTo(X(l),mt);c.lineTo(X(l),mb);c.stroke();c.fillText(l,X(l)-5,mb+16);}
+    c.fillText('層（プランク → 電弱、対数スケール）',(ml+mr)/2-90,h-4);
+    // reference operators
+    [[2,'H²'],[4,'結合'],[5,'ν'],[6,'陽子']].forEach(function(o){var e=-(o[0]-4)*NL*LOG10E;c.setLineDash([3,4]);c.strokeStyle='#bbb';c.beginPath();c.moveTo(X(0),Y(0));c.lineTo(X(NL),Y(e));c.stroke();c.setLineDash([]);c.fillStyle='#888';c.fillText(o[1],X(NL)-28,Y(e)-4);});
+    var slope=chi?(-g):(-(D-4)-g); // per e-fold, in ln units
+    c.strokeStyle='#c0603a';c.lineWidth=2.8;c.beginPath();c.moveTo(X(0),Y(0));c.lineTo(X(NL),Y(slope*NL*LOG10E));c.stroke();
+    var tot=slope*NL*LOG10E;
+    var msg='38 層を通った利得 ≈ 10^'+tot.toFixed(1);
+    if(chi)msg+=' ── カイラル対称性で補正は掛け算に閉じ、次元 D によらず γ だけが効く'+(Math.abs(g)<0.005?'（γ = 0 なら利得 1：電子の質量の安定性）':'');
+    else if(tot>3)msg+=' ── 勾配爆発（relevant）：UV の値を精密に合わせる必要がある';
+    else if(tot<-3)msg+=' ── 勾配消失（irrelevant）：UV の痕跡は IR でほぼ見えない';
+    else msg+=' ── ほぼ marginal';
+    if(chi&&Math.abs(g-0.34)<0.02)msg+='。γ ≈ 0.34 は、y_e ≈ 3×10⁻⁶ を作る値（ただし 1 TeV までの 37 層で）';
+    rd.textContent=msg;
+  }
+  [sd,sg].forEach(function(e){e.addEventListener('input',draw);});sc.addEventListener('change',draw);window.addEventListener('resize',draw);draw();
+})();
+</script>
+
+</body>
+</html>
