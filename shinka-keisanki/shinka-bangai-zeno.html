@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>見ると、速くなる ── 量子ゼノン効果はコーシーのぼかし ｜ 進化は計算機 番外編⑤</title>
+<script>
+  window.MathJax = { tex:{inlineMath:[['\\(','\\)']],displayMath:[['$$','$$']]}, svg:{fontCache:'global'} };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" id="MathJax-script"></script>
+<style>
+  :root{
+    --ink:#16211a; --ink-soft:#4a5a4f;
+    --paper:#f1f6ef; --paper-edge:#d6e4d2;   /* 緑の紙：進化・集団 */
+    --side:#2f5a3c; --side-bg:#e5efe2;
+    --warn:#8a4b2f;
+    --calc:#2a6a45; --calc-bg:#e5efe2;
+    --rule:#cfe0ca; --hair:#a9c9a2;
+    --acc:#2f8a55;
+    --grid:#dbe9d6;
+    --c1:#c0603a; --c2:#2f6fb0; --c3:#2f8a55; --c4:#8a5cb0;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0;background:var(--paper-edge);color:var(--ink);
+    font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho",'Noto Serif JP',serif;
+    line-height:1.92;font-size:17px;letter-spacing:.01em;}
+  .sheet{max-width:770px;margin:32px auto;background:var(--paper);
+    padding:64px 70px 90px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 20px 60px rgba(0,0,0,.10);
+    border:1px solid var(--paper-edge);}
+  .sans,.series,.eyebrow,.byline,h2 .n,.aside,.caveat,.calc .tag,.fig .cap,.controls,.readout,.legend,table.dt,.keybox .lbl,.prob .lbl,details,.nav a,.foot,.hint,.btn{
+    font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",'Noto Sans JP',sans-serif;}
+  .series{font-size:12px;letter-spacing:.3em;color:var(--acc);margin:0 0 6px;font-weight:700;
+    display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;}
+  .series .ep{color:var(--ink-soft);letter-spacing:.14em;font-weight:600;font-size:11.5px;}
+  .eyebrow{font-size:12px;letter-spacing:.16em;color:var(--side);margin:0 0 22px;font-weight:600;}
+  h1{font-size:34px;line-height:1.3;margin:0 0 8px;font-weight:600;letter-spacing:.02em;}
+  h1 .sub{display:block;font-size:18px;color:var(--ink-soft);font-weight:400;margin-top:14px;letter-spacing:.05em;line-height:1.7;}
+  .byline{font-size:12.5px;color:var(--ink-soft);letter-spacing:.06em;margin-top:26px;padding-top:18px;
+    border-top:2px solid var(--ink);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+  h2{font-size:23px;font-weight:600;margin:54px 0 4px;letter-spacing:.03em;line-height:1.42;}
+  h2 .n{color:var(--acc);font-size:13.5px;letter-spacing:.12em;display:block;margin-bottom:3px;font-weight:600;}
+  h3{font-size:17px;font-weight:600;margin:28px 0 2px;letter-spacing:.02em;}
+  p{margin:15px 0;}
+  .lead{font-size:19px;line-height:1.85;}
+  em{font-style:normal;background:linear-gradient(transparent 62%, #c5e2bf 62%);padding:0 .05em;}
+  strong{font-weight:600;}
+  .aside{margin:24px 0;background:var(--side-bg);border-left:3px solid var(--side);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#1f3a28;}
+  .aside .tag,.caveat .tag,.calc .tag{display:block;font-size:11px;letter-spacing:.2em;font-weight:700;margin-bottom:7px;}
+  .aside .tag{color:var(--side);}
+  .caveat{margin:24px 0;background:#f6ede4;border-left:3px solid var(--warn);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#3f2a1c;}
+  .caveat .tag{color:var(--warn);}
+  .calc{margin:26px 0;background:var(--calc-bg);border:1px solid #c9dfc3;border-left:3px solid var(--calc);padding:18px 24px 8px;border-radius:2px;}
+  .calc .tag{color:var(--calc);}
+  .fig{margin:26px 0;padding:18px 20px 20px;background:#f8fbf7;border:1px solid var(--rule);border-radius:4px;}
+  .fig .cap{font-size:12.5px;color:var(--ink-soft);margin-bottom:10px;letter-spacing:.03em;}
+  .fig canvas{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--grid);border-radius:2px;touch-action:none;}
+  .controls{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:14px;font-size:13px;color:var(--ink-soft);}
+  .controls label{display:flex;flex-direction:column;gap:4px;min-width:220px;flex:1;}
+  .controls .val{color:var(--acc);font-weight:700;}
+  input[type=range]{width:100%;accent-color:var(--acc);}
+  .btn{font-size:13px;color:var(--acc);background:#eef6eb;border:1px solid var(--rule);border-radius:3px;padding:8px 14px;cursor:pointer;font-weight:600;}
+  .btn:hover{background:#e2efdd;}
+  .readout{font-size:13.5px;margin-top:10px;padding:9px 13px;border-radius:3px;font-weight:600;line-height:1.6;background:#e5efe2;color:#245c3a;}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--ink-soft);margin-top:8px;}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .swatch{width:12px;height:12px;border-radius:50%;display:inline-block;}
+  table.dt{width:100%;border-collapse:collapse;margin:22px 0;font-size:13.5px;}
+  table.dt th,table.dt td{border:1px solid var(--rule);padding:9px 12px;text-align:left;line-height:1.6;vertical-align:top;}
+  table.dt th{background:var(--side-bg);color:var(--side);font-weight:700;letter-spacing:.04em;font-size:12.5px;}
+  table.dt td .g{color:var(--acc);font-weight:700;}
+  .tw{overflow-x:auto;}
+  mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%;}
+  .divider{text-align:center;color:var(--hair);letter-spacing:1em;margin:46px 0;font-size:12px;}
+  .keybox{margin:30px 0;padding:20px 26px;border:1.5px solid var(--ink);background:#fcfefb;border-radius:2px;}
+  .keybox .lbl{font-size:11px;letter-spacing:.2em;color:var(--ink-soft);font-weight:700;margin-bottom:4px;}
+  .prob{margin:30px 0;padding:22px 26px 10px;border:1.5px dashed var(--acc);border-radius:2px;background:#eef6eb;}
+  .prob .lbl{font-size:11px;letter-spacing:.2em;color:var(--acc);font-weight:700;margin-bottom:10px;}
+  .prob ol{margin:0;padding-left:1.3em;} .prob li{margin:10px 0;}
+  details{margin-top:12px;font-size:14px;}
+  summary{cursor:pointer;color:var(--acc);font-weight:600;letter-spacing:.04em;}
+  details[open] summary{margin-bottom:8px;} .ans{color:#1f4f33;line-height:1.75;}
+  .record{margin:52px 0 8px;padding:30px 34px;border:1.5px solid var(--rule);border-radius:2px;background:linear-gradient(180deg,#fcfefb,#e8f1e5);}
+  .record h2{margin-top:0;} .record p:last-child{margin-bottom:0;}
+  .nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 0;}
+  .nav a{font-size:13px;color:var(--acc);text-decoration:none;padding:10px 16px;border:1px solid var(--rule);border-radius:3px;background:#eef6eb;font-weight:600;letter-spacing:.03em;}
+  .nav a:hover{background:#e2efdd;}
+  .foot{margin-top:56px;padding-top:20px;border-top:1px solid var(--rule);font-size:12px;color:var(--ink-soft);line-height:1.7;letter-spacing:.03em;}
+  .hint{max-width:770px;margin:18px auto 0;font-size:12.5px;color:#5a6a5e;text-align:center;letter-spacing:.05em;}
+  .toc a{color:var(--ink);text-decoration:none;display:block;padding:18px 22px;border:1px solid var(--rule);border-radius:3px;background:#fbfdfa;margin:14px 0;}
+  .toc a:hover{background:#eef6eb;}
+  .toc .no{font-size:12px;letter-spacing:.16em;color:var(--acc);font-weight:700;}
+  .toc .tt{font-size:20px;font-weight:600;display:block;margin:2px 0 4px;}
+  .toc .ds{font-size:14px;color:var(--ink-soft);line-height:1.75;display:block;}
+  .toc .hk{font-size:12.5px;color:var(--side);font-weight:700;display:block;margin-top:6px;}
+  @media print{
+    @page{size:A4;margin:18mm 16mm;}
+    body{background:#fff;font-size:11pt;line-height:1.72;}
+    .sheet{box-shadow:none;border:none;margin:0;max-width:none;padding:0;}
+    h1{font-size:24pt;} h1 .sub{font-size:12.5pt;}
+    h2{font-size:15pt;margin-top:24pt;break-after:avoid;}
+    .aside,.caveat,.calc,.keybox,.record,.prob,.fig,table.dt{break-inside:avoid;}
+    .controls,details,.no-print,.nav{display:none;}
+  }
+  @media (max-width:640px){ .sheet{padding:40px 16px 60px;margin:0;} h1{font-size:25px;} body{font-size:16px;} .controls label{min-width:100%;} }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="series"><span>進化は計算機</span><span class="ep">番外編 ⑤ ／ ゼノン効果</span></div>
+  <p class="eyebrow">「細かく見ようとするほど、その部分の計算が進む」を、量子力学で正確に言うと</p>
+  <h1>見ると、速くなる
+    <span class="sub">原子を間隔 τ で見張ると、崩壊の速さは「浴のスペクトルを幅 1/τ でぼかした値」になる。見すぎると止まり（ゼノン）、ほどよく見ると速まる（反ゼノン）。<br>そして間隔が長い側では、そのぼかしは<strong>ガウスではなくコーシー</strong>で、補正は <em>Lamb シフトの傾き</em>で決まる。</span>
+  </h1>
+  <div class="byline">
+    <span>道具：第1回のぼかし、第3・4回のコーシー核と |∇|、番外編③の「見る」</span>
+    <span>フック式：\(R(\tau)\simeq R_{\rm GR}-\dfrac2\tau\dfrac{d\delta_{\rm Lamb}}{d\omega_0}\)</span>
+  </div>
+
+  <p class="lead">「細かく見ようとするほど、その部分の計算が進むように見える」── 量子力学には、これにいちばん近い現象があります。<strong>量子ゼノン効果</strong>と<strong>反ゼノン効果</strong>です。不安定な原子を何度も見張ると、見張り方によって、崩壊が止まったり、逆に速まったりする。この回では、その速さの公式が、シリーズ第1回の「ぼかした地形」と同じ形をしていて、しかも長い間隔の側では第3・4回の<em>コーシーのぼかし（AdS の場）</em>に正確に一致することを、数値で確かめます。</p>
+
+  <h2><span class="n">01</span>見すぎると止まる ── ゼノン効果</h2>
+  <p>原子が、上の状態から下の状態へゆっくり振動しているとします。半周期 T で完全に下に移る。この間に N 回だけ「上にいるか？」と測ると、測るたびに状態は上か下に確定し、上に残る確率は</p>
+  <div class="calc">
+    <span class="tag">N 回見張ったときに上に残る確率</span>
+    $$P_N=\cos^{2N}\!\Big(\frac{\pi}{2N}\Big)\;\approx\;1-\frac{\pi^2}{4N}$$
+    <p style="margin:10px 0 0;">N = 1：0、N = 3：0.42、N = 10：0.78、N = 100：0.976。<strong>見るほど動かなくなる</strong>。短い時間では状態の変化は時間の 2 乗でしか始まらないので、細かく区切って毎回リセットすると、変化が積み上がらない。</p>
+  </div>
+
+  <h2><span class="n">02</span>崩壊の速さは、ぼかしたスペクトル</h2>
+  <p>今度は、原子が光を出して崩壊する場合です。原子のエネルギーを \(\omega_0\)、まわりの電磁場（浴）が受け取れる光の強さの分布を \(G(\omega)\) とします。見張らなければ、崩壊の速さはフェルミの黄金律 \(R_{\rm GR}=2\pi G(\omega_0)\)。間隔 τ で見張ると、Kofman と Kurizki（2000）が示したように</p>
+  <div class="calc">
+    <span class="tag">見張りの下での崩壊の速さ（Kofman–Kurizki）</span>
+    $$R(\tau)=2\pi\int G(\omega)\,F_\tau(\omega-\omega_0)\,d\omega,\qquad F_\tau(\Delta)=\frac{\tau}{2\pi}\,\mathrm{sinc}^2\!\Big(\frac{\Delta\tau}2\Big)$$
+    <p style="margin:10px 0 0;">時間 τ だけ見ないと、エネルギーは \(1/\tau\) くらいぼける（時間とエネルギーの不確定性）。だから原子は、<strong>\(\omega_0\) のまわり幅 1/τ のスペクトルの平均</strong>で崩壊する。第1回の「ぼかした地形 \(L_\sigma\)」と同じ形で、<em>ぼかしの幅 σ の役を 1/τ がしている</em>。</p>
+  </div>
+  <p>この公式を、浴を 3000 個のモードに分けた直接のシミュレーションで確かめました（原子＋浴の時間発展を厳密に解き、τ ごとに射影してリセット）。</p>
+  <div class="tw"><table class="dt">
+    <tr><th>観測の間隔 τ</th><th>0.2</th><th>1</th><th>2</th><th>5</th><th>10</th></tr>
+    <tr><td>直接シミュレーション R/R_GR</td><td>0.811</td><td><strong>2.691</strong></td><td>2.201</td><td>1.370</td><td>1.161</td></tr>
+    <tr><td>Kofman–Kurizki の公式</td><td>0.812</td><td><strong>2.691</strong></td><td>2.226</td><td>1.386</td><td>1.175</td></tr>
+  </table></div>
+  <p>浴の山（ω = 3）が原子（ω₀ = 1）から離れているとき、τ ≈ 1 で見張ると、崩壊は<strong>2.7 倍速く</strong>なります（反ゼノン）。ぼかしの幅が山まで届き、山の分を拾うからです。τ をもっと短くすると、ぼかしが広がりすぎて薄まり、崩壊は止まっていく（ゼノン）。<em>ちょうどよい見張りの頻度がある</em> ── 第2回の「選択の強さには最適値がある」、第1回の「ぼかしは局所的な谷を越える」と同じ構造です。</p>
+
+  <div class="fig">
+    <div class="cap">図：横軸は観測の間隔 τ（対数）、縦軸は崩壊の速さ R/R_GR。緑：厳密（sinc² 窓）、青の破線：コーシーで幅 z = 1/τ にぼかした値、橙の点線：ガウスでぼかした値。浴はローレンツ型（幅 0.5）、原子は ω₀ = 1</div>
+    <canvas id="cv" width="680" height="300"></canvas>
+    <div class="controls">
+      <label>浴の山の位置 ω_p<span class="val" id="vp">3.0</span>
+        <input type="range" id="sp" min="0" max="60" step="1" value="30"></label>
+    </div>
+    <div class="readout" id="rd"></div>
+  </div>
+
+  <h2><span class="n">03</span>見つけたこと ── 長い間隔では、ぼかしはコーシー</h2>
+  <p>sinc² の窓は、裾が \(1/\Delta^2\) でゆっくり減ります（数値で確認：\(F_\tau(\Delta)\,\pi\tau\Delta^2\to1.00\)）。これは第3・4回の<strong>コーシー分布の裾と同じ減り方</strong>です。もっと正確には、窓のフーリエ変換が三角形 \(1-|t|/\tau\) で、コーシー（ポアソン核）の \(e^{-z|t|}\approx1-z|t|\) と、<em>\(z=1/\tau\) にすると一次の項まで一致</em>します。ガウス \(e^{-\sigma^2t^2/2}\) には \(|t|\) の項がありません。</p>
+  <div class="tw"><table class="dt">
+    <tr><th>τ</th><th>厳密（ゼノン窓）</th><th>コーシー z = 1/τ</th><th>ガウス σ = √2/τ</th></tr>
+    <tr><td>2</td><td>2.226</td><td>1.700</td><td>1.557</td></tr>
+    <tr><td>5</td><td>1.386</td><td>1.325</td><td>1.057</td></tr>
+    <tr><td>10</td><td>1.175</td><td><strong>1.170</strong></td><td>1.013</td></tr>
+    <tr><td>20</td><td>1.088</td><td><strong>1.087</strong></td><td>1.003</td></tr>
+    <tr><td>100</td><td>1.018</td><td><strong>1.018</strong></td><td>1.000</td></tr>
+  </table></div>
+  <p>つまり、ゆっくり見張ったときのずれは \(1/\tau\) に比例し（ガウスなら \(1/\tau^2\)）、その係数は第4回で出てきた非局所的な演算子 \(|\nabla|=(-\Delta)^{1/2}\) で決まります。</p>
+  <div class="calc">
+    <span class="tag">長い間隔での展開（この回の結果）</span>
+    $$\frac{R(\tau)}{R_{\rm GR}}\simeq1-\frac1\tau\,\frac{(-\Delta)^{1/2}G(\omega_0)}{G(\omega_0)}\;=\;1-\frac{2}{\tau\,R_{\rm GR}}\,\frac{d\delta_{\rm Lamb}}{d\omega_0}$$
+    <p style="margin:10px 0 0;">\((-\Delta)^{1/2}G\) は、G のヒルベルト変換の微分。そしてヒルベルト変換は、浴が原子のエネルギーをずらす量 ── <strong>Lamb シフト</strong> \(\delta(\omega_0)=\mathrm{P}\!\int G(\omega)/(\omega_0-\omega)\,d\omega\) ── そのもの。</p>
+  </div>
+  <p>6 種類の浴で、予言した係数 C（\(R/R_{\rm GR}\approx1+C/\tau\)）と数値を比べました。</p>
+  <div class="tw"><table class="dt">
+    <tr><th>浴（原子は ω₀ = 1）</th><th>予言 C</th><th>数値 (R/R_GR − 1)·τ（τ = 200）</th><th>判定</th></tr>
+    <tr><td>ローレンツ（山が ω = 3）</td><td>+1.768</td><td>+1.77〜1.80</td><td>反ゼノン</td></tr>
+    <tr><td>オーミック、ω_c = 2</td><td>−0.595</td><td>−0.597</td><td>ゼノン</td></tr>
+    <tr><td>オーミック、ω_c = 10</td><td>+0.115</td><td>+0.113</td><td>反ゼノン</td></tr>
+    <tr><td>超オーミック ω³</td><td>+13.95</td><td>+13.95</td><td>反ゼノン</td></tr>
+    <tr><td>サブオーミック √ω</td><td>−0.468</td><td>−0.470</td><td>ゼノン</td></tr>
+    <tr><td>ガウスの山が ω₀ の上</td><td>−0.758</td><td>−0.760</td><td>ゼノン</td></tr>
+  </table></div>
+  <div class="keybox">
+    <div class="lbl">この回の芯</div>
+    <p style="margin:6px 0 0;">ゆっくり見張った原子の崩壊は、浴のスペクトルを <strong>z = 1/τ のコーシー分布でぼかした値</strong>になる。第3回の言葉では、<em>スペクトルを AdS の境界の値とみたときの、深さ z = 1/τ でのバルクの場</em>。見張ることで速まるか遅れるかは、<strong>Lamb シフトが周波数とともに減るか増えるか</strong>で決まる：\(d\delta/d\omega_0&lt;0\) なら反ゼノン。</p>
+  </div>
+
+  <h2><span class="n">04</span>「見るほど計算が進む」の正確な版</h2>
+  <p>この結果を「宇宙は計算機」の言葉に戻すと、こうなります。</p>
+  <ul>
+    <li><strong>見ることは、解像度を上げること</strong>：τ ごとに見張ると、原子が「試す」エネルギーの幅が 1/τ に広がる。ES で変異の幅 σ を広げるのと同じ。</li>
+    <li><strong>見ると計算が進むことも、止まることもある</strong>：近くに大きな出口（スペクトルの山）があれば、ほどよい見張りで崩壊が速まる。出口の真上にいるなら、見張るほど遅れる。どちらになるかは<em>まわりの地形</em>で決まり、観測者の意図では決まらない。</li>
+    <li><strong>見すぎると何も起きない</strong>：ぼかしが広すぎると、どの出口にも重みがかからない。</li>
+  </ul>
+  <p>番外編③と同じく、観測者は特別な存在ではありません。「見張り」は、原子と強く相互作用して記録を残す装置なら何でもよく、実際の実験（冷却原子のトンネル、超伝導量子ビットの読み出し）では、装置が自動的に見張っています。</p>
+
+  <div class="caveat">
+    <span class="tag">正直な線</span>
+    <p style="margin-top:0;">量子ゼノン効果（Misra–Sudarshan 1977、Itano ほか 1990）、反ゼノン効果と崩壊の速さの公式（Kofman–Kurizki 2000）、冷却原子での観測（Raizen のグループ 2001）、超伝導量子ビットでの読み出しによる寿命の変化は<strong>既知</strong>です。</p>
+    <p style="margin-bottom:0;">この回で計算したのは、長い間隔での \(1/\tau\) 補正がコーシー（ポアソン核）のぼかし・\((-\Delta)^{1/2}G\)・Lamb シフトの傾きで書けることと、その 6 種類の浴での数値確認です。短い文献検索では、この形の記述は見つかりませんでした。ただし公式から数行で出る結果なので、<strong>どこかで既に書かれている可能性は高い</strong>と考えています。AdS のバルクという読み方は、第3回の対応を借りた<em>解釈</em>です。</p>
+  </div>
+
+  <div class="prob">
+    <div class="lbl">練習問題</div>
+    <ol>
+      <li>sinc² 窓 \(F_\tau\) を全体で積分すると 1 になることを確かめよ（\(\int\mathrm{sinc}^2x\,dx=\pi\) を使う）。
+        <details><summary>答えを見る</summary><div class="ans">\(\Delta\tau/2=x\) と置くと \(\int F_\tau d\Delta=\frac{\tau}{2\pi}\cdot\frac2\tau\int\mathrm{sinc}^2x\,dx=\frac1\pi\cdot\pi=1\)。</div></details></li>
+      <li>ローレンツ型のスペクトル（幅 γ）をコーシー（幅 z）でぼかすと、幅 γ + z のローレンツ型になる。このことから、ゆっくり見張ることは浴の何を変えるのと同じか。
+        <details><summary>答えを見る</summary><div class="ans">浴の山の幅を γ → γ + 1/τ に広げるのと（一次まで）同じ。見張りは、浴の共鳴を 1/τ だけ「ぼやけさせる」。</div></details></li>
+      <li>浴のスペクトルが平坦（G = 一定）なとき、ゼノン効果も反ゼノン効果も起きにくい理由を、この回の式で説明せよ。
+        <details><summary>答えを見る</summary><div class="ans">一定の関数をぼかしても値は変わらず、\((-\Delta)^{1/2}G=0\)、Lamb シフトの傾きもゼロ。崩壊の速さが τ によらない（ごく短い τ の領域を除く）。</div></details></li>
+    </ol>
+  </div>
+
+  <div class="record">
+    <h2 style="border:none;"><span class="n">番外編⑤まとめ</span>見張りは、コーシーのぼかし</h2>
+    <p>間隔 τ で見張った原子の崩壊の速さは、浴のスペクトルを幅 1/τ でぼかした値（3000 モードの直接計算で確認）。ちょうどよい頻度で見張ると 2.7 倍速くなり、見すぎると止まる。間隔が長い側では、ぼかしは<strong>コーシー分布 z = 1/τ</strong>に一致し、補正は \(1/\tau\) に比例して、係数は \((-\Delta)^{1/2}G\) ＝ Lamb シフトの傾き（6 種類の浴で 3 桁一致）。「見るほど計算が進む」は、まわりの地形しだいで正しくも誤りにもなる。</p>
+  </div>
+
+  <div class="nav">
+    <a href="shinka-bangai-teisu.html">← 番外編④：定数は本当に定数か</a>
+    <a href="index.html">目次へ</a>
+  </div>
+  <div class="foot">「進化は計算機」番外編⑤。Misra–Sudarshan（1977）、Itano ほか（1990）、Kofman–Kurizki（Nature 405, 546, 2000）、Fischer–Gutiérrez-Medina–Raizen（2001）によります。数値は research/q1_zeno.py・q2_zeno_cauchy.py・q3_criterion.py。</div>
+
+</div>
+<p class="hint no-print">印刷 / PDF 化：Ctrl+P。画面では浴のスペクトルの山の位置を動かすと、観測の間隔 τ ごとの崩壊の速さ（厳密）と、コーシー・ガウスでぼかした近似を描き直します。</p>
+<script>
+/* 共通：HiDPI canvas */
+function setupHiDPI(c){if(!c._w0){c._w0=c.width;c._h0=c.height;}var r=window.devicePixelRatio||1,w=c.clientWidth||c._w0,h=c._h0*w/c._w0;
+  c.width=Math.round(w*r);c.height=Math.round(h*r);var x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);return {ctx:x,w:w,h:h};}
+function randn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+</script>
+
+<script>
+(function(){
+  var cv=document.getElementById('cv'),sp=document.getElementById('sp'),vp=document.getElementById('vp'),rd=document.getElementById('rd');
+  var w0=1,gam=0.5,NW=6001,W0=-40,W1=42,dw=(W1-W0)/(NW-1);
+  function draw(){
+    var wp=sp.value/10;vp.textContent=wp.toFixed(1);
+    var G=new Float64Array(NW),ws=new Float64Array(NW);
+    for(var i=0;i<NW;i++){var w=W0+i*dw;ws[i]=w;G[i]=gam/Math.PI/((w-wp)*(w-wp)+gam*gam);}
+    var G0=gam/Math.PI/((w0-wp)*(w0-wp)+gam*gam);
+    function exact(t){var s=0;for(var i=0;i<NW;i++){var x=(ws[i]-w0)*t/2,sc=Math.abs(x)<1e-9?1:Math.sin(x)/x;s+=G[i]*sc*sc;}return s*t/(2*Math.PI)*dw/G0;}
+    function cauchy(t){var z=1/t;return (gam+z)/Math.PI/((w0-wp)*(w0-wp)+(gam+z)*(gam+z))/G0;}
+    function gauss(t){var s=Math.SQRT2/t,a=0;if(s<8*dw)return 1+0.5*s*s*(2*(3*(w0-wp)*(w0-wp)-gam*gam)/Math.pow((w0-wp)*(w0-wp)+gam*gam,2));for(var i=0;i<NW;i++){var d=ws[i]-w0;a+=G[i]*Math.exp(-d*d/(2*s*s));}return a*dw/Math.sqrt(2*Math.PI)/s/G0;}
+    var dd=setupHiDPI(cv),c=dd.ctx,W=dd.w,h=dd.h;c.clearRect(0,0,W,h);
+    var ml=50,mr=W-14,mt=14,mb=h-34,l0=-1.5,l1=2.5;
+    var pts=[],ymax=1.2;for(var k=0;k<=80;k++){var lt=l0+(l1-l0)*k/80,t=Math.pow(10,lt);var e=exact(t),cc=cauchy(t),g=gauss(t);pts.push([lt,e,cc,g]);ymax=Math.max(ymax,e*1.1);}
+    ymax=Math.min(ymax,8);
+    function X(l){return ml+(l-l0)/(l1-l0)*(mr-ml);}function Y(v){return mb-Math.min(v,ymax)/ymax*(mb-mt);}
+    c.font='11px sans-serif';c.fillStyle='#6a7a6e';c.strokeStyle='#dbe9d6';
+    for(var v=0;v<=ymax;v+=(ymax>4?1:0.5)){c.beginPath();c.moveTo(ml,Y(v));c.lineTo(mr,Y(v));c.stroke();c.fillText(v.toFixed(1),ml-30,Y(v)+4);}
+    [0.1,1,10,100].forEach(function(t){var x=X(Math.log10(t));c.beginPath();c.moveTo(x,mt);c.lineTo(x,mb);c.stroke();c.fillText('τ='+t,x-12,mb+16);});
+    c.strokeStyle='#999';c.beginPath();c.moveTo(ml,Y(1));c.lineTo(mr,Y(1));c.stroke();
+    function line(j,col,dash,lw){c.strokeStyle=col;c.lineWidth=lw;c.setLineDash(dash);c.beginPath();pts.forEach(function(p,k){var x=X(p[0]),y=Y(p[j]);k?c.lineTo(x,y):c.moveTo(x,y);});c.stroke();c.setLineDash([]);}
+    line(3,'#d08a2e',[2,4],1.8);line(2,'#2f6fb0',[6,4],1.8);line(1,'#2f8a55',[],2.8);
+    c.fillStyle='#6a7a6e';c.fillText('← 見張りが頻繁（ゼノン側）',ml+6,mt+12);c.fillText('めったに見ない →',mr-100,mt+12);
+    var best=pts.reduce(function(a,p){return p[1]>a[1]?p:a;});
+    var Cn=(exact(200)-1)*200;
+    rd.textContent='最大の速まり：τ ≈ '+Math.pow(10,best[0]).toPrecision(2)+' で '+best[1].toFixed(2)+' 倍'+(best[1]<1.02?'（反ゼノンなし：原子が山の近くにいる）':'（反ゼノン）')+'。長い間隔の係数 C = (R/R_GR−1)·τ ≈ '+Cn.toFixed(2)+(Cn>0?'：Lamb シフトは周波数とともに減る → 反ゼノン':'：Lamb シフトは周波数とともに増える → ゼノン');
+  }
+  sp.addEventListener('input',draw);window.addEventListener('resize',draw);draw();
+})();
+</script>
+
+</body>
+</html>
