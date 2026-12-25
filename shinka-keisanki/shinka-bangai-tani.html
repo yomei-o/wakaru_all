@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ぼかしても谷が増えないのはガウスだけ ── ES の c 定理 ｜ 進化は計算機 番外編⑦</title>
+<script>
+  window.MathJax = { tex:{inlineMath:[['\\(','\\)']],displayMath:[['$$','$$']]}, svg:{fontCache:'global'} };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" id="MathJax-script"></script>
+<style>
+  :root{
+    --ink:#16211a; --ink-soft:#4a5a4f;
+    --paper:#f1f6ef; --paper-edge:#d6e4d2;   /* 緑の紙：進化・集団 */
+    --side:#2f5a3c; --side-bg:#e5efe2;
+    --warn:#8a4b2f;
+    --calc:#2a6a45; --calc-bg:#e5efe2;
+    --rule:#cfe0ca; --hair:#a9c9a2;
+    --acc:#2f8a55;
+    --grid:#dbe9d6;
+    --c1:#c0603a; --c2:#2f6fb0; --c3:#2f8a55; --c4:#8a5cb0;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0;background:var(--paper-edge);color:var(--ink);
+    font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho",'Noto Serif JP',serif;
+    line-height:1.92;font-size:17px;letter-spacing:.01em;}
+  .sheet{max-width:770px;margin:32px auto;background:var(--paper);
+    padding:64px 70px 90px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 20px 60px rgba(0,0,0,.10);
+    border:1px solid var(--paper-edge);}
+  .sans,.series,.eyebrow,.byline,h2 .n,.aside,.caveat,.calc .tag,.fig .cap,.controls,.readout,.legend,table.dt,.keybox .lbl,.prob .lbl,details,.nav a,.foot,.hint,.btn{
+    font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",'Noto Sans JP',sans-serif;}
+  .series{font-size:12px;letter-spacing:.3em;color:var(--acc);margin:0 0 6px;font-weight:700;
+    display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;}
+  .series .ep{color:var(--ink-soft);letter-spacing:.14em;font-weight:600;font-size:11.5px;}
+  .eyebrow{font-size:12px;letter-spacing:.16em;color:var(--side);margin:0 0 22px;font-weight:600;}
+  h1{font-size:34px;line-height:1.3;margin:0 0 8px;font-weight:600;letter-spacing:.02em;}
+  h1 .sub{display:block;font-size:18px;color:var(--ink-soft);font-weight:400;margin-top:14px;letter-spacing:.05em;line-height:1.7;}
+  .byline{font-size:12.5px;color:var(--ink-soft);letter-spacing:.06em;margin-top:26px;padding-top:18px;
+    border-top:2px solid var(--ink);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+  h2{font-size:23px;font-weight:600;margin:54px 0 4px;letter-spacing:.03em;line-height:1.42;}
+  h2 .n{color:var(--acc);font-size:13.5px;letter-spacing:.12em;display:block;margin-bottom:3px;font-weight:600;}
+  h3{font-size:17px;font-weight:600;margin:28px 0 2px;letter-spacing:.02em;}
+  p{margin:15px 0;}
+  .lead{font-size:19px;line-height:1.85;}
+  em{font-style:normal;background:linear-gradient(transparent 62%, #c5e2bf 62%);padding:0 .05em;}
+  strong{font-weight:600;}
+  .aside{margin:24px 0;background:var(--side-bg);border-left:3px solid var(--side);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#1f3a28;}
+  .aside .tag,.caveat .tag,.calc .tag{display:block;font-size:11px;letter-spacing:.2em;font-weight:700;margin-bottom:7px;}
+  .aside .tag{color:var(--side);}
+  .caveat{margin:24px 0;background:#f6ede4;border-left:3px solid var(--warn);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#3f2a1c;}
+  .caveat .tag{color:var(--warn);}
+  .calc{margin:26px 0;background:var(--calc-bg);border:1px solid #c9dfc3;border-left:3px solid var(--calc);padding:18px 24px 8px;border-radius:2px;}
+  .calc .tag{color:var(--calc);}
+  .fig{margin:26px 0;padding:18px 20px 20px;background:#f8fbf7;border:1px solid var(--rule);border-radius:4px;}
+  .fig .cap{font-size:12.5px;color:var(--ink-soft);margin-bottom:10px;letter-spacing:.03em;}
+  .fig canvas{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--grid);border-radius:2px;touch-action:none;}
+  .controls{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:14px;font-size:13px;color:var(--ink-soft);}
+  .controls label{display:flex;flex-direction:column;gap:4px;min-width:220px;flex:1;}
+  .controls .val{color:var(--acc);font-weight:700;}
+  input[type=range]{width:100%;accent-color:var(--acc);}
+  .btn{font-size:13px;color:var(--acc);background:#eef6eb;border:1px solid var(--rule);border-radius:3px;padding:8px 14px;cursor:pointer;font-weight:600;}
+  .btn:hover{background:#e2efdd;}
+  .readout{font-size:13.5px;margin-top:10px;padding:9px 13px;border-radius:3px;font-weight:600;line-height:1.6;background:#e5efe2;color:#245c3a;}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--ink-soft);margin-top:8px;}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .swatch{width:12px;height:12px;border-radius:50%;display:inline-block;}
+  table.dt{width:100%;border-collapse:collapse;margin:22px 0;font-size:13.5px;}
+  table.dt th,table.dt td{border:1px solid var(--rule);padding:9px 12px;text-align:left;line-height:1.6;vertical-align:top;}
+  table.dt th{background:var(--side-bg);color:var(--side);font-weight:700;letter-spacing:.04em;font-size:12.5px;}
+  table.dt td .g{color:var(--acc);font-weight:700;}
+  .tw{overflow-x:auto;}
+  mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%;}
+  .divider{text-align:center;color:var(--hair);letter-spacing:1em;margin:46px 0;font-size:12px;}
+  .keybox{margin:30px 0;padding:20px 26px;border:1.5px solid var(--ink);background:#fcfefb;border-radius:2px;}
+  .keybox .lbl{font-size:11px;letter-spacing:.2em;color:var(--ink-soft);font-weight:700;margin-bottom:4px;}
+  .prob{margin:30px 0;padding:22px 26px 10px;border:1.5px dashed var(--acc);border-radius:2px;background:#eef6eb;}
+  .prob .lbl{font-size:11px;letter-spacing:.2em;color:var(--acc);font-weight:700;margin-bottom:10px;}
+  .prob ol{margin:0;padding-left:1.3em;} .prob li{margin:10px 0;}
+  details{margin-top:12px;font-size:14px;}
+  summary{cursor:pointer;color:var(--acc);font-weight:600;letter-spacing:.04em;}
+  details[open] summary{margin-bottom:8px;} .ans{color:#1f4f33;line-height:1.75;}
+  .record{margin:52px 0 8px;padding:30px 34px;border:1.5px solid var(--rule);border-radius:2px;background:linear-gradient(180deg,#fcfefb,#e8f1e5);}
+  .record h2{margin-top:0;} .record p:last-child{margin-bottom:0;}
+  .nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 0;}
+  .nav a{font-size:13px;color:var(--acc);text-decoration:none;padding:10px 16px;border:1px solid var(--rule);border-radius:3px;background:#eef6eb;font-weight:600;letter-spacing:.03em;}
+  .nav a:hover{background:#e2efdd;}
+  .foot{margin-top:56px;padding-top:20px;border-top:1px solid var(--rule);font-size:12px;color:var(--ink-soft);line-height:1.7;letter-spacing:.03em;}
+  .hint{max-width:770px;margin:18px auto 0;font-size:12.5px;color:#5a6a5e;text-align:center;letter-spacing:.05em;}
+  .toc a{color:var(--ink);text-decoration:none;display:block;padding:18px 22px;border:1px solid var(--rule);border-radius:3px;background:#fbfdfa;margin:14px 0;}
+  .toc a:hover{background:#eef6eb;}
+  .toc .no{font-size:12px;letter-spacing:.16em;color:var(--acc);font-weight:700;}
+  .toc .tt{font-size:20px;font-weight:600;display:block;margin:2px 0 4px;}
+  .toc .ds{font-size:14px;color:var(--ink-soft);line-height:1.75;display:block;}
+  .toc .hk{font-size:12.5px;color:var(--side);font-weight:700;display:block;margin-top:6px;}
+  @media print{
+    @page{size:A4;margin:18mm 16mm;}
+    body{background:#fff;font-size:11pt;line-height:1.72;}
+    .sheet{box-shadow:none;border:none;margin:0;max-width:none;padding:0;}
+    h1{font-size:24pt;} h1 .sub{font-size:12.5pt;}
+    h2{font-size:15pt;margin-top:24pt;break-after:avoid;}
+    .aside,.caveat,.calc,.keybox,.record,.prob,.fig,table.dt{break-inside:avoid;}
+    .controls,details,.no-print,.nav{display:none;}
+  }
+  @media (max-width:640px){ .sheet{padding:40px 16px 60px;margin:0;} h1{font-size:25px;} body{font-size:16px;} .controls label{min-width:100%;} }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="series"><span>進化は計算機</span><span class="ep">番外編 ⑦ ／ ES の c 定理</span></div>
+  <p class="eyebrow">番外編⑥の「層ごとに必ず減る量」を、ES のぼかしで探す</p>
+  <h1>ぼかしても谷が増えないのは、ガウスだけ
+    <span class="sub">ES の変異の幅 σ を「層」とみなすと、σ を広げるたびに<strong>谷の数が必ず減る（増えない）</strong>のは、ガウス変異のときだけ。<br>ゼノン窓（sinc²）とラプラス核では、ぼかしを強めているのに<em>新しい谷が生まれる</em>。コーシーと t 分布は、数値ではまだ決着がつかなかった。</span>
+  </h1>
+  <div class="byline">
+    <span>道具：第1回のぼかし、第3・4回のコーシー、番外編⑤の sinc²、番外編⑥の c 定理</span>
+    <span>フック式：ガウス ＝ 半群 ∧ Pólya 頻度関数</span>
+  </div>
+
+  <p class="lead">番外編⑥で、繰り込みの層を下るごとに必ず減る量 ── 自由度の数 c ── を見ました。ES にも「層」があります。変異の幅 σ を広げると、地形はぼやけて粗くなる（第1回）。では、σ を広げるごとに<strong>必ず減る量</strong>はあるか。いちばん素朴な候補は「ぼかした地形の谷（局所的な最小）の数」です。もしこれが必ず減るなら、σ を大きくして始め、だんだん小さくする探索（焼きなまし）は、<em>粗い谷から細かい谷へ、木の枝をたどるように</em>進めるはずです。</p>
+
+  <h2><span class="n">01</span>実験 ── 150 の地形で谷の数を数える</h2>
+  <p>ランダムに山と谷を 3〜8 個置いた 1 次元の地形を 150 個作り、五種類の変異の分布でぼかしました。ぼかしの幅を 0.05 から 20 まで 50 段階で広げ、各段階で谷の数を数えます（地形の起伏の 10⁻⁴ より浅い凹みは数えない）。「幅を広げたのに谷が増えた」ことが一度でもあった地形の割合が、次の表です。</p>
+  <div class="tw"><table class="dt">
+    <tr><th>変異の分布（ぼかしの核）</th><th>谷が増えた地形の割合</th><th>半群か</th><th>Pólya 頻度関数か</th></tr>
+    <tr><td><strong>ガウス</strong></td><td><span class="g">0%</span>（0 / 150、閾値を 10⁻⁷ にしても 0）</td><td>○</td><td>○</td></tr>
+    <tr><td>ラプラス \(e^{-|x|/s}\)</td><td>3%（閾値を 1000 倍変えても同じ幅で起きる：本物）</td><td>×</td><td>○</td></tr>
+    <tr><td>コーシー（第3・4回）</td><td>15%（ただし下の注意：未確定）</td><td>○</td><td>×</td></tr>
+    <tr><td>t 分布（Δ = 2）</td><td>11%（同じく未確定）</td><td>×</td><td>×</td></tr>
+    <tr><td>sinc²（ゼノン窓、番外編⑤）</td><td><strong>100%</strong>（一度に最大 91 個）</td><td>×</td><td>×</td></tr>
+  </table></div>
+
+  <div class="fig">
+    <div class="cap">図：同じ地形（灰）を、ガウス（緑）と sinc²（青の破線、番外編⑤のゼノン窓）で同じ幅にぼかしたもの。下の表示は表示範囲の谷の数。幅を 0.3 から 0.5 へ広げると、sinc² でだけ谷が 1 個から 4 個に増える（研究ログの地形 4）</div>
+    <canvas id="cv" width="680" height="300"></canvas>
+    <div class="controls">
+      <label>ぼかしの幅 s<span class="val" id="vs">0.60</span>
+        <input type="range" id="ss" min="0" max="100" step="1" value="35"></label>
+    </div>
+    <div class="readout" id="rd"></div>
+  </div>
+
+  <h2><span class="n">02</span>なぜガウスだけなのか ── 二つの条件</h2>
+  <p>谷が増えないためには、二つの条件が両方要ります。</p>
+  <ul>
+    <li><strong>Pólya 頻度関数であること</strong>（Schoenberg 1950）：この種類の核でぼかすと、元の関数より「上がり下がりの回数」が増えない（変動減少性）。ガウスとラプラスは満たし、コーシー・t・sinc² は満たさない。</li>
+    <li><strong>半群であること</strong>：幅 s₂ のぼかしが、幅 s₁ のぼかしに「もう一回ぼかす」を重ねたものになっていること。これがないと、「元の地形より増えない」は言えても、「幅 s₁ のときより増えない」は言えない。ガウス（熱方程式）とコーシー（ラプラス方程式）は満たし、ラプラス核は満たさない。</li>
+  </ul>
+  <p>両方を満たす連続な核は、事実上ガウスだけです。これは画像処理の「スケール空間」の理論で知られた<strong>ガウス核の一意性</strong>（Koenderink 1984、Babaud–Witkin ほか 1986、Lindeberg）を、ES の言葉で読み直したものです。実験では、両方を満たすガウスは 0、半群でないラプラスは「ときどき（本物）」、どちらも満たさない sinc² は「いつも」谷を生みました。</p>
+  <div class="caveat">
+    <span class="tag">途中で間違えたこと</span>
+    <p style="margin:0;">最初は「コーシーのぼかしは調和関数なので、谷は生まれない」と考えました。けれども調和関数の等高線は、横向きに接する U 字の形をとれます（例：\(v=(z-z_0)-x^2+(z-z_0)^2\)）。そこで谷と山が対になって生まれる。数値でも、10⁻⁴ の閾値で 15% の地形に「谷の誕生」が見つかりました。<strong>ところが</strong>例を調べると、新しい谷は地形から遠く離れた平らな場所（x = 158）にあり、深さが幅 s に比例して育っていました。コーシーでぼかすと、遠くの裾は \(s\sum_j m_j/(x-c_j)^2\) の形になり、深さが s に比例するので、<em>もとからあったごく浅い谷が閾値を越えて見えるようになっただけ</em>の可能性があります。閾値を変えると現れる幅も大きく動くので、コーシーと t の割合は<strong>未確定</strong>です（ラプラスの例は、閾値を 1000 倍変えても同じ幅 ~14 で起きるので本物）。最初の数え方（10⁻¹⁰ の閾値）ではガウスでも 76% の地形で「谷が増えた」と出ましたが、これは平らな部分の丸め誤差を数えていたためで、深さの閾値を入れると 0 になりました。</p>
+  </div>
+
+  <h2><span class="n">03</span>ES にとっての意味 ── 焼きなましの木</h2>
+  <div class="keybox">
+    <div class="lbl">この回の芯</div>
+    <p style="margin:6px 0 0;">ガウス変異の ES では、σ は番外編⑥の c 定理と同じく<strong>谷の数が層ごとに増えない</strong>「層」になる。だから σ を大きい方から小さくしていく探索では、細かい谷はどれも、粗い層のどれかの谷から枝分かれして生まれる ── 谷は<em>一本の木</em>をなす。条件を満たさない変異（ゼノン窓、ラプラス、そして原理的にはコーシーと t も）ではこの木が壊れうる。粗い層に、細かい層のどの谷にもつながらない「迷子の谷」が現れる。</p>
+  </div>
+  <p>これは第4回の結果と組み合わせると、裾の重い ES の性格を一言で表します。裾の重い ES は遠くの谷へ跳べる（脱出が得意、第3回）けれど、その代わりにぼかしの層構造が<strong>木になる保証がない</strong>。ガウス ES は遠くへは跳べないが、σ を下げていく限り、粗い谷から細かい谷へ<em>迷わず</em>降りていける。速さと秩序の交換です。</p>
+  <p>物理の側の対応も、類比として並べておきます。c 定理が成り立つには、場の理論に<strong>ユニタリ性（正値性）</strong>が要ります。ES の「c 定理」には、核の<strong>全正値性（Pólya 頻度）</strong>と半群性が要る。どちらも「正の重みで足す」ことの、強い形の条件です。</p>
+
+  <div class="caveat">
+    <span class="tag">正直な線</span>
+    <p style="margin-top:0;">変動減少性と Pólya 頻度関数（Schoenberg 1950）、スケール空間でのガウス核の一意性と 1 次元での「新しい極値を作らない」性質（Koenderink、Babaud–Witkin–Baudin–Duda 1986、Lindeberg 1990）、2 次元以上ではガウスでも極値が生まれうること（Lifshitz–Pizer 1990）は<strong>既知</strong>です。この回で新しいのは、それを ES の変異の分布の比較として測ったこと（ラプラス 3%、sinc² 100%、コーシーと t は未確定）と、「谷の木」「迷子の谷」という ES の読み方です。</p>
+    <p style="margin-bottom:0;">割合は地形の作り方・幅の範囲・閾値によって変わります。2 次元以上の ES では、ガウスでも谷が生まれうるので、「ガウス ES の谷は木になる」は 1 次元での主張です。c 定理との対応は類比です。</p>
+  </div>
+
+  <div class="prob">
+    <div class="lbl">練習問題</div>
+    <ol>
+      <li>ガウス核が半群であること（幅 s₁ と s₂ を続けてかけると幅 \(\sqrt{s_1^2+s_2^2}\)）を、特性関数 \(e^{-k^2s^2/2}\) で確かめよ。
+        <details><summary>答えを見る</summary><div class="ans">\(e^{-k^2s_1^2/2}e^{-k^2s_2^2/2}=e^{-k^2(s_1^2+s_2^2)/2}\)。コーシーも \(e^{-|k|z_1}e^{-|k|z_2}=e^{-|k|(z_1+z_2)}\) で半群。</div></details></li>
+      <li>ラプラス核の特性関数は \(1/(1+k^2s^2)\)。幅 s₁ から s₂ へ移るために「もう一回」かける核の特性関数を求め、それが何の混合になっているか答えよ。
+        <details><summary>答えを見る</summary><div class="ans">\((1+k^2s_1^2)/(1+k^2s_2^2)=r+(1-r)/(1+k^2s_2^2)\)、\(r=s_1^2/s_2^2\)。「何もしない（デルタ関数）」と「幅 s₂ のラプラス核」の混合。混合は Pólya 頻度関数にならないので、谷が生まれうる。</div></details></li>
+      <li>sinc² の核では、なぜ谷が大量に生まれるのか。
+        <details><summary>答えを見る</summary><div class="ans">sinc² 自身が零点を無数に持つ波打った形なので、ぼかした結果にもその波が写る。特性関数（三角形）は有限の範囲で切れていて、その外の波数を完全に消す ── 急に切れるフィルターは、リンギング（さざ波）を作る。</div></details></li>
+    </ol>
+  </div>
+
+  <div class="record">
+    <h2 style="border:none;"><span class="n">番外編⑦まとめ</span>ガウスは、谷の木を守る</h2>
+    <p>ES の変異の幅を「層」とみなすと、ぼかしを強めるたびに谷が増えないのは<strong>ガウスだけ</strong>（150 地形で 0 例）。条件は半群性と全正値性（Pólya 頻度）の両方で、半群でないラプラスはときどき（3%）、どちらもない sinc² はいつも（100%）谷を生む。コーシーと t は数値で決着せず。ガウス ES の谷は粗い層から細かい層へ一本の木をなし、裾の重い ES は脱出の速さと引き換えにその木を壊す。番外編⑥の c 定理の、ES 版です。</p>
+  </div>
+
+  <div class="nav">
+    <a href="shinka-bangai-mokuteki.html">← 番外編⑥：宇宙は何を最小化しているか</a>
+    <a href="index.html">目次へ</a>
+  </div>
+  <div class="foot">「進化は計算機」番外編⑦。Schoenberg（1950）、Koenderink（1984）、Babaud–Witkin–Baudin–Duda（1986）、Lindeberg（1990, 1994）、Lifshitz–Pizer（1990）によります。数値は research/s3_minima.py・s4_check.py・s5_minima.py。</div>
+
+</div>
+<p class="hint no-print">印刷 / PDF 化：Ctrl+P。画面ではぼかしの幅を動かすと、同じ地形をガウスと sinc²（ゼノン窓）でぼかした曲線と、それぞれの谷の数を描き直します。sinc² では、幅を広げる途中で谷が「生まれる」。</p>
+<script>
+/* 共通：HiDPI canvas */
+function setupHiDPI(c){if(!c._w0){c._w0=c.width;c._h0=c.height;}var r=window.devicePixelRatio||1,w=c.clientWidth||c._w0,h=c._h0*w/c._w0;
+  c.width=Math.round(w*r);c.height=Math.round(h*r);var x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);return {ctx:x,w:w,h:h};}
+function randn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+</script>
+
+<script>
+(function(){
+  var P={"c": [-44.9509, -2.3104, 4.3494], "w": [2.3901, 1.3629, 0.3529], "a": [-1.1972, -0.6489, 1.5601]};
+  var cv=document.getElementById('cv'),ss=document.getElementById('ss'),vs=document.getElementById('vs'),rd=document.getElementById('rd');
+  var X0=-8,X1=10,NX=600,xs=[];for(var i=0;i<NX;i++)xs.push(X0+(X1-X0)*i/(NX-1));
+  function L(x){var s=0;for(var j=0;j<3;j++){var d=x-P.c[j];s-=P.a[j]*Math.exp(-d*d/(2*P.w[j]*P.w[j]));}return s;}
+  // source grid for convolution
+  var src=[];for(var j=0;j<3;j++){var w=P.w[j];for(var t=-7*w;t<=7*w;t+=w/40){src.push([P.c[j]+t,-P.a[j]*Math.exp(-t*t/(2*w*w))*(w/40)]);}}
+  function smooth(kind,s){return xs.map(function(x){var acc=0;for(var i=0;i<src.length;i++){var d=x-src[i][0];var k;if(kind==='g')k=Math.exp(-d*d/(2*s*s))/(Math.sqrt(2*Math.PI)*s);else{var u=d/s;var sc=Math.abs(u)<1e-9?1:Math.sin(u)/u;k=sc*sc/(Math.PI*s);}acc+=k*src[i][1];}return acc;});}
+  function countMin(f){var mx=Math.max.apply(null,f),mn=Math.min.apply(null,f),thr=1e-4*(mx-mn),n=0;
+    for(var i=1;i<f.length-1;i++){if(f[i-1]>f[i]&&f[i]<=f[i+1]){var j=i,ml=f[i];while(j>0&&f[j]>=f[i]){ml=Math.max(ml,f[j]);j--;}var r=i,mr=f[i];while(r<f.length-1&&f[r]>=f[i]){mr=Math.max(mr,f[r]);r++;}if(Math.min(ml,mr)-f[i]>thr)n++;}}return n;}
+  function draw(){
+    var s=0.2*Math.pow(15,ss.value/100);vs.textContent=s.toFixed(2);
+    var g=smooth('g',s),c=smooth('s',s),l=xs.map(L);
+    var d=setupHiDPI(cv),C=d.ctx,w=d.w,h=d.h;C.clearRect(0,0,w,h);
+    var ml=44,mr=w-14,mt=14,mb=h-34,y0=-1.7,y1=0.8;
+    function X(x){return ml+(x-X0)/(X1-X0)*(mr-ml);}function Y(v){return mb-(v-y0)/(y1-y0)*(mb-mt);}
+    C.font='11px sans-serif';C.fillStyle='#6a7a6e';C.strokeStyle='#dbe9d6';
+    for(var v=-1.5;v<=0.5;v+=0.5){C.beginPath();C.moveTo(ml,Y(v));C.lineTo(mr,Y(v));C.stroke();C.fillText(v.toFixed(1),ml-30,Y(v)+4);}
+    for(var x=-8;x<=10;x+=2){C.fillText(x,X(x)-5,mb+16);}
+    function line(f,col,lw,dash){C.strokeStyle=col;C.lineWidth=lw;C.setLineDash(dash||[]);C.beginPath();f.forEach(function(v,i){var xx=X(xs[i]),yy=Y(v);i?C.lineTo(xx,yy):C.moveTo(xx,yy);});C.stroke();C.setLineDash([]);}
+    line(l,'#bbb',1.5);line(g,'#2f8a55',2.6);line(c,'#2f6fb0',2.2,[6,4]);
+    var ng=countMin(g),nc=countMin(c);
+    rd.textContent='幅 '+s.toFixed(2)+'：谷の数　ガウス '+ng+' ／ sinc² '+nc+(nc>ng?'　← sinc² でだけ谷が生まれている':'');
+  }
+  ss.addEventListener('input',draw);window.addEventListener('resize',draw);draw();
+})();
+</script>
+
+</body>
+</html>
