@@ -1,0 +1,137 @@
+<!--title:選択の速度制限 ── ES と第二法則を、一本の定理で ｜ 進化は計算機 番外編⑰|hint:印刷 / PDF 化：Ctrl+P。画面では標本の数 K と選択の強さ b を動かすと、ボルツマン重みの ES の 1 ステップの移動（点）と、情報量から決まる上限 √(2D) と √(2 ln K)（線）が比べられます。点が線を超えることはありません。-->
+  <div class="series"><span>進化は計算機</span><span class="ep">番外編 ⑰ ／ 予言を証明する（1）</span></div>
+  <p class="eyebrow">近似ではなく、定理から出る予言</p>
+  <h1>選択の速度制限
+    <span class="sub">K 個の試しの中から<strong>どう選んでも</strong>、1 ステップで動ける距離は \(\sigma\sqrt{2\ln K}\) を超えない。証明は 2 行で、仮定は「揺らぎはガウス」「試しは独立」「使えるのは選択だけ」の三つ。<br>調和トラップに当てはめると、この上限はちょうどジラード・ランダウアーの \(kT\ln K\) になる。ES の速度制限と熱力学の第二法則は、同じ不等式の二つの読み方だった。</span>
+  </h1>
+  <div class="byline">
+    <span>道具：第1回の ES、第2回のボルツマン重みと REM、番外編⑨の効率 1/e</span>
+    <span>フック式：\(\displaystyle \mathbb E_Q[\langle u,\varepsilon\rangle]\le\sqrt{2\,D(Q\|P)}\le\sqrt{2\ln K}\)</span>
+  </div>
+
+  <p class="lead">AI は数学の難問を次々に証明し始めましたが、物理ではそうなっていません。物理の多くは近似の上に立っていて、何を仮定すれば何が「定理」になるのかが整理されていないからです。それでも、仮定をはっきり書けば本物の定理になる物理もあります ── 熱力学の第二法則、ランダウアーの限界、ゆらぎの定理、熱力学的不確定性関係。ここでは、このシリーズの ES（＝ぼかした勾配、ES = BP）と情報理論を組み合わせて、<strong>仮定 → 定理 → 予言</strong>の形を一つ作りました。</p>
+
+  <h2><span class="n">01</span>仮定を三つだけ決める</h2>
+  <div class="keybox">
+    <div class="lbl">公理</div>
+    <p style="margin:6px 0 0;">(A1) 試しの揺らぎは平均 0、分散 \(\sigma^2\) のガウス分布 P。(A2) 1 ステップで K 個の試しを独立に引く。(A3) 次の位置は、試しの<strong>重みつき平均</strong>（重みは試しの結果から好きに決めてよい）── つまり「選択」しか使わない。</p>
+  </div>
+  <p>ES（第1回）、ボルツマン重みの ES（第2回）、MPPI（番外編⑥⑨）、品種改良、試験管の中の指向性進化は、どれもこの形をしています。重みの決め方は何でもよく、適応度を知っていても、未来を知っていてもかまいません。</p>
+
+  <h2><span class="n">02</span>定理：選択の速度制限</h2>
+  <div class="calc">
+    <span class="tag">定理（選択の速度制限）</span>
+    <p style="margin:0 0 8px;">公理 (A1)〜(A3) のもとで、どんな方向 u（|u| = 1）についても、1 ステップの期待移動は</p>
+    $$\mathbb E\big[\langle u,\Delta x\rangle\big]\;\le\;\sigma\sqrt{2\,D(Q\|P)}\;\le\;\sigma\sqrt{2\ln K}$$
+    <p style="margin:8px 0 0;">Q は「重みに比例して 1 個選んだ試し」の分布、D は KL 情報量（選択が得た情報、単位はナット）。</p>
+  </div>
+  <p><strong>証明</strong>。(i) どんな選び方でも、選ばれた試しが集合 A に入る確率は、K 個のどれかが A に入る確率以下なので \(Q(A)\le K\,P(A)\)。よって密度の比は K 以下で、\(D(Q\|P)\le\ln K\)。(ii) ドンスカー–ヴァラダンの変分公式 \(\mathbb E_Q[h]\le D(Q\|P)+\ln\mathbb E_P[e^{h}]\) に \(h=\lambda\langle u,\varepsilon\rangle/\sigma\) を入れると、ガウスでは \(\ln\mathbb E_P[e^h]=\lambda^2/2\)。λ について最適化すると \(\mathbb E_Q[\langle u,\varepsilon\rangle]\le\sigma\sqrt{2D}\)。重みつき平均の期待値は \(\mathbb E_Q[\varepsilon]\) に等しい。□</p>
+  <p>数値で確かめました（i1_speed_limit.py）：</p>
+  <div class="tw"><table class="dt">
+    <tr><th>選び方</th><th>K</th><th>期待移動（σ 単位）</th><th>\(\sqrt{2D}\)</th><th>\(\sqrt{2\ln K}\)</th></tr>
+    <tr><td>いちばん良い 1 個（貪欲）</td><td>16</td><td>1.765</td><td>──</td><td>2.355</td></tr>
+    <tr><td>いちばん良い 1 個（貪欲）</td><td>4096</td><td>3.625</td><td>──</td><td>4.079</td></tr>
+    <tr><td>ボルツマン b = 1</td><td>256</td><td>0.990</td><td>0.990</td><td>3.330</td></tr>
+    <tr><td>ボルツマン b = 3</td><td>256</td><td>2.352</td><td>2.387</td><td>3.330</td></tr>
+    <tr><td>ボルツマン b = 5</td><td>16</td><td>1.695</td><td>1.807</td><td>2.355</td></tr>
+  </table></div>
+  <p>上限を超えた例は一つもありません。そして<strong>ボルツマン重みは、得た情報をほぼ 100% 移動に変えている</strong>（b が小さいと比 0.999〜1.000）。これは偶然ではなく、ドンスカー–ヴァラダンの不等式の等号を与える分布が、ちょうど \(e^{h}\) で重みをつけたギブス分布だからです。第2回で「温度のある選択」がうまく働いた理由は、情報の使い方として最適だったから、と言えます。上限の \(\sqrt{2\ln K}\) は第2回の REM の凍結点 \(b_c=\sqrt{2\ln K}\) と同じ数で、b を凍結点より大きくしても、K 個の試しの情報 ln K より多くは引き出せません。</p>
+  <div class="fig">
+    <div class="cap">図：ボルツマン重みの ES の 1 ステップの期待移動（点、その場でモンテカルロ）と、情報の上限 \(\sqrt{2D}\)（実線）、\(\sqrt{2\ln K}\)（点線）</div>
+    <canvas id="cv" width="680" height="300"></canvas>
+    <div class="controls">
+      <label>標本の数 K<span class="val" id="vk">64</span>
+        <input type="range" id="sk" min="1" max="10" step="1" value="6"></label>
+    </div>
+    <div class="readout" id="rd"></div>
+  </div>
+
+  <h2><span class="n">03</span>物理への写像：デーモンと kT ln K</h2>
+  <p>ばね定数 κ の調和トラップに入った粒子を考えます。温度 T では位置が分散 \(\sigma^2=kT/\kappa\)（等分配則）のガウスで揺らぐ ── 公理 (A1) です。「デーモン」が K 回の揺らぎを観測し、いちばん良いものを選んでトラップの中心をそこへ動かすと、粒子のエネルギーを取り出せます。定理から、その量は</p>
+  <div class="calc">
+    <span class="tag">定理の系：選択で取り出せる仕事</span>
+    $$W\le\tfrac12\kappa\,\big(\sigma\sqrt{2\ln K}\big)^2=\tfrac12\kappa\cdot\frac{kT}{\kappa}\cdot2\ln K=kT\ln K$$
+    <p style="margin:10px 0 0;">「K 個のどれかを選ぶ」情報は ln K ナット。ジラード（1929）・ランダウアー（1961）の「情報 1 ナットで取り出せる仕事は kT まで」と、ちょうど同じ上限になる。</p>
+  </div>
+  <p>数値では K = 2, 16, 256 で \(W/kT\) = 0.161, 1.560, 3.995、上限 ln K = 0.693, 2.773, 5.545 を下回りました。ES の速度制限は、平方の形を通して第二法則とつながっています。数式の上でも、ドンスカー–ヴァラダンの公式は「自由エネルギー ＝ エネルギー − 温度 × エントロピー」の変分原理（ギブス）そのものです。</p>
+
+  <h2><span class="n">04</span>番外編⑨の 1/e を、情報で書き直す</h2>
+  <p>番外編⑨では、高次元・大集団の極限で、ボルツマン重みの効率（最適な線形の重みに対する進みの比）が \(\eta=b^2e^{-b^2}\)、最大 1/e になると予言しました。選択の情報量 D で書き直すと（i2_efficiency_info.py）：</p>
+  <div class="calc">
+    <span class="tag">効率と情報</span>
+    $$\eta_{\text{Boltzmann}}=2D\,e^{-2D}\quad(D=b^2/2),\qquad\text{最大 }1/e\text{ は }D=\tfrac12\text{ ナットのとき}$$
+    <p style="margin:10px 0 0;">情報 D は進みを \(\sqrt{2D}\) まで押し上げ（定理）、同時に有効な標本の数を \(e^{-2D}\) に減らす（重みが一部の試しに集中する）。その綱引きの最適点が ½ ナット ＝ b = 1。</p>
+  </div>
+  <div class="tw"><table class="dt">
+    <tr><th>重みの付け方</th><th>選択の情報 D（ナット）</th><th>効率 η</th></tr>
+    <tr><td>ボルツマン b = 0.5</td><td>0.125</td><td>0.195（2De<sup>−2D</sup> = 0.195）</td></tr>
+    <tr><td>ボルツマン b = 1</td><td>0.500</td><td><strong>0.368 = 1/e</strong></td></tr>
+    <tr><td>上位 50% を同じ重みで</td><td>0.694（= ln 2）</td><td>0.318</td></tr>
+    <tr><td>上位 27% を同じ重みで</td><td>1.310</td><td>0.405</td></tr>
+    <tr><td>\(w\propto\max(z,0)\)</td><td>0.978</td><td><strong>0.500</strong></td></tr>
+  </table></div>
+  <p>正の重みに限ると、コーシー・シュワルツの不等式から \(\eta\le\mathbb E[z_+^2]=\tfrac12\) が<strong>定理</strong>として言え、\(w\propto\max(z,0)\) で等号になります。ランダムな正の重み関数 3000 個を試しても最大 0.473 で、½ は超えませんでした。つまり番外編⑨の「1/e が上限」はボルツマン重みに限った話で、選択一般の上限は ½、それを超えるには<strong>悪い試しから離れる負の重み</strong>が必要です（ES の重みつき組み換えの理論で知られている結論と同じ向き）。同じ重みで上位を選ぶ「切断選択」の中では、上位 27% 前後が 0.405 でいちばんよく、これも品種改良の古典的な結果と合います。</p>
+
+  <h2><span class="n">05</span>これは「予言」になるのか</h2>
+  <p>定理なので、仮定が成り立つ限り外れません。だから実験で試されるのは<strong>仮定のほう</strong>です。1 世代あたりの適応の速さ、MPPI の 1 回の改善、情報エンジンの取り出す仕事が上限 \(\sigma\sqrt{2\ln K}\)（あるいは \(kT\ln K\)）を超えて観測されたら、揺らぎがガウスでない、試しが独立でない、あるいは選択以外の何か（勾配の情報、記憶、外からの仕事）が使われている、のどれかです。物理で「証明された予言」と呼べるものは、たいていこの形をしています ── 第二法則が破れて見えたら、どこかで情報か仕事が入っている。</p>
+  <div class="keybox">
+    <div class="lbl">この先の課題</div>
+    <p style="margin:6px 0 0;">(1) 証明は短いので、Lean などの証明支援系で形式化できるはず（まだしていません）。(2) 有限次元・有限の K で、曲率のある地形での上限（番外編⑨で外れた有限次元の補正）を、同じ情報の言葉で書けるか。(3) 光ピンセットの情報エンジンの実験値（既存の測定）と、上限 kT ln K への近さを比べる。</p>
+  </div>
+
+  <div class="caveat">
+    <span class="tag">正直な線</span>
+    <p style="margin-top:0;">部品はすべて<strong>既知</strong>です：和集合の上界による \(D\le\ln K\)、ドンスカー–ヴァラダンの公式とガウスの集中、ジラード・ランダウアーの kT ln 2、ギブスの変分原理、正の重みでの最適化（コーシー・シュワルツ）、切断選択の古典的な結果。選択や進化の情報理論的な限界の研究（Rivoire–Leibler 2011 など）とも近い内容です。このページの新しさは、ES の速度制限・第2回の凍結点・番外編⑨の 1/e・第二法則を、一本の不等式にまとめて数値で確かめた点だけです。</p>
+    <p style="margin-bottom:0;">デーモンの例は「最良の 1 個を選んで中心を動かす」という特定の手順についての上限で、情報エンジン一般（測定とフィードバックの任意の手順）の上限を新しく示したものではありません。効率 η の式は番外編⑨と同じ高次元・大集団の極限での量で、有限の次元での補正は入っていません。</p>
+  </div>
+
+  <div class="prob">
+    <div class="lbl">練習問題</div>
+    <ol>
+      <li>K = 2 のとき、上限 \(\sqrt{2\ln2}\) と、2 個のうち良い方を選んだときの実際の期待移動 \(1/\sqrt\pi\) を比べよ。
+        <details><summary>答えを見る</summary><div class="ans">\(\sqrt{2\ln2}=1.177\)、\(1/\sqrt\pi=0.564\)。貪欲な選択は、情報 ln 2 の半分ほどしか移動に変えられない。D で測ると、貪欲な選択の情報は \(\ln K-(K-1)/K\) で、K = 2 では 0.193 ナット、\(\sqrt{2D}=0.62\) なのでこちらはかなり近い。</div></details></li>
+      <li>効率 \(2De^{-2D}\) が最大になる D を求めよ。
+        <details><summary>答えを見る</summary><div class="ans">微分して \(2e^{-2D}(1-2D)=0\)、D = ½。そのとき η = e^{−1}。b = √(2D) = 1 で、番外編⑨の「温度 ＝ コストの標準偏差」と同じ。</div></details></li>
+    </ol>
+  </div>
+
+  <div class="record">
+    <h2 style="border:none;"><span class="n">番外編⑰まとめ</span>選択の速さは、情報で縛られている</h2>
+    <p>「揺らぎはガウス」「試しは独立」「選択だけ」の三つの仮定から、1 ステップの移動は \(\sigma\sqrt{2D}\le\sigma\sqrt{2\ln K}\) を超えない、という定理が 2 行で出る。ボルツマン重みはその情報をほぼ無駄なく使い、上限は第2回の凍結点と同じ数。調和トラップでは上限がちょうど \(kT\ln K\) で、ES の速度制限は第二法則の一つの顔だった。番外編⑨の効率は \(2De^{-2D}\)（最適は ½ ナット）と書け、正の重みの上限は ½、それを超えるには負の重みが要る。物理の予言は、仮定を書けば定理になり、実験はその仮定を試すことになる。</p>
+  </div>
+
+  <div class="nav">
+    <a href="shinka-bangai-denshi-zeta.html">← 番外編⑯：電子の中の ζ</a>
+    <a href="index.html">目次へ</a>
+  </div>
+  <div class="foot">「進化は計算機」番外編⑰。数値は research/i1_speed_limit.py・i2_efficiency_info.py。</div>
+<!--SCRIPT-->
+<script>
+(function(){
+  var cv=document.getElementById('cv'),sk=document.getElementById('sk'),vk=document.getElementById('vk'),rd=document.getElementById('rd');
+  function gauss(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+  function sim(K,b,n){var EQ=0,D=0;for(var r=0;r<n;r++){var z=[],m=-1e9;for(var k=0;k<K;k++){z.push(gauss());if(z[k]>m)m=z[k];}
+      var w=[],s=0;for(var k=0;k<K;k++){w.push(Math.exp(b*(z[k]-m)));s+=w[k];}
+      for(var k=0;k<K;k++){EQ+=w[k]/s*z[k];}}
+    return EQ/n;}
+  function draw(){
+    var K=Math.pow(2,+sk.value);vk.textContent=K;
+    var d=setupHiDPI(cv),c=d.ctx,w=d.w,h=d.h;c.clearRect(0,0,w,h);
+    var L=44,R=w-16,T=14,B=h-36,bm=6,ym=Math.max(4.6,Math.sqrt(2*Math.log(K))+0.4);
+    function X(b){return L+b/bm*(R-L);}function Y(v){return B-v/ym*(B-T);}
+    c.font='12px sans-serif';c.fillStyle='#6a7a6e';c.strokeStyle='#dde5df';c.lineWidth=1;
+    for(var v=0;v<=ym;v+=1){c.beginPath();c.moveTo(L,Y(v));c.lineTo(R,Y(v));c.stroke();c.fillText(v,L-14,Y(v)+4);}
+    for(var b=0;b<=bm;b++){c.fillText(b,X(b)-3,B+16);}c.fillText('選択の強さ b',R-80,B+30);
+    var cap=Math.sqrt(2*Math.log(K));
+    c.strokeStyle='#c0603a';c.setLineDash([5,4]);c.beginPath();c.moveTo(L,Y(cap));c.lineTo(R,Y(cap));c.stroke();c.setLineDash([]);
+    c.fillStyle='#c0603a';c.fillText('√(2 ln K) = '+cap.toFixed(3)+'（第2回の凍結点）',L+8,Y(cap)-5);
+    c.strokeStyle='#1d3b2a';c.lineWidth=1.5;c.beginPath();c.moveTo(X(0),Y(0));c.lineTo(X(Math.min(bm,ym)),Y(Math.min(bm,ym)));c.stroke();
+    c.fillStyle='#1d3b2a';c.fillText('大集団の極限：移動 = b = √(2D)',X(3.2),Y(3.6));
+    var pts=[];for(var b=0.25;b<=bm;b+=0.25){var e=sim(K,b,Math.max(300,Math.round(60000/K)));pts.push([b,e]);
+      c.fillStyle='#2f8a55';c.beginPath();c.arc(X(b),Y(e),4,0,7);c.fill();}
+    var mx=0;pts.forEach(function(p){if(p[1]>mx)mx=p[1];});
+    rd.textContent='K = '+K+'：ボルツマン重みの移動は b を上げても最大 '+mx.toFixed(3)+'（σ 単位）で頭打ち。上限 √(2 ln K) = '+cap.toFixed(3)+' を超えない。b が凍結点より小さいうちは、移動 ≈ b = √(2D)（情報を 100% 使う）。';
+  }
+  sk.addEventListener('input',draw);window.addEventListener('resize',draw);draw();
+})();
+</script>
