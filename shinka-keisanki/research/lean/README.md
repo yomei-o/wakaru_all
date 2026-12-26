@@ -8,3 +8,9 @@ lake exe cache get
 lake env lean SpeedLimit.lean
 ```
 Lean 4.38.0-rc2、Mathlib v4.38.0-rc2。sorry なし、公理は propext / Classical.choice / Quot.sound のみ。
+
+## 番外編⑲で追加
+- `SpeedLimitGauss.lean`：測度論の上の連続版。ドンスカー–ヴァラダン、ガウス N(0,v) で ∫x dμ ≤ √(2v D)、μ ≤ K·N(0,v) なら ≤ √(2v log K)（`gaussian_speed_limit_of_le_smul`）。
+- `HeatMode.lean`：ガウス平滑化はフーリエ成分を e^{-k²σ²/2} 倍する（`smooth_mode`、`smooth_cos`）。
+
+検査：`lake env lean SpeedLimitGauss.lean`、`lake env lean HeatMode.lean`

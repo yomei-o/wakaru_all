@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>量子へ ── 進化はシュレーディンガー方程式を解く ｜ 進化は計算機 番外編⑲</title>
+<script>
+  window.MathJax = { tex:{inlineMath:[['\\(','\\)']],displayMath:[['$$','$$']]}, svg:{fontCache:'global'} };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" id="MathJax-script"></script>
+<style>
+  :root{
+    --ink:#16211a; --ink-soft:#4a5a4f;
+    --paper:#f1f6ef; --paper-edge:#d6e4d2;   /* 緑の紙：進化・集団 */
+    --side:#2f5a3c; --side-bg:#e5efe2;
+    --warn:#8a4b2f;
+    --calc:#2a6a45; --calc-bg:#e5efe2;
+    --rule:#cfe0ca; --hair:#a9c9a2;
+    --acc:#2f8a55;
+    --grid:#dbe9d6;
+    --c1:#c0603a; --c2:#2f6fb0; --c3:#2f8a55; --c4:#8a5cb0;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0;background:var(--paper-edge);color:var(--ink);
+    font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho",'Noto Serif JP',serif;
+    line-height:1.92;font-size:17px;letter-spacing:.01em;}
+  .sheet{max-width:770px;margin:32px auto;background:var(--paper);
+    padding:64px 70px 90px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 20px 60px rgba(0,0,0,.10);
+    border:1px solid var(--paper-edge);}
+  .sans,.series,.eyebrow,.byline,h2 .n,.aside,.caveat,.calc .tag,.fig .cap,.controls,.readout,.legend,table.dt,.keybox .lbl,.prob .lbl,details,.nav a,.foot,.hint,.btn{
+    font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",'Noto Sans JP',sans-serif;}
+  .series{font-size:12px;letter-spacing:.3em;color:var(--acc);margin:0 0 6px;font-weight:700;
+    display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;}
+  .series .ep{color:var(--ink-soft);letter-spacing:.14em;font-weight:600;font-size:11.5px;}
+  .eyebrow{font-size:12px;letter-spacing:.16em;color:var(--side);margin:0 0 22px;font-weight:600;}
+  h1{font-size:34px;line-height:1.3;margin:0 0 8px;font-weight:600;letter-spacing:.02em;}
+  h1 .sub{display:block;font-size:18px;color:var(--ink-soft);font-weight:400;margin-top:14px;letter-spacing:.05em;line-height:1.7;}
+  .byline{font-size:12.5px;color:var(--ink-soft);letter-spacing:.06em;margin-top:26px;padding-top:18px;
+    border-top:2px solid var(--ink);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+  h2{font-size:23px;font-weight:600;margin:54px 0 4px;letter-spacing:.03em;line-height:1.42;}
+  h2 .n{color:var(--acc);font-size:13.5px;letter-spacing:.12em;display:block;margin-bottom:3px;font-weight:600;}
+  h3{font-size:17px;font-weight:600;margin:28px 0 2px;letter-spacing:.02em;}
+  p{margin:15px 0;}
+  .lead{font-size:19px;line-height:1.85;}
+  em{font-style:normal;background:linear-gradient(transparent 62%, #c5e2bf 62%);padding:0 .05em;}
+  strong{font-weight:600;}
+  .aside{margin:24px 0;background:var(--side-bg);border-left:3px solid var(--side);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#1f3a28;}
+  .aside .tag,.caveat .tag,.calc .tag{display:block;font-size:11px;letter-spacing:.2em;font-weight:700;margin-bottom:7px;}
+  .aside .tag{color:var(--side);}
+  .caveat{margin:24px 0;background:#f6ede4;border-left:3px solid var(--warn);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#3f2a1c;}
+  .caveat .tag{color:var(--warn);}
+  .calc{margin:26px 0;background:var(--calc-bg);border:1px solid #c9dfc3;border-left:3px solid var(--calc);padding:18px 24px 8px;border-radius:2px;}
+  .calc .tag{color:var(--calc);}
+  .fig{margin:26px 0;padding:18px 20px 20px;background:#f8fbf7;border:1px solid var(--rule);border-radius:4px;}
+  .fig .cap{font-size:12.5px;color:var(--ink-soft);margin-bottom:10px;letter-spacing:.03em;}
+  .fig canvas{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--grid);border-radius:2px;touch-action:none;}
+  .controls{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:14px;font-size:13px;color:var(--ink-soft);}
+  .controls label{display:flex;flex-direction:column;gap:4px;min-width:220px;flex:1;}
+  .controls .val{color:var(--acc);font-weight:700;}
+  input[type=range]{width:100%;accent-color:var(--acc);}
+  .btn{font-size:13px;color:var(--acc);background:#eef6eb;border:1px solid var(--rule);border-radius:3px;padding:8px 14px;cursor:pointer;font-weight:600;}
+  .btn:hover{background:#e2efdd;}
+  .readout{font-size:13.5px;margin-top:10px;padding:9px 13px;border-radius:3px;font-weight:600;line-height:1.6;background:#e5efe2;color:#245c3a;}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--ink-soft);margin-top:8px;}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .swatch{width:12px;height:12px;border-radius:50%;display:inline-block;}
+  table.dt{width:100%;border-collapse:collapse;margin:22px 0;font-size:13.5px;}
+  table.dt th,table.dt td{border:1px solid var(--rule);padding:9px 12px;text-align:left;line-height:1.6;vertical-align:top;}
+  table.dt th{background:var(--side-bg);color:var(--side);font-weight:700;letter-spacing:.04em;font-size:12.5px;}
+  table.dt td .g{color:var(--acc);font-weight:700;}
+  .tw{overflow-x:auto;}
+  mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%;}
+  .divider{text-align:center;color:var(--hair);letter-spacing:1em;margin:46px 0;font-size:12px;}
+  .keybox{margin:30px 0;padding:20px 26px;border:1.5px solid var(--ink);background:#fcfefb;border-radius:2px;}
+  .keybox .lbl{font-size:11px;letter-spacing:.2em;color:var(--ink-soft);font-weight:700;margin-bottom:4px;}
+  .prob{margin:30px 0;padding:22px 26px 10px;border:1.5px dashed var(--acc);border-radius:2px;background:#eef6eb;}
+  .prob .lbl{font-size:11px;letter-spacing:.2em;color:var(--acc);font-weight:700;margin-bottom:10px;}
+  .prob ol{margin:0;padding-left:1.3em;} .prob li{margin:10px 0;}
+  details{margin-top:12px;font-size:14px;}
+  summary{cursor:pointer;color:var(--acc);font-weight:600;letter-spacing:.04em;}
+  details[open] summary{margin-bottom:8px;} .ans{color:#1f4f33;line-height:1.75;}
+  .record{margin:52px 0 8px;padding:30px 34px;border:1.5px solid var(--rule);border-radius:2px;background:linear-gradient(180deg,#fcfefb,#e8f1e5);}
+  .record h2{margin-top:0;} .record p:last-child{margin-bottom:0;}
+  .nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 0;}
+  .nav a{font-size:13px;color:var(--acc);text-decoration:none;padding:10px 16px;border:1px solid var(--rule);border-radius:3px;background:#eef6eb;font-weight:600;letter-spacing:.03em;}
+  .nav a:hover{background:#e2efdd;}
+  .foot{margin-top:56px;padding-top:20px;border-top:1px solid var(--rule);font-size:12px;color:var(--ink-soft);line-height:1.7;letter-spacing:.03em;}
+  .hint{max-width:770px;margin:18px auto 0;font-size:12.5px;color:#5a6a5e;text-align:center;letter-spacing:.05em;}
+  .toc a{color:var(--ink);text-decoration:none;display:block;padding:18px 22px;border:1px solid var(--rule);border-radius:3px;background:#fbfdfa;margin:14px 0;}
+  .toc a:hover{background:#eef6eb;}
+  .toc .no{font-size:12px;letter-spacing:.16em;color:var(--acc);font-weight:700;}
+  .toc .tt{font-size:20px;font-weight:600;display:block;margin:2px 0 4px;}
+  .toc .ds{font-size:14px;color:var(--ink-soft);line-height:1.75;display:block;}
+  .toc .hk{font-size:12.5px;color:var(--side);font-weight:700;display:block;margin-top:6px;}
+  @media print{
+    @page{size:A4;margin:18mm 16mm;}
+    body{background:#fff;font-size:11pt;line-height:1.72;}
+    .sheet{box-shadow:none;border:none;margin:0;max-width:none;padding:0;}
+    h1{font-size:24pt;} h1 .sub{font-size:12.5pt;}
+    h2{font-size:15pt;margin-top:24pt;break-after:avoid;}
+    .aside,.caveat,.calc,.keybox,.record,.prob,.fig,table.dt{break-inside:avoid;}
+    .controls,details,.no-print,.nav{display:none;}
+  }
+  @media (max-width:640px){ .sheet{padding:40px 16px 60px;margin:0;} h1{font-size:25px;} body{font-size:16px;} .controls label{min-width:100%;} }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="series"><span>進化は計算機</span><span class="ep">番外編 ⑲ ／ 予言を証明する（2）</span></div>
+  <p class="eyebrow">選択の定理を、量子力学まで延ばす</p>
+  <h1>量子へ
+    <span class="sub">ガウスの突然変異と選択だけで動く集団は、シュレーディンガー方程式の基底状態に落ち着く ── 進化は虚時間の量子力学を計算している。<br>選択の速度制限は量子でも成り立つ。破れるのは<strong>測定が状態を回す</strong>ときだけで、そのエネルギーは測定装置から来る。フェルミ粒子の符号は、番外編⑬の (−1)<sup>F</sup> と同じ壁になる。</span>
+  </h1>
+  <div class="byline">
+    <span>道具：番外編⑰の選択の速度制限、第1回の ES、番外編⑬の素数の気体</span>
+    <span>フック式：\(\displaystyle e^{-\tau H}\approx\underbrace{e^{\tau\nabla^2/2}}_{\text{突然変異}}\ \underbrace{e^{-\tau V}}_{\text{選択}}\)</span>
+  </div>
+
+  <p class="lead">番外編⑰では「揺らぎはガウス・試しは独立・選択だけ」から、選択の速度制限 \(\sigma\sqrt{2\ln K}\) を証明し、Lean で形式証明しました。ここではそれを三つの方向へ延ばします。(1) 有限の世界から、ガウス測度そのものへ（Lean で形式証明）。(2) 確率分布から、密度行列へ。(3) ES の集団そのものが、量子力学の何を計算しているか。</p>
+
+  <h2><span class="n">01</span>連続版を Lean で：ガウス測度の上の定理</h2>
+  <p>番外編⑰の形式証明は有限の世界でした。Mathlib には KL 情報量、傾けた測度、ガウス測度の積率母関数がそろっているので、測度論の上でそのまま証明できます（research/lean/SpeedLimitGauss.lean）。</p>
+  <div class="tw"><table class="dt">
+    <tr><th>Lean の定理</th><th>内容</th></tr>
+    <tr><td><code>donsker_varadhan</code></td><td>任意の確率測度で \(\int f\,d\mu\le D(\mu\|\nu)+\log\int e^f d\nu\)。傾けた測度 \(\nu_f\) との KL が 0 以上、の書き換え</td></tr>
+    <tr><td><code>gaussian_mean_le_sqrt_kl</code></td><td>\(\nu=N(0,v)\) なら \(\int x\,d\mu\le\sqrt{2v\,D(\mu\|\nu)}\)</td></tr>
+    <tr><td><code>rnDeriv_le_of_le_smul</code></td><td>\(\mu\le K\nu\)（K 回試して選ぶ、の測度の形）なら密度比 \(\le K\)</td></tr>
+    <tr><td><code>gaussian_speed_limit_of_le_smul</code></td><td><strong>主定理</strong>：\(\mu\le K\cdot N(0,v)\) なら選ばれた試しの平均 \(\le\sqrt{2v\log K}\)</td></tr>
+  </table></div>
+  <p>sorry は 0 個、公理は標準の三つだけです。残した仮定は「llr が μ で積分可能」と「x が μ で積分可能」の二つで、密度比が有界なら本当は自動で成り立ちますが、その証明は省きました。</p>
+
+  <h2><span class="n">02</span>量子版：密度行列でも速度制限は成り立つ</h2>
+  <p>試しの分布 P を密度行列 \(\rho_P\)、選んだ後を \(\rho_Q\)、測る量をハミルトニアン H にします。「K 回に 1 回の選択」は作用素の不等式 \(\rho_Q\le K\rho_P\) になります。</p>
+  <div class="calc">
+    <span class="tag">量子の速度制限（証明の筋）</span>
+    $$\operatorname{tr}\rho_QX\le D(\rho_Q\|\rho_P)+\log\operatorname{tr}e^{\log\rho_P+X}\le D(\rho_Q\|\rho_P)+\log\operatorname{tr}\big(\rho_Pe^{X}\big)$$
+    $$D(\rho_Q\|\rho_P)\le D_{\max}(\rho_Q\|\rho_P)\le\log K$$
+    <p style="margin:10px 0 0;">1 行目の左はギブスの変分原理（ドンスカー–ヴァラダンの量子版）、右はゴールデン–トンプソンの不等式 \(\operatorname{tr}e^{A+B}\le\operatorname{tr}e^Ae^B\)。2 行目は log が作用素単調なことから（Datta 2009 の最大相対エントロピー）。\(X=\lambda(H-\langle H\rangle_P)\) と置けば、古典と同じ形 \(\Delta\langle H\rangle\le\sigma\sqrt{2D}\le\sigma\sqrt{2\log K}\) が出る。σ は \(\rho_P\) での H の揺らぎ（積率母関数）で決まる。</p>
+  </div>
+  <p>次元 2〜6 のランダムなハミルトニアン、熱平衡の \(\rho_P\)、\(\rho_Q\le K\rho_P\) を満たすランダムな \(\rho_Q\) を 300 例作って確かめると、\(|\Delta\langle H\rangle|/(\sigma\sqrt{2D})\) の最大は 0.814 で、上限を超えた例はありません。\(D\le\log K\) も全例で成立（qm1_quantum.py）。こちらは行列解析が Mathlib にまだ十分になく、<strong>形式証明はしていません</strong>。</p>
+
+  <h2><span class="n">03</span>量子では破れる：測定が状態を回すとき</h2>
+  <p>古典の選択は重みをつけ直すだけです。量子の測定はそれ以上のことができます。キュービット \(H=\sigma_z\) の熱平衡状態で \(\sigma_x\) を測り、＋が出たものだけを残す（確率 p ≈ ½）と、残った状態は \(|+\rangle\) です。</p>
+  <div class="tw"><table class="dt">
+    <tr><th>逆温度 β</th><th>得たエネルギー</th><th>古典の上限 \(\sigma\sqrt{2\ln(1/p)}\)</th><th>\(D_{\max}(\rho_Q\|\rho_P)\)</th><th>\(\ln(1/p)\)</th></tr>
+    <tr><td>0.5</td><td>0.462</td><td>1.132</td><td>0.93</td><td>0.693</td></tr>
+    <tr><td>1</td><td>0.762</td><td>1.028</td><td>1.56</td><td>0.693</td></tr>
+    <tr><td>2</td><td><strong>0.964</strong></td><td>0.817</td><td>3.34</td><td>0.693</td></tr>
+    <tr><td>4</td><td><strong>0.999</strong></td><td>0.589</td><td>7.31</td><td>0.693</td></tr>
+  </table></div>
+  <p>低温では上限を破ります。理由ははっきりしていて、\(\sigma_x\) の測定は \(\rho_P\) と可換でないため、\(\rho_Q\le\rho_P/p\) が成り立たず、\(D_{\max}\) が \(\ln(1/p)\) をはるかに超えるからです。測定の作用素が \(\rho_P\) と可換なら（エネルギーの基底で測るなら）\(\rho_Q\le\rho_P/p\) が成り立ち、上限は守られます。破れた分のエネルギーは<strong>測定装置が払っています</strong>。量子の測定がエンジンの燃料になる、という研究（Elouard ら 2017、Yi–Talkner–Kim 2017 など）の結論と同じです。選択の定理から見ると、量子の資源は「回すこと」で、それは \(D_{\max}\) で測れます。</p>
+
+  <h2><span class="n">04</span>進化はシュレーディンガー方程式を解く</h2>
+  <p>ES の 1 ステップは「ガウスで揺らす（突然変異）」と「良いものを重みつきで残す（選択）」でした。重みを \(e^{-\tau V(x)}\) にすると、これは虚時間のシュレーディンガー方程式 \(\partial_t\psi=\tfrac12\nabla^2\psi-V\psi\) を時間 τ だけ進める操作（トロッター分解）そのものです。ガウスの核は自由粒子の虚時間の伝播関数だからです。集団は基底状態 \(\psi_0\) の形に落ち着き、全体の重みの減り方（成長率）が基底エネルギー \(E_0\) を与えます。これは拡散モンテカルロ（Anderson 1975）とファインマン–カッツの公式として知られていることで、ここでは「進化の言葉で書くとこうなる」と確かめました（qm2_dmc.py、1 万個体）。</p>
+  <div class="tw"><table class="dt">
+    <tr><th>系</th><th>τ = 0.04</th><th>τ = 0.02</th><th>τ = 0.01</th><th>厳密</th></tr>
+    <tr><td>調和振動子 \(V=x^2/2\)</td><td>0.4987</td><td>0.5012</td><td>0.5003</td><td>0.5</td></tr>
+    <tr><td>非調和 \(V=x^4\)</td><td>0.6670</td><td>0.6686</td><td>0.6701</td><td>0.66799</td></tr>
+    <tr><td>3 次元調和</td><td>1.5002</td><td>1.5000</td><td>1.4991</td><td>1.5</td></tr>
+    <tr><td>水素原子 \(V=-1/r\)</td><td>−0.4958</td><td>−0.5125</td><td>−0.5015</td><td>−0.5</td></tr>
+  </table></div>
+  <p>どれも 0.5% 以内（揺れは統計誤差）。集団の分布は \(\psi_0\) そのもので、\(\psi_0^2\) ではありません（調和振動子で分散 1.012、\(\psi_0\) なら 1.0、\(\psi_0^2\) なら 0.5）。量子の確率 \(|\psi|^2\) を出すには、もう一段の工夫（重要度サンプリング）が要ります。</p>
+  <div class="fig">
+    <div class="cap">図：突然変異と選択 \(e^{-\tau V}\) だけで動く 3000 個体（棒）と、シュレーディンガー方程式の基底状態 \(\psi_0\)（線、格子で別に計算）</div>
+    <canvas id="cv" width="680" height="300"></canvas>
+    <div class="controls">
+      <label>ポテンシャル<span class="val" id="vk">調和振動子</span>
+        <input type="range" id="sk" min="0" max="2" step="1" value="0"></label>
+    </div>
+    <div class="readout" id="rd"></div>
+  </div>
+
+  <h2><span class="n">05</span>フェルミ粒子：符号の壁</h2>
+  <p>調和振動子に 2 粒子を入れます。符号を気にしない集団はボース粒子の基底エネルギー 1.0（0.998）に行きます。フェルミ粒子（波動関数が入れ替えで符号を変える、厳密値 2.0）を出すには二つの道があります（qm3_fermion.py）。</p>
+  <div class="tw"><table class="dt">
+    <tr><th>やり方</th><th>結果</th></tr>
+    <tr><td>固定節：x₁ = x₂ を越えた個体は死ぬ（1 ステップ内の越え戻りを鏡像公式で補正）</td><td>τ = 0.02, 0.01, 0.005 で 2.0007, 1.9951, 1.9979</td></tr>
+    <tr><td>符号つき：越えたら入れ替えて符号を反転</td><td>平均符号 ⟨s⟩ が 0.94 → t = 5 で 0.019、以後は雑音（±0.01）に埋もれる</td></tr>
+  </table></div>
+  <p>符号つきの集団では、正と負がほぼ打ち消し合い、信号は \(e^{-(E_F-E_B)t}\) で消えます。これが<strong>符号問題</strong>で、一般の場合は NP 困難だと知られています（Troyer–Wiese 2005）。番外編⑬の素数の気体では、フェルミ粒子の分配関数に \(\mu(n)=(-1)^F\) がつき、その和（メルテンス関数）の打ち消し合いがリーマン予想そのものでした。符号の打ち消し合いが一番難しいところになる構造は、量子の集団でも素数の気体でも同じです。固定節は「節の位置を知っていればズルができる」道で、節を知らなければ近似になります。</p>
+
+  <h2><span class="n">06</span>量子回路の ES：熱核と、実時間への回転</h2>
+  <p>量子コンピュータで最適化に使うパラメータつき回路の期待値 \(f(\theta)=\langle\psi(\theta)|H|\psi(\theta)\rangle\) は、各パラメータについて周波数 0, ±1 の三角多項式です。ガウスでぼかすと、フーリエ成分は</p>
+  <div class="calc">
+    <span class="tag">熱核の固有関数（Lean で形式証明：HeatMode.lean）</span>
+    $$\mathbb E_{z\sim N(0,1)}\big[e^{ik(\theta+\sigma z)}\big]=e^{-k^2\sigma^2/2}\,e^{ik\theta},\qquad\mathbb E\big[\cos(\theta+\sigma z)\big]=e^{-\sigma^2/2}\cos\theta$$
+  </div>
+  <p>なので、ES が推定しているのは「各項を \(e^{-\sigma^2|S|/2}\) 倍した地形」の厳密な勾配です（|S| はその項に入っているパラメータの数）。2 キュービット・4 パラメータの回路で 40 万回の ES 推定と比べると：</p>
+  <div class="tw"><table class="dt">
+    <tr><th>σ</th><th>ES の推定</th><th>減衰させた地形の厳密な勾配</th><th>元の勾配</th></tr>
+    <tr><td>0.1</td><td>(−0.684, 0.075, −0.143, −0.313)</td><td>(−0.682, 0.083, −0.146, −0.305)</td><td rowspan="3">(−0.688, 0.084, −0.148, −0.310)</td></tr>
+    <tr><td>0.5</td><td>(−0.538, 0.060, −0.104, −0.218)</td><td>(−0.537, 0.065, −0.102, −0.218)</td></tr>
+    <tr><td>1.0</td><td>(−0.255, 0.028, −0.034, −0.077)</td><td>(−0.255, 0.030, −0.033, −0.077)</td></tr>
+  </table></div>
+  <p>ES = BP（ぼかした地形の勾配）が、量子回路では誤差なしの等式になっています。そしてこの減衰 \(e^{-k^2\sigma^2/2}\) は、自由粒子のシュレーディンガー方程式の位相 \(e^{-ik^2t/2}\) で \(t\to-i\sigma^2\) と置いたもの（ウィック回転）です。<strong>進化が計算しているのは虚時間の量子力学</strong>で、実時間に戻すには重みを複素数 \(e^{-i\tau V}\) にしなければならず、05 の符号問題が位相の問題として全面に出てきます。</p>
+
+  <h2><span class="n">07</span>どこまで来たか</h2>
+  <div class="tw"><table class="dt">
+    <tr><th>段</th><th>状態</th></tr>
+    <tr><td>選択の速度制限（有限・連続ガウス）</td><td>Lean で形式証明</td></tr>
+    <tr><td>ガウス平滑化 ＝ 熱核の固有関数</td><td>Lean で形式証明</td></tr>
+    <tr><td>量子版の速度制限（\(\rho_Q\le K\rho_P\)）</td><td>証明の筋は既知の不等式の組み合わせ、数値で確認、形式証明はまだ</td></tr>
+    <tr><td>測定の反作用による破れ</td><td>数値で確認（キュービット）、条件は「\(\rho_P\) と可換か」</td></tr>
+    <tr><td>進化 ＝ 虚時間シュレーディンガー（ボース粒子・基底状態）</td><td>数値で確認、既知（拡散モンテカルロ）</td></tr>
+    <tr><td>フェルミ粒子・実時間</td><td>符号（位相）問題で止まる。固定節なら近似的に可能</td></tr>
+  </table></div>
+
+  <div class="caveat">
+    <span class="tag">正直な線</span>
+    <p style="margin-top:0;">このページの部品はすべて<strong>既知</strong>です：拡散モンテカルロ（Anderson 1975）とファインマン–カッツの公式、固定節近似と鏡像補正、符号問題の NP 困難性（Troyer–Wiese 2005）、ギブスの変分原理とゴールデン–トンプソンの不等式、最大相対エントロピー（Datta 2009）、量子測定のエネルギー論（Elouard ら 2017 など）、パラメータつき回路の三角多項式性（パラメータシフト則）。新しいのは、番外編⑰の一本の不等式から見て、これらが「どこで成り立ち、どこで破れるか」を並べて確かめたことと、連続版と熱核の恒等式を Lean で形式証明したことです。</p>
+    <p style="margin-bottom:0;">素数の気体の (−1)<sup>F</sup> と量子モンテカルロの符号問題を並べたのは構造の類似で、片方が解ければもう片方が解ける、という数学的なつながりを示したものではありません。量子版の速度制限は数値と紙の証明だけで、形式証明はしていません。</p>
+  </div>
+
+  <div class="prob">
+    <div class="lbl">練習問題</div>
+    <ol>
+      <li>調和振動子 \(V=x^2/2\) の基底状態 \(\psi_0\propto e^{-x^2/2}\) について、集団の分布（\(\psi_0\) に比例）の分散と、量子力学の確率 \(\psi_0^2\) の分散をそれぞれ求めよ。
+        <details><summary>答えを見る</summary><div class="ans">\(e^{-x^2/2}\) は分散 1 のガウス、\(e^{-x^2}\) は分散 ½。数値の 1.012 は前者。</div></details></li>
+      <li>キュービットで、測定の作用素 M が \(\rho_P\) と可換なら \(M\rho_PM^\dagger/p\le\rho_P/p\) を示せ（\(M^\dagger M\le I\)）。
+        <details><summary>答えを見る</summary><div class="ans">可換なら同時に対角化でき、\(M\rho_PM^\dagger=\rho_P^{1/2}M^\dagger M\rho_P^{1/2}\le\rho_P\)。よって \(D_{\max}\le\ln(1/p)\) で、速度制限は守られる。</div></details></li>
+    </ol>
+  </div>
+
+  <div class="record">
+    <h2 style="border:none;"><span class="n">番外編⑲まとめ</span>進化は虚時間の量子力学</h2>
+    <p>選択の速度制限は、ガウス測度の上の定理として Lean で形式証明でき、密度行列でもゴールデン–トンプソンを通して成り立つ。破れるのは測定が状態を回すときだけで、その分は測定装置が払う。ガウスの突然変異と選択 \(e^{-\tau V}\) の集団は虚時間シュレーディンガー方程式を解き、調和振動子から水素原子まで基底エネルギーを 0.5% 以内で出す。ガウスでぼかすことは熱核をかけることで、ウィック回転すれば自由粒子の量子力学になる。行き止まりは符号で、フェルミ粒子も実時間も、正と負（位相）の打ち消し合いの壁に当たる ── 番外編⑬の素数の気体と同じ場所に。</p>
+  </div>
+
+  <div class="nav">
+    <a href="shinka-bangai-kazoku.html">← 番外編⑱：零点の家族</a>
+    <a href="index.html">目次へ</a>
+  </div>
+  <div class="foot">「進化は計算機」番外編⑲。数値は research/qm1_quantum.py・qm2_dmc.py・qm3_fermion.py、形式証明は research/lean/SpeedLimitGauss.lean・HeatMode.lean（Lean 4 + Mathlib）。</div>
+
+</div>
+<p class="hint no-print">印刷 / PDF 化：Ctrl+P。画面ではポテンシャルを選ぶと、ガウスの突然変異と選択 e^{−τV} だけで動く集団（棒）が、シュレーディンガー方程式の基底状態 ψ₀（線）に落ち着き、成長率から基底エネルギーが読めます。</p>
+<script>
+/* 共通：HiDPI canvas */
+function setupHiDPI(c){if(!c._w0){c._w0=c.width;c._h0=c.height;}var r=window.devicePixelRatio||1,w=c.clientWidth||c._w0,h=c._h0*w/c._w0;
+  c.width=Math.round(w*r);c.height=Math.round(h*r);var x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);return {ctx:x,w:w,h:h};}
+function randn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+</script>
+
+<script>
+(function(){
+  var cv=document.getElementById('cv'),c=cv.getContext('2d'),sk=document.getElementById('sk'),vk=document.getElementById('vk'),rd=document.getElementById('rd');
+  var names=['調和振動子 V = x²/2','非調和 V = x⁴','二重井戸 V = 2(x² − 1)²'];
+  var Vs=[function(x){return 0.5*x*x;},function(x){return x*x*x*x;},function(x){var u=x*x-1;return 2*u*u;}];
+  var exact=[0.5,0.667986,null];
+  var xm=3.5,G=241,dx=2*xm/(G-1),psi=[],E0g=0,pop=[],N=3000,tau=0.01,Eref=0,Eacc=0,nacc=0,step=0,V,id=0,timer=null;
+  function gauss(){var u=Math.random()||1e-12,v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+  function ground(){
+    psi=[];for(var i=0;i<G;i++){var x=-xm+i*dx;psi.push(Math.exp(-x*x/2));}
+    var dt=0.4*dx*dx,E=0;
+    for(var it=0;it<20000;it++){var nw=psi.slice();
+      for(var i=1;i<G-1;i++){var x=-xm+i*dx;nw[i]=psi[i]+dt*(0.5*(psi[i+1]-2*psi[i]+psi[i-1])/(dx*dx)-V(x)*psi[i]);}
+      nw[0]=0;nw[G-1]=0;var s=0,s0=0;for(var i=0;i<G;i++){s+=nw[i];s0+=psi[i];}
+      E=-Math.log(s/s0)/dt;for(var i=0;i<G;i++)psi[i]=nw[i]/s;}
+    E0g=E;var s=0;for(var i=0;i<G;i++)s+=psi[i]*dx;for(var i=0;i<G;i++)psi[i]/=s;
+  }
+  function reset(){id=+sk.value;V=Vs[id];vk.textContent=names[id];ground();
+    pop=[];for(var i=0;i<N;i++)pop.push(gauss()*0.3+(id==2?1:0));Eref=0;Eacc=0;nacc=0;step=0;}
+  function advance(){
+    for(var r=0;r<10;r++){var w=new Array(N),s=0;
+      for(var i=0;i<N;i++){pop[i]+=Math.sqrt(tau)*gauss();w[i]=Math.exp(-tau*(V(pop[i])-Eref));s+=w[i];}
+      var np=new Array(N),acc=0,j=0,u=Math.random()/N*s,stepw=s/N;
+      for(var k=0;k<N;k++){var t=u+k*stepw;while(acc+w[j]<t&&j<N-1){acc+=w[j];j++;}np[k]=pop[j];}
+      pop=np;Eref-=Math.log(s/N)/tau;step++;if(step>300){Eacc+=Eref;nacc++;}}
+  }
+  function draw(){
+    var W=cv.clientWidth||680,Hh=300;cv.width=W;cv.height=Hh;var L=40,R=W-14,T=14,B=Hh-30;
+    function X(x){return L+(x+xm)/(2*xm)*(R-L);}var ym=0;for(var i=0;i<G;i++)if(psi[i]>ym)ym=psi[i];ym*=1.35;
+    function Y(v){return B-v/ym*(B-T);}
+    c.clearRect(0,0,W,Hh);c.strokeStyle='#dde5df';c.fillStyle='#6a7a6e';c.font='12px sans-serif';
+    for(var x=-3;x<=3;x++){c.beginPath();c.moveTo(X(x),T);c.lineTo(X(x),B);c.stroke();c.fillText(x,X(x)-4,B+16);}
+    c.strokeStyle='#e5d6c8';c.beginPath();for(var i=0;i<G;i++){var x=-xm+i*dx,v=V(x)/8*ym;var yy=Y(Math.min(v,ym));if(i==0)c.moveTo(X(x),yy);else c.lineTo(X(x),yy);}c.stroke();
+    var nb=60,h=new Array(nb).fill(0),bw=2*xm/nb;pop.forEach(function(p){var b=Math.floor((p+xm)/bw);if(b>=0&&b<nb)h[b]++;});
+    c.fillStyle='rgba(47,138,85,0.45)';for(var b=0;b<nb;b++){var d=h[b]/(N*bw);c.fillRect(X(-xm+b*bw)+1,Y(d),X(-xm+(b+1)*bw)-X(-xm+b*bw)-2,B-Y(d));}
+    c.strokeStyle='#1d3b2a';c.lineWidth=2;c.beginPath();for(var i=0;i<G;i++){var x=-xm+i*dx;if(i==0)c.moveTo(X(x),Y(psi[i]));else c.lineTo(X(x),Y(psi[i]));}c.stroke();c.lineWidth=1;
+    c.fillStyle='#1d3b2a';c.fillText('ψ₀（格子）',R-90,T+12);c.fillStyle='#b08a6a';c.fillText('V(x)（薄線）',R-90,T+28);
+    var est=nacc?Eacc/nacc:Eref;
+    rd.textContent=names[id]+'：世代 '+step+'、成長率から読んだ基底エネルギー '+est.toFixed(4)+'（格子で解いた値 '+E0g.toFixed(4)+(exact[id]?'、厳密 '+exact[id]:'')+'）。集団は ψ₀ の形に落ち着く。';
+  }
+  function loop(){advance();draw();if(step<6000)timer=requestAnimationFrame(loop);}
+  sk.addEventListener('input',function(){if(timer)cancelAnimationFrame(timer);reset();loop();});
+  window.addEventListener('resize',draw);reset();loop();
+})();
+</script>
+
+</body>
+</html>

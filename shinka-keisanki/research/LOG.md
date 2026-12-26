@@ -333,3 +333,10 @@ L = L0 + aθ²/2、ĝ = (1/Nσ)Σ L(θ+σε_i) ε_i（ベースラインなし�
 - sorry 0。#print axioms：propext, Classical.choice, Quot.sound のみ。検査約 20 秒。最初のコンパイルでのエラーは「No goals」2 件だけ（field_simp が先に閉じていた）。
 - ページの数式でタブ文字化け（\tfrac → TAB+frac）を発見・修正。制御文字の検査にタブを含めていなかった。
 - 追加の形式証明：gibbs_equality（ボルツマン重みで等号）、positive_weight_efficiency（E[wz] ≤ √E[w²]·√E[z₊²]）。最初の「二乗した形」は E[wz]<0 で偽 → Lean の場合分けで発見して修正。合計約 330 行、sorry 0。
+
+## 37. 連続版と量子への拡張 — 番外⑲ `lean/SpeedLimitGauss.lean`, `lean/HeatMode.lean`, qm1–qm3
+- Lean（測度論）：donsker_varadhan（ν.tilted f との KL ≥ 0 を integral_llr_tilted_right で書き換え）、gaussian_mean_le_sqrt_kl（mgf_fun_id_gaussianReal）、rnDeriv_le_of_le_smul（μ ≤ K•ν → 密度 ≤ K）、gaussian_speed_limit_of_le_smul。仮定に残したのは llr と x の μ-可積分性。sorry 0、標準公理のみ。
+- Lean：smooth_mode（E[e^{ik(θ+σz)}] = e^{-k²σ²/2}e^{ikθ}、charFun_gaussianReal）、smooth_cos。
+- qm1：量子版 ρ_Q ≤ Kρ_P（ギブス変分原理＋ゴールデン–トンプソン）300 例で最大比 0.814、D ≤ log K 全例。後選択（σz 熱平衡で σx を測り + を残す）は β=2,4 で破れる（0.964>0.817、0.999>0.589）、D_max 3.34, 7.31 ≫ ln2。量子回路の ES は減衰地形の厳密勾配と一致（σ=1：-0.255 対 -0.255）。
+- qm2：突然変異＋選択 e^{-τV}（DMC）。調和 0.5003、x⁴ 0.6701（0.66799）、3D 調和 1.4991、水素 −0.5015。集団の分散 1.012（ψ0、ψ0² ではない）。
+- qm3：2 フェルミ粒子。ボース 0.998、固定節（鏡像補正なしだと 1.934 と低すぎ → 補正後）2.0007/1.9951/1.9979、符号つきは ⟨s⟩ が t=5 で 0.019 に落ちて雑音。
