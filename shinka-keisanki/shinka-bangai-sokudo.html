@@ -181,7 +181,7 @@
   <p>正の重みに限ると、コーシー・シュワルツの不等式から \(\eta\le\mathbb E[z_+^2]=\tfrac12\) が<strong>定理</strong>として言え、\(w\propto\max(z,0)\) で等号になります。ランダムな正の重み関数 3000 個を試しても最大 0.473 で、½ は超えませんでした。つまり番外編⑨の「1/e が上限」はボルツマン重みに限った話で、選択一般の上限は ½、それを超えるには<strong>悪い試しから離れる負の重み</strong>が必要です（ES の重みつき組み換えの理論で知られている結論と同じ向き）。同じ重みで上位を選ぶ「切断選択」の中では、上位 27% 前後が 0.405 でいちばんよく、これも品種改良の古典的な結果と合います。</p>
 
   <h2><span class="n">05</span>Lean で形式証明した</h2>
-  <p>証明が短いので、証明支援系 Lean 4（Mathlib）で形式化しました（research/lean/SpeedLimit.lean、約 290 行）。数学の難問を AI が Lean で証明しているのと同じ形で、<strong>物理の予言の土台になる定理を、機械が一行ずつ確かめた</strong>ことになります。世界は有限集合とし、ガウスの仮定を少し一般化して「サブガウス」（すべての λ で \(\log\mathbb E_P[e^{\lambda X}]\le\lambda^2\sigma^2/2\)、ガウスはその代表）にしています。</p>
+  <p>証明が短いので、証明支援系 Lean 4（Mathlib）で形式化しました（research/lean/SpeedLimit.lean、約 330 行）。数学の難問を AI が Lean で証明しているのと同じ形で、<strong>物理の予言の土台になる定理を、機械が一行ずつ確かめた</strong>ことになります。世界は有限集合とし、ガウスの仮定を少し一般化して「サブガウス」（すべての λ で \(\log\mathbb E_P[e^{\lambda X}]\le\lambda^2\sigma^2/2\)、ガウスはその代表）にしています。</p>
   <div class="tw"><table class="dt">
     <tr><th>Lean の定理</th><th>内容</th></tr>
     <tr><td><code>gibbs</code></td><td>ギブスの不等式（ドンスカー–ヴァラダンの有限版）\(\mathbb E_Q[h]\le D(Q\|P)+\log\mathbb E_P[e^h]\)</td></tr>
@@ -190,8 +190,11 @@
     <tr><td><code>mean_le_sqrt_kl</code></td><td>サブガウスなら \(\mathbb E_Q[X]\le\sigma\sqrt{2D}\)</td></tr>
     <tr><td><code>selection_speed_limit</code></td><td><strong>主定理</strong>：選ばれた試しの期待値 \(\le\sigma\sqrt{2\log K}\)</td></tr>
     <tr><td><code>demon_work</code></td><td>調和トラップ（\(\sigma^2=kT/\kappa\)）で \(\tfrac12\kappa A^2\le kT\log K\)</td></tr>
+    <tr><td><code>gibbs_equality</code></td><td>ボルツマン重み \(q\propto p\,e^h\) はギブスの不等式の<strong>等号</strong>を与える（02 の「情報を 100% 使う」）</td></tr>
+    <tr><td><code>positive_weight_efficiency</code></td><td>正の重みなら \(\mathbb E[wz]\le\sqrt{\mathbb E[w^2]}\sqrt{\mathbb E[z_+^2]}\)（04 の効率 ≤ ½）</td></tr>
     <tr><td><code>rademacher_subgaussian</code></td><td>仮定が空でないことの確認（±1 の揺らぎは σ = 1 のサブガウス）</td></tr>
   </table></div>
+  <p>形式化の途中で一つ、自分の主張の誤りが見つかりました。効率の上限を最初は「両辺を二乗した形」で書いたところ、Lean で場合分けを迫られ、進みが負（\(\mathbb E[wz]&lt;0\)）のときは偽だと分かりました。正しいのは「進みの方向の上限」で、上の表の形です。</p>
   <p><code>sorry</code>（証明の穴）は 0 個。<code>#print axioms</code> で確かめると、主定理が使っている公理は Lean の標準の三つ（propext、Classical.choice、Quot.sound）だけでした。Lean 4.38.0-rc2 と Mathlib（同じ版）で、ファイル全体の検査は 20 秒ほどです。</p>
 
   <h2><span class="n">06</span>これは「予言」になるのか</h2>

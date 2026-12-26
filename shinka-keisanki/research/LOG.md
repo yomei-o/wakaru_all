@@ -332,3 +332,4 @@ L = L0 + aθ²/2、ĝ = (1/Nσ)Σ L(θ+σε_i) ε_i（ベースラインなし�
 - 有限の世界 Ω、サブガウス仮定。定理：gibbs（DV 有限版）、kl_le_log_of_dom、sel_dom・selQ_sum・selQ_nonneg（K 個の独立な試しからの任意の重みの選択で Q ≤ K·P）、mean_le_sqrt_kl、speed_limit、selection_speed_limit（主定理）、demon_work（½κA² ≤ kT log K）、rademacher_subgaussian（仮定が空でない）。
 - sorry 0。#print axioms：propext, Classical.choice, Quot.sound のみ。検査約 20 秒。最初のコンパイルでのエラーは「No goals」2 件だけ（field_simp が先に閉じていた）。
 - ページの数式でタブ文字化け（\tfrac → TAB+frac）を発見・修正。制御文字の検査にタブを含めていなかった。
+- 追加の形式証明：gibbs_equality（ボルツマン重みで等号）、positive_weight_efficiency（E[wz] ≤ √E[w²]·√E[z₊²]）。最初の「二乗した形」は E[wz]<0 で偽 → Lean の場合分けで発見して修正。合計約 330 行、sorry 0。

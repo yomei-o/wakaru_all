@@ -282,4 +282,49 @@ theorem rademacher_subgaussian (l : ℝ) :
   calc Real.log (Real.cosh l) ≤ Real.log (Real.exp (l ^ 2 / 2)) := Real.log_le_log hpos h
     _ = l ^ 2 * 1 ^ 2 / 2 := by rw [Real.log_exp]; ring
 
+/-- 正の重みの効率の上限（番外編⑰ 04 の有限版）：w ≥ 0 なら
+    E_P[w z] ≤ √(E_P[w²]) · √(E_P[max(z,0)²])。
+    z が標準正規なら E[z_+²] = ½ なので、効率 η = (E[wz])²/E[w²] は（E[wz] ≥ 0 のとき）½ 以下。
+    注：両辺を二乗した形は E[wz] < 0 のとき偽（Lean の場合分けで判明）。 -/
+theorem positive_weight_efficiency (p w z : Ω → ℝ) (hp : ∀ ω, 0 ≤ p ω) (hw : ∀ ω, 0 ≤ w ω) :
+    ∑ ω, p ω * w ω * z ω
+      ≤ Real.sqrt (∑ ω, p ω * w ω ^ 2) * Real.sqrt (∑ ω, p ω * (max (z ω) 0) ^ 2) := by
+  have h1 : ∑ ω, p ω * w ω * z ω ≤ ∑ ω, p ω * w ω * max (z ω) 0 :=
+    Finset.sum_le_sum (fun ω _ =>
+      mul_le_mul_of_nonneg_left (le_max_left _ _) (mul_nonneg (hp ω) (hw ω)))
+  have := Real.sum_mul_le_sqrt_mul_sqrt Finset.univ
+    (fun ω => Real.sqrt (p ω) * w ω) (fun ω => Real.sqrt (p ω) * max (z ω) 0)
+  have e1 : ∀ ω, Real.sqrt (p ω) * w ω * (Real.sqrt (p ω) * max (z ω) 0)
+      = p ω * w ω * max (z ω) 0 := by
+    intro ω
+    have hs := Real.mul_self_sqrt (hp ω)
+    calc Real.sqrt (p ω) * w ω * (Real.sqrt (p ω) * max (z ω) 0)
+        = (Real.sqrt (p ω) * Real.sqrt (p ω)) * w ω * max (z ω) 0 := by ring
+      _ = p ω * w ω * max (z ω) 0 := by rw [hs]
+  have e2 : ∀ ω, (Real.sqrt (p ω) * w ω) ^ 2 = p ω * w ω ^ 2 := by
+    intro ω; rw [mul_pow, Real.sq_sqrt (hp ω)]
+  have e3 : ∀ ω, (Real.sqrt (p ω) * max (z ω) 0) ^ 2 = p ω * (max (z ω) 0) ^ 2 := by
+    intro ω; rw [mul_pow, Real.sq_sqrt (hp ω)]
+  simp only [e1, e2, e3] at this
+  linarith
+
+/-- ボルツマン重みはギブスの不等式の等号を与える：q = p e^h / Z なら E_Q[h] = KL(Q‖P) + log Z。 -/
+theorem gibbs_equality [Nonempty Ω] (p h : Ω → ℝ) (hp : ∀ ω, 0 < p ω) :
+    ∑ ω, (p ω * Real.exp (h ω) / (∑ ν, p ν * Real.exp (h ν))) * h ω
+      = kl (fun ω => p ω * Real.exp (h ω) / (∑ ν, p ν * Real.exp (h ν))) p
+        + Real.log (∑ ν, p ν * Real.exp (h ν)) := by
+  set Z := ∑ ν, p ν * Real.exp (h ν) with hZdef
+  have hZ : 0 < Z := Finset.sum_pos (fun ω _ => mul_pos (hp ω) (Real.exp_pos _)) Finset.univ_nonempty
+  have hlog : ∀ ω, Real.log (p ω * Real.exp (h ω) / Z / p ω) = h ω - Real.log Z := by
+    intro ω
+    have : p ω * Real.exp (h ω) / Z / p ω = Real.exp (h ω) / Z := by
+      field_simp [ne_of_gt (hp ω)]
+    rw [this, Real.log_div (ne_of_gt (Real.exp_pos _)) (ne_of_gt hZ), Real.log_exp]
+  have hqs : ∑ ω, p ω * Real.exp (h ω) / Z = 1 := by
+    rw [← Finset.sum_div, ← hZdef, div_self (ne_of_gt hZ)]
+  unfold kl
+  simp only [hlog, mul_sub]
+  rw [Finset.sum_sub_distrib, ← Finset.sum_mul, hqs, one_mul]
+  ring
+
 end SpeedLimit
