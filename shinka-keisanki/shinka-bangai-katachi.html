@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ES で数学の形を探す ── 立方体ではなかった 8 個の電荷、とがった最適化 ｜ 進化は計算機 番外編⑫</title>
+<script>
+  window.MathJax = { tex:{inlineMath:[['\\(','\\)']],displayMath:[['$$','$$']]}, svg:{fontCache:'global'} };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" id="MathJax-script"></script>
+<style>
+  :root{
+    --ink:#16211a; --ink-soft:#4a5a4f;
+    --paper:#f1f6ef; --paper-edge:#d6e4d2;   /* 緑の紙：進化・集団 */
+    --side:#2f5a3c; --side-bg:#e5efe2;
+    --warn:#8a4b2f;
+    --calc:#2a6a45; --calc-bg:#e5efe2;
+    --rule:#cfe0ca; --hair:#a9c9a2;
+    --acc:#2f8a55;
+    --grid:#dbe9d6;
+    --c1:#c0603a; --c2:#2f6fb0; --c3:#2f8a55; --c4:#8a5cb0;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0;background:var(--paper-edge);color:var(--ink);
+    font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho",'Noto Serif JP',serif;
+    line-height:1.92;font-size:17px;letter-spacing:.01em;}
+  .sheet{max-width:770px;margin:32px auto;background:var(--paper);
+    padding:64px 70px 90px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 20px 60px rgba(0,0,0,.10);
+    border:1px solid var(--paper-edge);}
+  .sans,.series,.eyebrow,.byline,h2 .n,.aside,.caveat,.calc .tag,.fig .cap,.controls,.readout,.legend,table.dt,.keybox .lbl,.prob .lbl,details,.nav a,.foot,.hint,.btn{
+    font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",'Noto Sans JP',sans-serif;}
+  .series{font-size:12px;letter-spacing:.3em;color:var(--acc);margin:0 0 6px;font-weight:700;
+    display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;}
+  .series .ep{color:var(--ink-soft);letter-spacing:.14em;font-weight:600;font-size:11.5px;}
+  .eyebrow{font-size:12px;letter-spacing:.16em;color:var(--side);margin:0 0 22px;font-weight:600;}
+  h1{font-size:34px;line-height:1.3;margin:0 0 8px;font-weight:600;letter-spacing:.02em;}
+  h1 .sub{display:block;font-size:18px;color:var(--ink-soft);font-weight:400;margin-top:14px;letter-spacing:.05em;line-height:1.7;}
+  .byline{font-size:12.5px;color:var(--ink-soft);letter-spacing:.06em;margin-top:26px;padding-top:18px;
+    border-top:2px solid var(--ink);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+  h2{font-size:23px;font-weight:600;margin:54px 0 4px;letter-spacing:.03em;line-height:1.42;}
+  h2 .n{color:var(--acc);font-size:13.5px;letter-spacing:.12em;display:block;margin-bottom:3px;font-weight:600;}
+  h3{font-size:17px;font-weight:600;margin:28px 0 2px;letter-spacing:.02em;}
+  p{margin:15px 0;}
+  .lead{font-size:19px;line-height:1.85;}
+  em{font-style:normal;background:linear-gradient(transparent 62%, #c5e2bf 62%);padding:0 .05em;}
+  strong{font-weight:600;}
+  .aside{margin:24px 0;background:var(--side-bg);border-left:3px solid var(--side);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#1f3a28;}
+  .aside .tag,.caveat .tag,.calc .tag{display:block;font-size:11px;letter-spacing:.2em;font-weight:700;margin-bottom:7px;}
+  .aside .tag{color:var(--side);}
+  .caveat{margin:24px 0;background:#f6ede4;border-left:3px solid var(--warn);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#3f2a1c;}
+  .caveat .tag{color:var(--warn);}
+  .calc{margin:26px 0;background:var(--calc-bg);border:1px solid #c9dfc3;border-left:3px solid var(--calc);padding:18px 24px 8px;border-radius:2px;}
+  .calc .tag{color:var(--calc);}
+  .fig{margin:26px 0;padding:18px 20px 20px;background:#f8fbf7;border:1px solid var(--rule);border-radius:4px;}
+  .fig .cap{font-size:12.5px;color:var(--ink-soft);margin-bottom:10px;letter-spacing:.03em;}
+  .fig canvas{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--grid);border-radius:2px;touch-action:none;}
+  .controls{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:14px;font-size:13px;color:var(--ink-soft);}
+  .controls label{display:flex;flex-direction:column;gap:4px;min-width:220px;flex:1;}
+  .controls .val{color:var(--acc);font-weight:700;}
+  input[type=range]{width:100%;accent-color:var(--acc);}
+  .btn{font-size:13px;color:var(--acc);background:#eef6eb;border:1px solid var(--rule);border-radius:3px;padding:8px 14px;cursor:pointer;font-weight:600;}
+  .btn:hover{background:#e2efdd;}
+  .readout{font-size:13.5px;margin-top:10px;padding:9px 13px;border-radius:3px;font-weight:600;line-height:1.6;background:#e5efe2;color:#245c3a;}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--ink-soft);margin-top:8px;}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .swatch{width:12px;height:12px;border-radius:50%;display:inline-block;}
+  table.dt{width:100%;border-collapse:collapse;margin:22px 0;font-size:13.5px;}
+  table.dt th,table.dt td{border:1px solid var(--rule);padding:9px 12px;text-align:left;line-height:1.6;vertical-align:top;}
+  table.dt th{background:var(--side-bg);color:var(--side);font-weight:700;letter-spacing:.04em;font-size:12.5px;}
+  table.dt td .g{color:var(--acc);font-weight:700;}
+  .tw{overflow-x:auto;}
+  mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%;}
+  .divider{text-align:center;color:var(--hair);letter-spacing:1em;margin:46px 0;font-size:12px;}
+  .keybox{margin:30px 0;padding:20px 26px;border:1.5px solid var(--ink);background:#fcfefb;border-radius:2px;}
+  .keybox .lbl{font-size:11px;letter-spacing:.2em;color:var(--ink-soft);font-weight:700;margin-bottom:4px;}
+  .prob{margin:30px 0;padding:22px 26px 10px;border:1.5px dashed var(--acc);border-radius:2px;background:#eef6eb;}
+  .prob .lbl{font-size:11px;letter-spacing:.2em;color:var(--acc);font-weight:700;margin-bottom:10px;}
+  .prob ol{margin:0;padding-left:1.3em;} .prob li{margin:10px 0;}
+  details{margin-top:12px;font-size:14px;}
+  summary{cursor:pointer;color:var(--acc);font-weight:600;letter-spacing:.04em;}
+  details[open] summary{margin-bottom:8px;} .ans{color:#1f4f33;line-height:1.75;}
+  .record{margin:52px 0 8px;padding:30px 34px;border:1.5px solid var(--rule);border-radius:2px;background:linear-gradient(180deg,#fcfefb,#e8f1e5);}
+  .record h2{margin-top:0;} .record p:last-child{margin-bottom:0;}
+  .nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 0;}
+  .nav a{font-size:13px;color:var(--acc);text-decoration:none;padding:10px 16px;border:1px solid var(--rule);border-radius:3px;background:#eef6eb;font-weight:600;letter-spacing:.03em;}
+  .nav a:hover{background:#e2efdd;}
+  .foot{margin-top:56px;padding-top:20px;border-top:1px solid var(--rule);font-size:12px;color:var(--ink-soft);line-height:1.7;letter-spacing:.03em;}
+  .hint{max-width:770px;margin:18px auto 0;font-size:12.5px;color:#5a6a5e;text-align:center;letter-spacing:.05em;}
+  .toc a{color:var(--ink);text-decoration:none;display:block;padding:18px 22px;border:1px solid var(--rule);border-radius:3px;background:#fbfdfa;margin:14px 0;}
+  .toc a:hover{background:#eef6eb;}
+  .toc .no{font-size:12px;letter-spacing:.16em;color:var(--acc);font-weight:700;}
+  .toc .tt{font-size:20px;font-weight:600;display:block;margin:2px 0 4px;}
+  .toc .ds{font-size:14px;color:var(--ink-soft);line-height:1.75;display:block;}
+  .toc .hk{font-size:12.5px;color:var(--side);font-weight:700;display:block;margin-top:6px;}
+  @media print{
+    @page{size:A4;margin:18mm 16mm;}
+    body{background:#fff;font-size:11pt;line-height:1.72;}
+    .sheet{box-shadow:none;border:none;margin:0;max-width:none;padding:0;}
+    h1{font-size:24pt;} h1 .sub{font-size:12.5pt;}
+    h2{font-size:15pt;margin-top:24pt;break-after:avoid;}
+    .aside,.caveat,.calc,.keybox,.record,.prob,.fig,table.dt{break-inside:avoid;}
+    .controls,details,.no-print,.nav{display:none;}
+  }
+  @media (max-width:640px){ .sheet{padding:40px 16px 60px;margin:0;} h1{font-size:25px;} body{font-size:16px;} .controls label{min-width:100%;} }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="series"><span>進化は計算機</span><span class="ep">番外編 ⑫ ／ 数学へ（2）</span></div>
+  <p class="eyebrow">ぼかした勾配で、数学の「いちばんよい形」を探す</p>
+  <h1>ES で、数学の形を探す
+    <span class="sub">球面上の電荷の最小エネルギー配置（トムソン問題）を、ES は<strong>表の値と 6 桁まで</strong>再発見した。8 個のときの答えは立方体ではなく、ねじれた<strong>正方反角柱</strong>。<br>微分できない「最小の三角形を最大に」という問題では、ぼかしが本領を発揮し、そして難しさの正体は「めったに入れない谷」だった。</span>
+  </h1>
+  <div class="byline">
+    <span>道具：第1回の ES、第2回のボルツマン重み、番外編⑩の温度の理論</span>
+    <span>フック式：\(\displaystyle E=\sum_{i&lt;j}\frac{1}{|x_i-x_j|}\)</span>
+  </div>
+
+  <p class="lead">数学には「いちばんよい配置」を問う問題がたくさんあります。球面に電荷をどう並べるか、正方形に点をどう置くか。答えが分かっている小さい場合で、ES がそれを自力で見つけられるかを確かめました。機械学習で数学の構成を見つける研究（FunSearch 2023 のキャップ集合、AlphaEvolve 2025 の 11 次元の接吻数 593）の、いちばん素朴な版です。</p>
+
+  <h2><span class="n">01</span>トムソン問題 ── 球面の上の電荷</h2>
+  <p>球面に N 個の電荷を置き、クーロンのエネルギー \(E=\sum1/|x_i-x_j|\) を最小にする。ボルツマン重みの ES（サンプル 40 個、b = 1、変異の幅を少しずつ小さく）で探し、最後に勾配で仕上げると：</p>
+  <div class="tw"><table class="dt">
+    <tr><th>N</th><th>4</th><th>6</th><th>8</th><th>12</th><th>20</th><th>24</th></tr>
+    <tr><td>知られている最小値</td><td>3.674234</td><td>9.985281</td><td>19.675288</td><td>49.165253</td><td>150.881568</td><td>223.347074</td></tr>
+    <tr><td>ES だけ（差）</td><td>+1×10⁻⁶</td><td>+2×10⁻⁶</td><td>+4×10⁻⁶</td><td>+3×10⁻⁵</td><td>+2×10⁻⁴</td><td>+5×10⁻⁴</td></tr>
+    <tr><td>仕上げ後</td><td colspan="2"></td><td><strong>19.675288</strong></td><td><strong>49.165253</strong></td><td><strong>150.881568</strong></td><td></td></tr>
+  </table></div>
+  <div class="keybox">
+    <div class="lbl">8 個の電荷は、立方体に並ばない</div>
+    <p style="margin:6px 0 0;">直感では立方体（エネルギー 19.7408）ですが、ES が見つけたのは 19.6753。各点の近い隣は、立方体なら等しい距離に 3 個のところ、見つかった形では 1.171 の距離に 2 個、1.288 の距離に 2 個 ── 上下の正方形を 45° ねじった<strong>正方反角柱</strong>です。立方体の正方形の面を少しねじると、向かい合う電荷が離れてエネルギーが下がる。対称性の高い形が最適とは限らない、という数学の有名な例を、ES は何も教わらずに見つけました。N = 12 は正二十面体です。</p>
+  </div>
+  <p>選択の強さは b = 1 がいちばんよく（b = 3 は僅差、b = 10 ははっきり悪い）、これは第2回の答えと同じでした。番外編⑩の理論で最小点の実効次元（9.8〜25）から見積もると b* ≈ 2〜3 で、半分だけ合っています。</p>
+
+  <h2><span class="n">02</span>ハイルブロンの三角形問題 ── 微分できない最適化</h2>
+  <p>正方形の中に n 個の点を置き、<em>どの 3 点が作る三角形も</em>できるだけ大きくしたい ── 最小の三角形の面積を最大にする問題です（ハイルブロン、1950 年代）。目的関数は「最小値」なのでとがっていて、ふつうの勾配は使えません。ぼかした勾配の ES が本領を発揮する場面です。</p>
+  <div class="fig">
+    <div class="cap">図：ES がその場で探す。赤い三角形がいま最小の三角形。点の数を選んで「探す」を押す（n = 7, 8 は何度か試すと、たまに最適に近い形に入る）</div>
+    <canvas id="cv" width="680" height="360"></canvas>
+    <div class="controls">
+      <label>点の数 n<span class="val" id="vn">6</span>
+        <input type="range" id="sn" min="5" max="8" step="1" value="6"></label>
+      <label style="display:flex;align-items:flex-end;gap:10px;"><button id="bt" style="padding:6px 16px;">探す</button></label>
+    </div>
+    <div class="readout" id="rd"></div>
+  </div>
+  <div class="tw"><table class="dt">
+    <tr><th>n</th><th>知られている最適値</th><th>ES（16 回中の最良）</th><th>到達率</th></tr>
+    <tr><td>5</td><td>√3/9 = 0.192450</td><td>0.192427（0.99988 倍）</td><td>ほぼ毎回</td></tr>
+    <tr><td>6</td><td>1/8 = 0.125000</td><td>0.124984（0.99987 倍）</td><td>ほぼ毎回</td></tr>
+    <tr><td>7</td><td>0.083859</td><td>0.083851（0.99990 倍）</td><td>99.9% 以上は 16 回に 1 回</td></tr>
+    <tr><td>8</td><td>(√13 − 1)/36 = 0.072376</td><td>0.07223（0.998 倍）</td><td>16 回に 1 回、あとは 0.92 前後</td></tr>
+  </table></div>
+  <p>n が増えると、難しさは「谷を降りること」から「<strong>正しい谷に入ること</strong>」に移ります。n = 8 では多くの試行が 0.92 倍の別の配置に落ち着き、最適な配置の谷にはめったに入れない。これは第2回の REM の世界 ── たくさんの谷の中から深い一つを探す問題 ── そのものです。</p>
+
+  <h2><span class="n">03</span>ぼかしの形：とがった地形ではガウスが勝った</h2>
+  <p>番外編⑦・⑧のベンチマーク（Rastrigin：大小の谷が重なった地形）では、すその重いコーシーのぼかしがガウスより強い結果でした。ハイルブロンの問題で比べると逆でした。</p>
+  <div class="tw"><table class="dt">
+    <tr><th>ぼかしの形</th><th>n = 7 最良</th><th>n = 7 中央値</th><th>n = 8 最良</th><th>n = 8 中央値</th></tr>
+    <tr><td>ガウス</td><td><strong>0.993</strong></td><td><strong>0.948</strong></td><td><strong>0.998</strong></td><td><strong>0.925</strong></td></tr>
+    <tr><td>t（ν = 3）</td><td>0.992</td><td>0.945</td><td>0.925</td><td>0.922</td></tr>
+    <tr><td>コーシー</td><td>0.941</td><td>0.938</td><td>0.917</td><td>0.842</td></tr>
+  </table></div>
+  <p>ハイルブロンの地形は、大小の谷が何重にも重なった形ではなく、<em>とがった尾根を持つ少数の谷</em>です。遠くへ跳ぶすその重さは、谷の中を正確に降りる邪魔になる。「どのぼかしが最良か」は地形の多重スケール性で決まる、というのが、ここまでのベンチマークを合わせた結論です。</p>
+
+  <div class="caveat">
+    <span class="tag">正直な線</span>
+    <p style="margin-top:0;">トムソン問題の最小値（Wales ほかの表）、N = 8 の正方反角柱と N = 12 の正二十面体、ハイルブロン問題の n ≤ 8 の値（Comellas–Yebra 2002 ほか）、FunSearch（Romera-Paredes ほか 2023）と AlphaEvolve（2025）は<strong>既知</strong>です。ES はそれを再発見しただけで、新しい配置は見つけていません。</p>
+    <p style="margin-bottom:0;">到達率は 16 回の試行による粗い値で、変異の幅の減らし方などの設定に強く依存します。「とがった地形ではガウスが勝つ」は二つの問題（ハイルブロン n = 7, 8）での観察で、一般の定理ではありません。</p>
+  </div>
+
+  <div class="prob">
+    <div class="lbl">練習問題</div>
+    <ol>
+      <li>立方体の頂点 8 個（半径 1 の球に内接）で、ある頂点から最も近い頂点までの距離を求めよ。
+        <details><summary>答えを見る</summary><div class="ans">頂点は \((\pm1,\pm1,\pm1)/\sqrt3\)。一辺は \(2/\sqrt3\approx1.155\)。反角柱の近い隣（1.171 と 1.288）はどちらもこれより遠い ── だからエネルギーが低い。</div></details></li>
+      <li>正方形の 4 隅に点を置くと、最小の三角形の面積はいくつか。5 点目をどこに置いても、最小の面積が 1/4 以下になるのはなぜか。
+        <details><summary>答えを見る</summary><div class="ans">4 隅だけなら、どの 3 点も面積 1/2。5 点目 P を置くと、正方形を対角線で 4 つに分けた三角形のどれかに P が入り、P と 2 つの隅でできる三角形は面積 1/4 以下になる（実際の最適値 √3/9 ≈ 0.192 はさらに小さい）。</div></details></li>
+    </ol>
+  </div>
+
+  <div class="record">
+    <h2 style="border:none;"><span class="n">番外編⑫まとめ</span>ぼかした勾配は、数学の形を再発見できる</h2>
+    <p>トムソン問題で、ES は最小エネルギーを表の値と 6 桁まで再発見し、8 個の電荷の答えが立方体ではなく正方反角柱であることを自力で見つけた。微分できないハイルブロンの問題では、n ≤ 6 はほぼ毎回、n = 7, 8 は 16 回に 1 回だけ最適に近い配置に入った ── 難しさの正体は、深い谷がめったに見つからない REM 型の地形。このとがった地形では、ガウスのぼかしがコーシーより強かった。</p>
+  </div>
+
+  <div class="nav">
+    <a href="shinka-bangai-sosu.html">← 番外編⑪：素数をぼかすと、零点が見える</a>
+    <a href="index.html">目次へ</a>
+  </div>
+  <div class="foot">「進化は計算機」番外編⑫。数値は research/t2_thomson.py・t3_thomson_check.py・h1_heilbronn.py・h2_heilbronn_kernel.py・h3_polish.py。</div>
+
+</div>
+<p class="hint no-print">印刷 / PDF 化：Ctrl+P。画面では点の数 n を選んで「探す」を押すと、ES（ガウスでぼかした勾配）が正方形の中の n 点の配置をその場で探し、いちばん小さい三角形（赤）の面積を大きくしていきます。</p>
+<script>
+/* 共通：HiDPI canvas */
+function setupHiDPI(c){if(!c._w0){c._w0=c.width;c._h0=c.height;}var r=window.devicePixelRatio||1,w=c.clientWidth||c._w0,h=c._h0*w/c._w0;
+  c.width=Math.round(w*r);c.height=Math.round(h*r);var x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);return {ctx:x,w:w,h:h};}
+function randn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+</script>
+
+<script>
+(function(){
+  var cv=document.getElementById('cv'),sn=document.getElementById('sn'),vn=document.getElementById('vn'),bt=document.getElementById('bt'),rd=document.getElementById('rd');
+  var KNOWN={5:Math.sqrt(3)/9,6:1/8,7:0.083859,8:(Math.sqrt(13)-1)/36};
+  var n=6,x=[],sig=0.1,it=0,best=0,bx=null,timer=null,T=[];
+  function tris(n){T=[];for(var a=0;a<n;a++)for(var b=a+1;b<n;b++)for(var c=b+1;c<n;c++)T.push([a,b,c]);}
+  function area(P,t){var a=P[t[0]],b=P[t[1]],c=P[t[2]];return 0.5*Math.abs((b[0]-a[0])*(c[1]-a[1])-(c[0]-a[0])*(b[1]-a[1]));}
+  function minA(P){var m=1e9,k=0;for(var i=0;i<T.length;i++){var v=area(P,T[i]);if(v<m){m=v;k=i;}}return [m,k];}
+  function gauss(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+  function clip(v){return v<0?0:v>1?1:v;}
+  function reset(){n=+sn.value;vn.textContent=n;tris(n);x=[];for(var i=0;i<n;i++)x.push([Math.random(),Math.random()]);sig=0.1;it=0;best=minA(x)[0];bx=x.map(function(p){return p.slice();});draw();}
+  function step(){
+    var K=60,E=[],J=[];
+    for(var k=0;k<K;k++){var e=[],Y=[];for(var i=0;i<n;i++){var g=[gauss(),gauss()];e.push(g);Y.push([clip(x[i][0]+sig*g[0]),clip(x[i][1]+sig*g[1])]);}E.push(e);J.push(-minA(Y)[0]);}
+    var mn=Math.min.apply(null,J),mu=0,sd=0;for(var k=0;k<K;k++)mu+=J[k]/K;for(var k=0;k<K;k++)sd+=(J[k]-mu)*(J[k]-mu)/K;sd=Math.sqrt(sd)+1e-300;
+    var w=[],ws=0;for(var k=0;k<K;k++){w.push(Math.exp(-(J[k]-mn)/sd));ws+=w[k];}
+    for(var i=0;i<n;i++)for(var d=0;d<2;d++){var s=0;for(var k=0;k<K;k++)s+=w[k]*E[k][i][d];x[i][d]=clip(x[i][d]+sig*s/ws);}
+    sig*=0.9985;it++;var m=minA(x)[0];if(m>best){best=m;bx=x.map(function(p){return p.slice();});}
+  }
+  function draw(){
+    var d=setupHiDPI(cv),c=d.ctx,w=d.w,h=d.h;c.clearRect(0,0,w,h);
+    var S=Math.min(h-30,w*0.5),ox=20,oy=(h-S)/2;
+    c.strokeStyle='#2f8a55';c.lineWidth=1.5;c.strokeRect(ox,oy,S,S);
+    var P=bx||x,r=minA(P),t=T[r[1]];
+    function px(p){return [ox+p[0]*S,oy+(1-p[1])*S];}
+    c.fillStyle='rgba(192,96,58,0.35)';c.strokeStyle='#c0603a';c.beginPath();t.forEach(function(i,j){var q=px(P[i]);j?c.lineTo(q[0],q[1]):c.moveTo(q[0],q[1]);});c.closePath();c.fill();c.stroke();
+    c.fillStyle='#1d3b2a';P.forEach(function(p){var q=px(p);c.beginPath();c.arc(q[0],q[1],5,0,7);c.fill();});
+    var tx=ox+S+30;c.font='14px sans-serif';c.fillStyle='#1d3b2a';
+    c.fillText('n = '+n+'、更新 '+it+' 回',tx,oy+24);
+    c.fillText('最小の三角形の面積',tx,oy+60);
+    c.font='bold 22px sans-serif';c.fillText(r[0].toFixed(6),tx,oy+90);
+    c.font='14px sans-serif';c.fillText('知られている最適値 '+KNOWN[n].toFixed(6),tx,oy+124);
+    c.fillText('比 = '+(r[0]/KNOWN[n]).toFixed(5),tx,oy+150);
+    c.fillStyle='#6a7a6e';c.fillText('変異の幅 σ = '+sig.toExponential(1),tx,oy+184);
+    rd.textContent=it>=3000?'終了：比 '+(r[0]/KNOWN[n]).toFixed(5)+(r[0]/KNOWN[n]>0.999?'（最適な配置に入った）':'（別の谷に落ちた。もう一度押すとやり直す）'):it==0?'「探す」を押すと、ES が配置を探し始めます':'ES が探索中…（ガウスでぼかした勾配、サンプル 60 個、b = 1）';
+  }
+  function loop(){for(var s=0;s<20&&it<3000;s++)step();draw();if(it<3000)timer=requestAnimationFrame(loop);else timer=null;}
+  bt.addEventListener('click',function(){if(timer)cancelAnimationFrame(timer);reset();loop();});
+  sn.addEventListener('input',function(){if(timer){cancelAnimationFrame(timer);timer=null;}reset();});
+  window.addEventListener('resize',draw);reset();
+})();
+</script>
+
+</body>
+</html>
