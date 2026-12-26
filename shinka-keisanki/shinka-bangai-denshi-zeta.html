@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>電子の中の ζ ── 磁気モーメントの係数に ζ(3), ζ(5)、でも質量は出ない ｜ 進化は計算機 番外編⑯</title>
+<script>
+  window.MathJax = { tex:{inlineMath:[['\\(','\\)']],displayMath:[['$$','$$']]}, svg:{fontCache:'global'} };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" id="MathJax-script"></script>
+<style>
+  :root{
+    --ink:#16211a; --ink-soft:#4a5a4f;
+    --paper:#f1f6ef; --paper-edge:#d6e4d2;   /* 緑の紙：進化・集団 */
+    --side:#2f5a3c; --side-bg:#e5efe2;
+    --warn:#8a4b2f;
+    --calc:#2a6a45; --calc-bg:#e5efe2;
+    --rule:#cfe0ca; --hair:#a9c9a2;
+    --acc:#2f8a55;
+    --grid:#dbe9d6;
+    --c1:#c0603a; --c2:#2f6fb0; --c3:#2f8a55; --c4:#8a5cb0;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0;background:var(--paper-edge);color:var(--ink);
+    font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho",'Noto Serif JP',serif;
+    line-height:1.92;font-size:17px;letter-spacing:.01em;}
+  .sheet{max-width:770px;margin:32px auto;background:var(--paper);
+    padding:64px 70px 90px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 20px 60px rgba(0,0,0,.10);
+    border:1px solid var(--paper-edge);}
+  .sans,.series,.eyebrow,.byline,h2 .n,.aside,.caveat,.calc .tag,.fig .cap,.controls,.readout,.legend,table.dt,.keybox .lbl,.prob .lbl,details,.nav a,.foot,.hint,.btn{
+    font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",'Noto Sans JP',sans-serif;}
+  .series{font-size:12px;letter-spacing:.3em;color:var(--acc);margin:0 0 6px;font-weight:700;
+    display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;}
+  .series .ep{color:var(--ink-soft);letter-spacing:.14em;font-weight:600;font-size:11.5px;}
+  .eyebrow{font-size:12px;letter-spacing:.16em;color:var(--side);margin:0 0 22px;font-weight:600;}
+  h1{font-size:34px;line-height:1.3;margin:0 0 8px;font-weight:600;letter-spacing:.02em;}
+  h1 .sub{display:block;font-size:18px;color:var(--ink-soft);font-weight:400;margin-top:14px;letter-spacing:.05em;line-height:1.7;}
+  .byline{font-size:12.5px;color:var(--ink-soft);letter-spacing:.06em;margin-top:26px;padding-top:18px;
+    border-top:2px solid var(--ink);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+  h2{font-size:23px;font-weight:600;margin:54px 0 4px;letter-spacing:.03em;line-height:1.42;}
+  h2 .n{color:var(--acc);font-size:13.5px;letter-spacing:.12em;display:block;margin-bottom:3px;font-weight:600;}
+  h3{font-size:17px;font-weight:600;margin:28px 0 2px;letter-spacing:.02em;}
+  p{margin:15px 0;}
+  .lead{font-size:19px;line-height:1.85;}
+  em{font-style:normal;background:linear-gradient(transparent 62%, #c5e2bf 62%);padding:0 .05em;}
+  strong{font-weight:600;}
+  .aside{margin:24px 0;background:var(--side-bg);border-left:3px solid var(--side);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#1f3a28;}
+  .aside .tag,.caveat .tag,.calc .tag{display:block;font-size:11px;letter-spacing:.2em;font-weight:700;margin-bottom:7px;}
+  .aside .tag{color:var(--side);}
+  .caveat{margin:24px 0;background:#f6ede4;border-left:3px solid var(--warn);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#3f2a1c;}
+  .caveat .tag{color:var(--warn);}
+  .calc{margin:26px 0;background:var(--calc-bg);border:1px solid #c9dfc3;border-left:3px solid var(--calc);padding:18px 24px 8px;border-radius:2px;}
+  .calc .tag{color:var(--calc);}
+  .fig{margin:26px 0;padding:18px 20px 20px;background:#f8fbf7;border:1px solid var(--rule);border-radius:4px;}
+  .fig .cap{font-size:12.5px;color:var(--ink-soft);margin-bottom:10px;letter-spacing:.03em;}
+  .fig canvas{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--grid);border-radius:2px;touch-action:none;}
+  .controls{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:14px;font-size:13px;color:var(--ink-soft);}
+  .controls label{display:flex;flex-direction:column;gap:4px;min-width:220px;flex:1;}
+  .controls .val{color:var(--acc);font-weight:700;}
+  input[type=range]{width:100%;accent-color:var(--acc);}
+  .btn{font-size:13px;color:var(--acc);background:#eef6eb;border:1px solid var(--rule);border-radius:3px;padding:8px 14px;cursor:pointer;font-weight:600;}
+  .btn:hover{background:#e2efdd;}
+  .readout{font-size:13.5px;margin-top:10px;padding:9px 13px;border-radius:3px;font-weight:600;line-height:1.6;background:#e5efe2;color:#245c3a;}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--ink-soft);margin-top:8px;}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .swatch{width:12px;height:12px;border-radius:50%;display:inline-block;}
+  table.dt{width:100%;border-collapse:collapse;margin:22px 0;font-size:13.5px;}
+  table.dt th,table.dt td{border:1px solid var(--rule);padding:9px 12px;text-align:left;line-height:1.6;vertical-align:top;}
+  table.dt th{background:var(--side-bg);color:var(--side);font-weight:700;letter-spacing:.04em;font-size:12.5px;}
+  table.dt td .g{color:var(--acc);font-weight:700;}
+  .tw{overflow-x:auto;}
+  mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%;}
+  .divider{text-align:center;color:var(--hair);letter-spacing:1em;margin:46px 0;font-size:12px;}
+  .keybox{margin:30px 0;padding:20px 26px;border:1.5px solid var(--ink);background:#fcfefb;border-radius:2px;}
+  .keybox .lbl{font-size:11px;letter-spacing:.2em;color:var(--ink-soft);font-weight:700;margin-bottom:4px;}
+  .prob{margin:30px 0;padding:22px 26px 10px;border:1.5px dashed var(--acc);border-radius:2px;background:#eef6eb;}
+  .prob .lbl{font-size:11px;letter-spacing:.2em;color:var(--acc);font-weight:700;margin-bottom:10px;}
+  .prob ol{margin:0;padding-left:1.3em;} .prob li{margin:10px 0;}
+  details{margin-top:12px;font-size:14px;}
+  summary{cursor:pointer;color:var(--acc);font-weight:600;letter-spacing:.04em;}
+  details[open] summary{margin-bottom:8px;} .ans{color:#1f4f33;line-height:1.75;}
+  .record{margin:52px 0 8px;padding:30px 34px;border:1.5px solid var(--rule);border-radius:2px;background:linear-gradient(180deg,#fcfefb,#e8f1e5);}
+  .record h2{margin-top:0;} .record p:last-child{margin-bottom:0;}
+  .nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 0;}
+  .nav a{font-size:13px;color:var(--acc);text-decoration:none;padding:10px 16px;border:1px solid var(--rule);border-radius:3px;background:#eef6eb;font-weight:600;letter-spacing:.03em;}
+  .nav a:hover{background:#e2efdd;}
+  .foot{margin-top:56px;padding-top:20px;border-top:1px solid var(--rule);font-size:12px;color:var(--ink-soft);line-height:1.7;letter-spacing:.03em;}
+  .hint{max-width:770px;margin:18px auto 0;font-size:12.5px;color:#5a6a5e;text-align:center;letter-spacing:.05em;}
+  .toc a{color:var(--ink);text-decoration:none;display:block;padding:18px 22px;border:1px solid var(--rule);border-radius:3px;background:#fbfdfa;margin:14px 0;}
+  .toc a:hover{background:#eef6eb;}
+  .toc .no{font-size:12px;letter-spacing:.16em;color:var(--acc);font-weight:700;}
+  .toc .tt{font-size:20px;font-weight:600;display:block;margin:2px 0 4px;}
+  .toc .ds{font-size:14px;color:var(--ink-soft);line-height:1.75;display:block;}
+  .toc .hk{font-size:12.5px;color:var(--side);font-weight:700;display:block;margin-top:6px;}
+  @media print{
+    @page{size:A4;margin:18mm 16mm;}
+    body{background:#fff;font-size:11pt;line-height:1.72;}
+    .sheet{box-shadow:none;border:none;margin:0;max-width:none;padding:0;}
+    h1{font-size:24pt;} h1 .sub{font-size:12.5pt;}
+    h2{font-size:15pt;margin-top:24pt;break-after:avoid;}
+    .aside,.caveat,.calc,.keybox,.record,.prob,.fig,table.dt{break-inside:avoid;}
+    .controls,details,.no-print,.nav{display:none;}
+  }
+  @media (max-width:640px){ .sheet{padding:40px 16px 60px;margin:0;} h1{font-size:25px;} body{font-size:16px;} .controls label{min-width:100%;} }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="series"><span>進化は計算機</span><span class="ep">番外編 ⑯ ／ 数学へ（6）</span></div>
+  <p class="eyebrow">零点ではなく、ζ の「値」が電子の中にいた</p>
+  <h1>電子の中の ζ
+    <span class="sub">電子の磁石の強さ（異常磁気モーメント）を QED で計算すると、2 ループの係数に ζ(3)、3 ループの係数に ζ(3) と ζ(5) が現れる。既知の解析式を数値で再現すると、文献値と 12 桁で一致した。<br>けれども電子の<strong>質量</strong>は、この計算の入力であって答えではない。ζ は「電子がどう振る舞うか」を知っていても、「電子がなぜその重さか」は知らない。</span>
+  </h1>
+  <div class="byline">
+    <span>道具：番外編⑩の漸近級数、番外編⑬の数合わせの罠、番外編②のコイデの式</span>
+    <span>フック式：\(\displaystyle a_e=\frac12\frac\alpha\pi+\Big(\tfrac{197}{144}+\tfrac{\pi^2}{12}-\tfrac{\pi^2}{2}\ln2+\tfrac34\zeta(3)\Big)\Big(\frac\alpha\pi\Big)^2+\cdots\)</span>
+  </div>
+
+  <p class="lead">「零点と粒子の関係から、電子の質量の謎に迫れないか」── 番外編⑬では、零点から物理定数を作る「一致」が、でたらめな数でも同じだけ当たる数合わせだと分かりました。では ζ と電子は無関係か。そうではありません。<strong>電子の性質の、物理学でいちばん精密に測られた数の中に、リーマン ζ の値が本当に入っています</strong>。ただし入っているのは零点ではなく ζ(3), ζ(5) という「値」で、質量の謎とは別の場所でした。</p>
+
+  <h2><span class="n">01</span>電子の磁石の強さに、ζ(3) と ζ(5)</h2>
+  <p>電子は小さな磁石で、その強さを表す g 因子は、ディラックの理論ではちょうど 2。実際にはわずかに大きく、そのずれ \(a_e=(g-2)/2\) は量子電磁気学（QED）で \(\alpha/\pi\) のべき級数として計算されます。係数を既知の解析式から計算しました（e1_g2_zeta.py）：</p>
+  <div class="tw"><table class="dt">
+    <tr><th>ループ</th><th>係数</th><th>中に入っている数</th><th>計算した値</th></tr>
+    <tr><td>1（Schwinger 1948）</td><td>C₁</td><td>1/2</td><td>0.5</td></tr>
+    <tr><td>2（Petermann、Sommerfield 1957）</td><td>C₂</td><td>π², ln 2, <strong>ζ(3)</strong></td><td>−0.328478965579（文献値と 12 桁一致）</td></tr>
+    <tr><td>3（Laporta–Remiddi 1996）</td><td>C₃</td><td>π², π⁴, ln 2, Li₄(½), <strong>ζ(3), ζ(5)</strong></td><td>1.18124145659（同じく 12 桁一致）</td></tr>
+    <tr><td>4（Laporta 2017）</td><td>C₄</td><td>楕円積分などを含む</td><td>−1.9122457649（文献値を使用）</td></tr>
+  </table></div>
+  <p>C₂ の中で ζ(3) の項は +0.902 と、全体（−0.328）より大きい。C₃ では ζ(3) の項が +22.96、ζ(5) の項が −9.29 と、打ち消し合って 1.18 になります。<strong>ζ(3) = 1.2020569…（アペリーの定数）がなければ、電子の磁石の強さは 1 桁目から合いません。</strong></p>
+  <div class="fig">
+    <div class="cap">図1：\(a_e\) の各次数の項の大きさ（log₁₀）。横線は測定の誤差（1.3×10⁻¹³）と、α の二つの測定値（Rb と Cs）の食い違いによる理論の幅</div>
+    <canvas id="cv" width="680" height="300"></canvas>
+  </div>
+  <p>5 ループまで足し、ミューオン・タウのループ（質量に依存する部分）とハドロン・弱い力の寄与を加えると、\(a_e=0.001159652180\ldots\)。測定（Fan ほか 2023）の 0.00115965218059(13) と <strong>10⁻¹² の桁まで</strong>一致します。残る差は、α を Rb 原子で測ると −0.34×10⁻¹²、Cs 原子で測ると +1.02×10⁻¹² ── α の二つの測定値が互いに 5.4σ 食い違っている（既知の未解決問題）ことの方が、理論の誤差より大きいのです。</p>
+
+  <h2><span class="n">02</span>なぜ ζ の値が出るのか ── ファインマン積分は「周期」</h2>
+  <p>ループの計算は、多項式で書ける領域の上で有理関数を積分する形をしています。そういう積分の値は「周期」（Kontsevich–Zagier）と呼ばれる数の仲間で、\(\pi\)、\(\ln2\)、そして \(\zeta(3)=\sum1/n^3\) のような奇数での ζ の値や、その一般化（多重ゼータ値）が典型的な住人です。Broadhurst–Kreimer（1995）は、場の理論の発散の係数に現れる ζ の値が、ファインマン図形を「結び目」と見たときの種類と対応することを見つけました。</p>
+  <div class="keybox">
+    <div class="lbl">零点と値は、ζ の別の顔</div>
+    <p style="margin:6px 0 0;">番外編⑪〜⑮で追いかけたのは \(\zeta(s)=0\) となる点（零点）で、素数の並びを決めていました。電子に現れるのは \(s=3,5\) での<em>値</em>で、積分の構造（どんな多重積分が出るか）を映しています。同じ関数の、まったく別の顔です。偶数での値 \(\zeta(2n)\) は \(\pi^{2n}\) の有理数倍ですが、奇数での値 ζ(3), ζ(5) は π と関係があるかどうかすら分かっていない（ζ(3) が無理数であることは Apéry 1978）。電子の磁石の強さは、その正体不明の数でできています。</p>
+  </div>
+
+  <h2><span class="n">03</span>電子の質量は、出てこない</h2>
+  <p>\(a_e\) は次元のない数なので、主要な部分では<strong>電子の質量が式から消えます</strong>。質量が入るのはミューオンやタウとの<em>比</em>（\(m_e/m_\mu\) など）を通してだけで、その寄与は 2.7×10⁻¹² と全体の 10⁻⁹ ほど。電子の質量 0.511 MeV そのものは、標準模型ではヒッグス場との結合の強さ（湯川結合 ≈ 2.9×10⁻⁶）という<strong>手で入れる数</strong>で、なぜその値かは誰にも分かりません。</p>
+  <p>このシリーズで質量に触れたのは番外編②（コイデの式、K = 2/3 は偶然なら 1.6×10⁻⁵）と番外編⑬（零点との数合わせ、でたらめな数でも 88% 当たる）でした。どちらの教訓も同じで、<em>質量の値を説明する式は、候補の数で割ると、まだ偶然と区別できない</em>。ζ が電子の振る舞いを精密に知っているのは、質量が与えられた<strong>あと</strong>の話です。</p>
+
+  <h2><span class="n">04</span>級数は収束しない ── Dyson の議論と、解像度で変わる α</h2>
+  <p>この級数そのものも、番外編⑩の「永遠の誤差」の仲間です。Dyson（1952）は、もし α が負なら同じ電荷どうしが引き合い、真空が電子と陽電子の対を作って崩れてしまうので、級数は α = 0 のまわりで収束半径 0、つまり<strong>漸近級数</strong>だと論じました。番外編⑩の 0 次元のおもちゃでは最良の打ち切りが約 1.5/g でした。QED で同じ見積もりをすると、項が増え始めるのは数百ループ目（π/α ≈ 430）、そこで止めたときの誤差は \(e^{-\pi/\alpha}\approx10^{-187}\) ── 実用上は気にしなくてよい「永遠の誤差」です（作用を 1 程度とした粗い見積もり）。</p>
+  <p>また α 自体も、見る解像度（エネルギー）で変わります。電子のループだけを入れた 1 ループの計算では \(1/\alpha(\mu)=1/\alpha-\frac{2}{3\pi}\ln\frac{\mu}{m_e}\) で、\(\ln(\mu/m_e)=3\pi/(2\alpha)=645.8\)、つまり \(\mu\approx10^{286}\) eV で α が無限大になる（ランダウの極）。番外編⑩の「次元が解像度で流れる」と同じく、<strong>結合の強さも解像度で流れ</strong>、電子の質量はその流れの出発点として置かれている数です。</p>
+
+  <div class="caveat">
+    <span class="tag">正直な線</span>
+    <p style="margin-top:0;">C₁〜C₄ の解析式・数値（Schwinger、Petermann、Sommerfield、Laporta–Remiddi、Laporta）、測定値（Fan ほか 2023）、α の測定の食い違い（Rb：Morel ほか 2020、Cs：Parker ほか 2018）、周期の考え（Kontsevich–Zagier）、結び目と ζ の値（Broadhurst–Kreimer）、Dyson の議論、ランダウの極はすべて<strong>既知</strong>です。このページは解析式を自分で数値化して確かめたもので、新しい結果はありません。</p>
+    <p style="margin-bottom:0;">C₅ ≈ 6.737、質量に依存する QED の部分（2.7476×10⁻¹²）、ハドロンと弱い力の寄与（1.693×10⁻¹² と 0.030×10⁻¹²）は文献のおおよその値を使ったので、理論値の最後の桁（10⁻¹³）には不確かさがあります。「数百ループで発散が見え始める」は作用の大きさを仮定した粗い見積もりです。</p>
+  </div>
+
+  <div class="prob">
+    <div class="lbl">練習問題</div>
+    <ol>
+      <li>1 ループの項 \(\frac12\frac\alpha\pi\) だけで \(a_e\) を計算し、測定値との相対的なずれを求めよ。
+        <details><summary>答えを見る</summary><div class="ans">0.00116141 で、測定 0.00115965 より 0.15% 大きい。2 ループの −1.77×10⁻⁶（ζ(3) を含む）を足すと 0.00115964 になり、ずれは 10⁻⁵ に下がる。</div></details></li>
+      <li>ランダウの極の式で、ln(μ/m_e) = 645.8 を 10 のべきに直せ。
+        <details><summary>答えを見る</summary><div class="ans">645.8 / ln 10 = 280.5。m_e = 5.11×10⁵ eV をかけて、μ ≈ 10^{286} eV。プランクエネルギー（10^{28} eV）よりはるかに上なので、実際にはその前に別の物理が入る。</div></details></li>
+    </ol>
+  </div>
+
+  <div class="record">
+    <h2 style="border:none;"><span class="n">番外編⑯まとめ</span>ζ は電子の振る舞いを知っているが、重さは知らない</h2>
+    <p>電子の異常磁気モーメントの QED の係数には、2 ループで ζ(3)、3 ループで ζ(3) と ζ(5) が入り、解析式の数値は文献値と 12 桁一致した。5 ループまでの理論は測定と 10⁻¹² の桁で合い、残りの差は α の二つの測定値の食い違いの方が大きい。ζ の値が出るのはファインマン積分が「周期」だからで、素数を決める零点とは別の顔。電子の質量は次元のない a_e からは消え、標準模型では手で入れる数のまま。級数自体は Dyson の議論で漸近級数、結合の強さは解像度で流れる。</p>
+  </div>
+
+  <div class="nav">
+    <a href="shinka-bangai-kaisetsu.html">← 番外編⑮：零点の回折像</a>
+    <a href="index.html">目次へ</a>
+  </div>
+  <div class="foot">「進化は計算機」番外編⑯。数値は research/e1_g2_zeta.py。</div>
+
+</div>
+<p class="hint no-print">印刷 / PDF 化：Ctrl+P。図は電子の異常磁気モーメントの摂動級数の各項の大きさ（対数目盛り）。測定の精度に届くには 5 ループまで必要なことが見えます。</p>
+<script>
+/* 共通：HiDPI canvas */
+function setupHiDPI(c){if(!c._w0){c._w0=c.width;c._h0=c.height;}var r=window.devicePixelRatio||1,w=c.clientWidth||c._w0,h=c._h0*w/c._w0;
+  c.width=Math.round(w*r);c.height=Math.round(h*r);var x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);return {ctx:x,w:w,h:h};}
+function randn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+</script>
+
+<script>
+(function(){
+  var cv=document.getElementById('cv');
+  var T=[0.001161409732,1.77230506e-6,1.480420362e-8,5.566798912e-11,4.555581596e-13];
+  var lab=['1 ループ','2（ζ(3)）','3（ζ(3), ζ(5)）','4','5'];
+  function draw(){
+    var d=setupHiDPI(cv),c=d.ctx,w=d.w,h=d.h;c.clearRect(0,0,w,h);
+    var L=56,R=w-20,Tp=14,B=h-44,y0=-14,y1=-2;
+    function Y(v){return Tp+(y1-v)/(y1-y0)*(B-Tp);}
+    c.font='12px sans-serif';c.fillStyle='#6a7a6e';c.strokeStyle='#dde5df';c.lineWidth=1;
+    for(var v=-14;v<=-2;v+=2){c.beginPath();c.moveTo(L,Y(v));c.lineTo(R,Y(v));c.stroke();c.fillText('10'+['⁻¹⁴','⁻¹²','⁻¹⁰','⁻⁸','⁻⁶','⁻⁴','⁻²'][(v+14)/2],L-44,Y(v)+4);}
+    var bw=(R-L)/5;
+    for(var k=0;k<5;k++){var v=Math.log10(T[k]),x=L+bw*k+bw*0.2;c.fillStyle=k==1||k==2?'#2f8a55':'#9bb8a5';c.fillRect(x,Y(v),bw*0.6,B-Y(v));
+      c.fillStyle='#1d3b2a';c.fillText(lab[k],x,B+16);c.fillText(T[k].toExponential(1),x,Y(v)-4);}
+    function hl(v,col,txt,dy){c.strokeStyle=col;c.setLineDash([5,4]);c.beginPath();c.moveTo(L,Y(v));c.lineTo(R,Y(v));c.stroke();c.setLineDash([]);c.fillStyle=col;var tw=c.measureText(txt).width;c.fillStyle='rgba(255,255,255,0.85)';c.fillRect(L+bw*1.05,Y(v)+dy-11,tw+6,14);c.fillStyle=col;c.fillText(txt,L+bw*1.05+3,Y(v)+dy);}
+    hl(Math.log10(1.3e-13),'#c0603a','測定の誤差 1.3×10⁻¹³',14);
+    hl(Math.log10(1.35e-12),'#8a8fb0','α（Rb と Cs）の食い違いによる幅 1.4×10⁻¹²',-5);
+  }
+  window.addEventListener('resize',draw);draw();
+})();
+</script>
+
+</body>
+</html>
