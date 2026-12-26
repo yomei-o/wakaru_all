@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ルベーグの目で零点を見る ── 時間平均は無限次元の積分、原子核と零点の違い ｜ 進化は計算機 番外編⑭</title>
+<script>
+  window.MathJax = { tex:{inlineMath:[['\\(','\\)']],displayMath:[['$$','$$']]}, svg:{fontCache:'global'} };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" id="MathJax-script"></script>
+<style>
+  :root{
+    --ink:#16211a; --ink-soft:#4a5a4f;
+    --paper:#f1f6ef; --paper-edge:#d6e4d2;   /* 緑の紙：進化・集団 */
+    --side:#2f5a3c; --side-bg:#e5efe2;
+    --warn:#8a4b2f;
+    --calc:#2a6a45; --calc-bg:#e5efe2;
+    --rule:#cfe0ca; --hair:#a9c9a2;
+    --acc:#2f8a55;
+    --grid:#dbe9d6;
+    --c1:#c0603a; --c2:#2f6fb0; --c3:#2f8a55; --c4:#8a5cb0;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0;background:var(--paper-edge);color:var(--ink);
+    font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho",'Noto Serif JP',serif;
+    line-height:1.92;font-size:17px;letter-spacing:.01em;}
+  .sheet{max-width:770px;margin:32px auto;background:var(--paper);
+    padding:64px 70px 90px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 20px 60px rgba(0,0,0,.10);
+    border:1px solid var(--paper-edge);}
+  .sans,.series,.eyebrow,.byline,h2 .n,.aside,.caveat,.calc .tag,.fig .cap,.controls,.readout,.legend,table.dt,.keybox .lbl,.prob .lbl,details,.nav a,.foot,.hint,.btn{
+    font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",'Noto Sans JP',sans-serif;}
+  .series{font-size:12px;letter-spacing:.3em;color:var(--acc);margin:0 0 6px;font-weight:700;
+    display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;}
+  .series .ep{color:var(--ink-soft);letter-spacing:.14em;font-weight:600;font-size:11.5px;}
+  .eyebrow{font-size:12px;letter-spacing:.16em;color:var(--side);margin:0 0 22px;font-weight:600;}
+  h1{font-size:34px;line-height:1.3;margin:0 0 8px;font-weight:600;letter-spacing:.02em;}
+  h1 .sub{display:block;font-size:18px;color:var(--ink-soft);font-weight:400;margin-top:14px;letter-spacing:.05em;line-height:1.7;}
+  .byline{font-size:12.5px;color:var(--ink-soft);letter-spacing:.06em;margin-top:26px;padding-top:18px;
+    border-top:2px solid var(--ink);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+  h2{font-size:23px;font-weight:600;margin:54px 0 4px;letter-spacing:.03em;line-height:1.42;}
+  h2 .n{color:var(--acc);font-size:13.5px;letter-spacing:.12em;display:block;margin-bottom:3px;font-weight:600;}
+  h3{font-size:17px;font-weight:600;margin:28px 0 2px;letter-spacing:.02em;}
+  p{margin:15px 0;}
+  .lead{font-size:19px;line-height:1.85;}
+  em{font-style:normal;background:linear-gradient(transparent 62%, #c5e2bf 62%);padding:0 .05em;}
+  strong{font-weight:600;}
+  .aside{margin:24px 0;background:var(--side-bg);border-left:3px solid var(--side);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#1f3a28;}
+  .aside .tag,.caveat .tag,.calc .tag{display:block;font-size:11px;letter-spacing:.2em;font-weight:700;margin-bottom:7px;}
+  .aside .tag{color:var(--side);}
+  .caveat{margin:24px 0;background:#f6ede4;border-left:3px solid var(--warn);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#3f2a1c;}
+  .caveat .tag{color:var(--warn);}
+  .calc{margin:26px 0;background:var(--calc-bg);border:1px solid #c9dfc3;border-left:3px solid var(--calc);padding:18px 24px 8px;border-radius:2px;}
+  .calc .tag{color:var(--calc);}
+  .fig{margin:26px 0;padding:18px 20px 20px;background:#f8fbf7;border:1px solid var(--rule);border-radius:4px;}
+  .fig .cap{font-size:12.5px;color:var(--ink-soft);margin-bottom:10px;letter-spacing:.03em;}
+  .fig canvas{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--grid);border-radius:2px;touch-action:none;}
+  .controls{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:14px;font-size:13px;color:var(--ink-soft);}
+  .controls label{display:flex;flex-direction:column;gap:4px;min-width:220px;flex:1;}
+  .controls .val{color:var(--acc);font-weight:700;}
+  input[type=range]{width:100%;accent-color:var(--acc);}
+  .btn{font-size:13px;color:var(--acc);background:#eef6eb;border:1px solid var(--rule);border-radius:3px;padding:8px 14px;cursor:pointer;font-weight:600;}
+  .btn:hover{background:#e2efdd;}
+  .readout{font-size:13.5px;margin-top:10px;padding:9px 13px;border-radius:3px;font-weight:600;line-height:1.6;background:#e5efe2;color:#245c3a;}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--ink-soft);margin-top:8px;}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .swatch{width:12px;height:12px;border-radius:50%;display:inline-block;}
+  table.dt{width:100%;border-collapse:collapse;margin:22px 0;font-size:13.5px;}
+  table.dt th,table.dt td{border:1px solid var(--rule);padding:9px 12px;text-align:left;line-height:1.6;vertical-align:top;}
+  table.dt th{background:var(--side-bg);color:var(--side);font-weight:700;letter-spacing:.04em;font-size:12.5px;}
+  table.dt td .g{color:var(--acc);font-weight:700;}
+  .tw{overflow-x:auto;}
+  mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%;}
+  .divider{text-align:center;color:var(--hair);letter-spacing:1em;margin:46px 0;font-size:12px;}
+  .keybox{margin:30px 0;padding:20px 26px;border:1.5px solid var(--ink);background:#fcfefb;border-radius:2px;}
+  .keybox .lbl{font-size:11px;letter-spacing:.2em;color:var(--ink-soft);font-weight:700;margin-bottom:4px;}
+  .prob{margin:30px 0;padding:22px 26px 10px;border:1.5px dashed var(--acc);border-radius:2px;background:#eef6eb;}
+  .prob .lbl{font-size:11px;letter-spacing:.2em;color:var(--acc);font-weight:700;margin-bottom:10px;}
+  .prob ol{margin:0;padding-left:1.3em;} .prob li{margin:10px 0;}
+  details{margin-top:12px;font-size:14px;}
+  summary{cursor:pointer;color:var(--acc);font-weight:600;letter-spacing:.04em;}
+  details[open] summary{margin-bottom:8px;} .ans{color:#1f4f33;line-height:1.75;}
+  .record{margin:52px 0 8px;padding:30px 34px;border:1.5px solid var(--rule);border-radius:2px;background:linear-gradient(180deg,#fcfefb,#e8f1e5);}
+  .record h2{margin-top:0;} .record p:last-child{margin-bottom:0;}
+  .nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 0;}
+  .nav a{font-size:13px;color:var(--acc);text-decoration:none;padding:10px 16px;border:1px solid var(--rule);border-radius:3px;background:#eef6eb;font-weight:600;letter-spacing:.03em;}
+  .nav a:hover{background:#e2efdd;}
+  .foot{margin-top:56px;padding-top:20px;border-top:1px solid var(--rule);font-size:12px;color:var(--ink-soft);line-height:1.7;letter-spacing:.03em;}
+  .hint{max-width:770px;margin:18px auto 0;font-size:12.5px;color:#5a6a5e;text-align:center;letter-spacing:.05em;}
+  .toc a{color:var(--ink);text-decoration:none;display:block;padding:18px 22px;border:1px solid var(--rule);border-radius:3px;background:#fbfdfa;margin:14px 0;}
+  .toc a:hover{background:#eef6eb;}
+  .toc .no{font-size:12px;letter-spacing:.16em;color:var(--acc);font-weight:700;}
+  .toc .tt{font-size:20px;font-weight:600;display:block;margin:2px 0 4px;}
+  .toc .ds{font-size:14px;color:var(--ink-soft);line-height:1.75;display:block;}
+  .toc .hk{font-size:12.5px;color:var(--side);font-weight:700;display:block;margin-top:6px;}
+  @media print{
+    @page{size:A4;margin:18mm 16mm;}
+    body{background:#fff;font-size:11pt;line-height:1.72;}
+    .sheet{box-shadow:none;border:none;margin:0;max-width:none;padding:0;}
+    h1{font-size:24pt;} h1 .sub{font-size:12.5pt;}
+    h2{font-size:15pt;margin-top:24pt;break-after:avoid;}
+    .aside,.caveat,.calc,.keybox,.record,.prob,.fig,table.dt{break-inside:avoid;}
+    .controls,details,.no-print,.nav{display:none;}
+  }
+  @media (max-width:640px){ .sheet{padding:40px 16px 60px;margin:0;} h1{font-size:25px;} body{font-size:16px;} .controls label{min-width:100%;} }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="series"><span>進化は計算機</span><span class="ep">番外編 ⑭ ／ 数学へ（4）</span></div>
+  <p class="eyebrow">リーマンは横に切り、ルベーグは縦に切る</p>
+  <h1>ルベーグの目で、零点を見る
+    <span class="sub">t に沿って ζ を眺める「時間平均」は、無限次元のトーラスの上のルベーグ積分と同じだった（Bohr–Jessen、KS 距離 0.01）。<br>零点 10 万個の間隔から β = 1.91 ── 原子核（β = 1）ではなく、時間反転の破れた β = 2。そして長い距離では、素数が零点の揺らぎを止める。</span>
+  </h1>
+  <div class="byline">
+    <span>道具：番外編⑪の零点、番外編⑬の log|ζ|、Odlyzko の零点の表</span>
+    <span>フック式：\(\displaystyle \int f\,d\mu=\int_0^\infty\mu\{f&gt;V\}\,dV\)</span>
+  </div>
+
+  <p class="lead">原子核の準位とリーマン零点の関係は有名です。1972 年、Montgomery が零点のペア相関の式を見せると、Dyson が「それは乱雑行列の固有値の式だ」と答えた ── 乱雑行列は、Wigner が重い原子核の準位を説明するために持ち込んだものでした。この話を<strong>ルベーグ積分</strong>の言葉で見直します。ルベーグの考えは「値で切る」「集合の大きさ（測度）を測る」。零点の世界では、それが値の分布、時間平均、測度としての零点、という三つの形で現れます。</p>
+
+  <h2><span class="n">01</span>縦に切る ── 値の分布という見方</h2>
+  <p>リーマン積分は定義域を細かく切って高さを足す。ルベーグ積分は<strong>値の高さ V で切り、「f が V を超える集合」の大きさ \(\mu\{f&gt;V\}\) を足す</strong>。どれだけ激しく振動する関数でも、値ごとの集合の大きささえ測れれば積分できる ── ζ のように、零点で −∞ に落ちながら振動し続ける関数にはぴったりの見方です。</p>
+  <div class="fig">
+    <div class="cap">図1：log|ζ(½ + it)|、t = 10⁵ 〜 10⁵ + 40（番外編⑬の計算）。高さ V を超える t の集合を赤で塗る。下の数字は、5 万点（t の幅 2000）全体でのその集合の割合 ＝ 測度</div>
+    <canvas id="cv" width="680" height="300"></canvas>
+    <div class="controls">
+      <label>高さ V<span class="val" id="vv">0.0</span>
+        <input type="range" id="sv" min="-4" max="2.5" step="0.1" value="0"></label>
+    </div>
+    <div class="readout" id="rd"></div>
+  </div>
+  <p>この「V を超える割合」を V の関数として並べたものが、値の分布です。σ = ½ の線上では、t の幅を広げると分布は分散 \(\tfrac12\ln\ln T\) のガウスに近づく（Selberg の中心極限定理）。番外編⑬で測った分散 1.84、歪度 −0.83 は、その極めて遅い収束の途中の姿でした。</p>
+
+  <h2><span class="n">02</span>時間平均 ＝ 無限次元トーラスの積分</h2>
+  <p>オイラー積 \(\zeta(\sigma+it)=\prod_p(1-p^{-\sigma}e^{-it\ln p})^{-1}\) では、t は角度 \(\theta_p=t\ln p\) を通してしか現れません。そして ln 2, ln 3, ln 5, … は<strong>有理数の係数で互いに独立</strong>（\(\sum k_p\ln p=0\) なら素因数分解の一意性からすべて \(k_p=0\)）。するとクロネッカー–ワイルの定理により、t を動かすと角度の組 \((\theta_2,\theta_3,\theta_5,\dots)\) は無限次元のトーラスを<em>一様に</em>埋めていく。</p>
+  <div class="calc">
+    <span class="tag">Bohr–Jessen（1930 年代）</span>
+    $$\lim_{T\to\infty}\frac1T\,\big|\{t\in[0,T]:\log|\zeta(\sigma+it)|&gt;V\}\big|$$
+    $$=\mathbb P\Big[-\sum_p\log\big|1-p^{-\sigma}e^{i\theta_p}\big|&gt;V\Big]\quad(\sigma&gt;\tfrac12)$$
+    <p style="margin:10px 0 0;">左は t の直線の上のルベーグ測度、右は \(\theta_p\) を独立な一様乱数とした無限次元トーラスの上の測度（ルベーグ測度の無限積）。「時間平均 ＝ 空間平均」というエルゴード定理の一番きれいな例。</p>
+  </div>
+  <p>t ∈ [10⁵, 2×10⁵] からでたらめに 6000 点選んで \(\log|\zeta(\sigma+it)|\) を計算し、ランダムなオイラー積（p &lt; 2×10⁵ の 17984 個の素数、残りはガウスで補う）を 2 万回引いたものと比べました（l1_bohr_jessen.py）：</p>
+  <div class="tw"><table class="dt">
+    <tr><th>σ</th><th>分散：t の上</th><th>分散：トーラスの上</th><th>1% 点 / 99% 点（t）</th><th>1% 点 / 99% 点（トーラス）</th><th>KS 距離</th></tr>
+    <tr><td>2</td><td>0.0392</td><td>0.0385</td><td>−0.341 / 0.401</td><td>−0.345 / 0.401</td><td>0.012</td></tr>
+    <tr><td>1</td><td>0.236</td><td>0.238</td><td>−0.928 / 1.147</td><td>−0.921 / 1.170</td><td>0.010</td></tr>
+    <tr><td>0.75</td><td>0.450</td><td>0.453</td><td>−1.339 / 1.615</td><td>−1.371 / 1.647</td><td>0.010</td></tr>
+    <tr><td>0.6</td><td>0.823</td><td>0.818</td><td>−1.932 / 2.161</td><td>−1.907 / 2.213</td><td>0.009</td></tr>
+  </table></div>
+  <p>KS 距離は 6000 点の統計の揺らぎ（95% で約 0.02）の範囲に収まりました。<strong>ζ は、t を一本の直線に沿って動かすだけで、無限次元の積分を勝手に計算している</strong>。分布は σ = 2 では左右非対称（−0.34 / +0.40）で、σ を ½ に近づけると広がって対称に近づき、σ = ½ ではトーラスの分散 \(\tfrac12\sum_p p^{-2\sigma}\) が発散する ── そこで Selberg の \(\tfrac12\ln\ln T\) に引き継がれます。</p>
+  <div class="keybox">
+    <div class="lbl">ES との関係</div>
+    <p style="margin:6px 0 0;">ES のぼかした勾配 \(\nabla f_\sigma=\frac1\sigma\mathbb E[f(x+\sigma\varepsilon)\varepsilon]\) は、ガウス測度に対するルベーグ積分です。だから番外編⑫のハイルブロンの問題のように不連続な、微分できない f でも定義でき、測度 0 の集合での f の値には左右されない。ES はその積分をでたらめなサンプルで近似し、ζ はそれを t の直線という決まった道でやっている ── 同じ「測度の平均」を、違う道具で取っているのです。</p>
+  </div>
+
+  <h2><span class="n">03</span>零点を測度として見る ── 原子核との違い</h2>
+  <p>零点の集まりを点の測度 \(\sum_\gamma\delta_\gamma\) と見ると、なめらかな部分（密度 \(\frac1{2\pi}\ln\frac t{2\pi}\)）と、点ごとの揺らぎに分けられます。Montgomery の定理（1973、リーマン予想を仮定）は、平均の間隔に直した 2 点の差の測度を、フーリエ変換が (−1, 1) に収まる検査関数で測ると、乱雑行列 GUE と同じ値になる、という<strong>測度についての主張</strong>です。Odlyzko が計算した最初の 10 万個の零点（t ≤ 74920）で確かめました（l2_spacing_beta.py、l3_formfactor.py）。</p>
+  <div class="fig">
+    <div class="cap">図2：零点 99000 個の隣どうしの間隔（平均 1 に直したもの）。曲線は乱雑行列の予言（ウィグナーの近似式）：GUE（β = 2、時間反転の破れた系）、GOE（β = 1、原子核）、ポアソン（相関なし）</div>
+    <canvas id="cv2" width="680" height="300"></canvas>
+  </div>
+  <div class="tw"><table class="dt">
+    <tr><th>間隔が x 未満の割合</th><th>零点</th><th>GUE（β = 2）</th><th>GOE（β = 1、原子核）</th><th>GSE（β = 4）</th></tr>
+    <tr><td>x = 0.1</td><td>0.00080</td><td>0.00107</td><td>0.00782</td><td>0.000023</td></tr>
+    <tr><td>x = 0.2</td><td>0.00616</td><td>0.00839</td><td>0.03093</td><td>0.000696</td></tr>
+    <tr><td>x = 0.3</td><td>0.02116</td><td>0.02725</td><td>0.06825</td><td>0.004878</td></tr>
+  </table></div>
+  <p>小さい間隔の割合は \(x^{\beta+1}\) で増えるので、その傾きから <strong>β = 1.91</strong>。零点は GUE の β = 2 で、原子核の β = 1 ではありません（間隔 0.2 未満の割合は GOE の 1/5）。重い原子核の準位（Bohigas–Haq–Pandey 1983 の「核データの集団」）は GOE に従う ── 原子核のハミルトニアンは時間反転で変わらないからです。零点の背後に量子系があるなら、それは<strong>時間反転の対称性が破れた系</strong>（磁場の中の電子のような系）でなければならない。「原子核と零点」は、正確には「同じ乱雑行列の、違う対称性の仲間」でした。零点の値が GUE の近似式よりさらに 25% ほど少ないのは、有限の高さの補正（番外編⑪で CUE と比べたときと同じ向き）です。</p>
+  <p>2 点の差の測度のフーリエ変換（形状因子 F(α)）も、零点と乱雑行列 CUE に同じ推定法をかけると、α = 0.3〜0.9 で 0.29 / 0.29、0.48 / 0.49、0.69 / 0.70、0.91 / 0.93、α &gt; 1 ではどちらも約 1 と重なりました（GUE の予言は min(α, 1)）。α &lt; 1 は Montgomery が証明した範囲、α &gt; 1 は予想の範囲です。</p>
+
+  <h2><span class="n">04</span>長い距離では、素数が揺らぎを止める</h2>
+  <p>長さ L の区間に入る零点の個数の分散（数の分散）を測ると、乱雑行列との違いがはっきり出ます。</p>
+  <div class="tw"><table class="dt">
+    <tr><th>L</th><th>0.25</th><th>0.5</th><th>1</th><th>2</th><th>4</th><th>8</th><th>16</th><th>32</th></tr>
+    <tr><td>零点</td><td>0.189</td><td>0.275</td><td>0.322</td><td>0.372</td><td>0.407</td><td>0.373</td><td>0.350</td><td>0.377</td></tr>
+    <tr><td>GUE（厳密）</td><td>0.190</td><td>0.280</td><td>0.344</td><td>0.416</td><td>0.486</td><td>0.557</td><td>0.627</td><td>0.697</td></tr>
+  </table></div>
+  <p>短い距離では GUE と 0.4% で一致し、L ≳ 4 では GUE が \(\frac1{\pi^2}\ln L\) で増え続けるのに、零点は <strong>0.37 前後で止まります</strong>。Berry（1988）は、これを素数の効果として説明しました。素数は零点の「周期軌道」で、いちばん短い周期 ln 2 より長い距離では、もう新しい揺らぎを足さない。Berry の飽和値 \(\frac{1}{\pi^2}\left(\ln\ln\frac{T}{2\pi}+1.4009\right)\) と高さ別に比べると（l4_saturation.py）：</p>
+  <div class="tw"><table class="dt">
+    <tr><th>零点の番号（高さ T）</th><th>L = 8, 16, 32 の平均</th><th>Berry の飽和値</th></tr>
+    <tr><td>1000〜10000（T ≈ 5900）</td><td>0.337</td><td>0.337</td></tr>
+    <tr><td>10000〜40000（T ≈ 21900）</td><td>0.365</td><td>0.355</td></tr>
+    <tr><td>40000〜100000（T ≈ 54500）</td><td>0.370</td><td>0.365</td></tr>
+  </table></div>
+  <p>3% 以内で合い、高さとともにゆっくり（\(\ln\ln T\) で）増える向きも同じでした。<strong>短い距離では零点は乱雑行列そのもの、長い距離では素数を知っている。</strong>測度として見ると、零点の揺らぎは「普遍的な部分（GUE）」と「算術的な部分（素数）」の二層でできています。</p>
+
+  <div class="caveat">
+    <span class="tag">正直な線</span>
+    <p style="margin-top:0;">Bohr–Jessen の定理（1930 年代）、Selberg の中心極限定理、Montgomery のペア相関（1973）と Dyson との逸話、Odlyzko の数値計算（1987〜）、核データの GOE 統計（Bohigas–Haq–Pandey 1983）、量子カオスと乱雑行列（Bohigas–Giannoni–Schmit 1984）、Berry の数の分散の飽和（1988）は、すべて<strong>既知</strong>です。このページはそれを零点 10 万個（Odlyzko の表）と自前の ζ の計算で確かめたもので、新しい結果はありません。</p>
+    <p style="margin-bottom:0;">β = 1.91 は小さい間隔の 5 点の傾きから出した粗い値です。F(α) は推定の窓（零点 400 個）の影響を受け、α = 1 ちょうどでは展開の仕方による鋭いピークが出たので、その点は使っていません。乱雑行列の曲線はウィグナーの近似式で、厳密な GUE の分布（Gaudin）とはわずかに違います。</p>
+  </div>
+
+  <div class="prob">
+    <div class="lbl">練習問題</div>
+    <ol>
+      <li>ln 2 と ln 3 の比が有理数でないことを示せ。
+        <details><summary>答えを見る</summary><div class="ans">\(\ln2/\ln3=a/b\)（整数）なら \(2^b=3^a\)。左は偶数、右は奇数で矛盾（b ≥ 1 のとき）。これが「t ln p は独立に回る」ことの一番小さな例。</div></details></li>
+      <li>ディリクレ関数（有理数で 1、無理数で 0）の [0, 1] でのルベーグ積分はいくつか。ES でぼかすとどうなるか。
+        <details><summary>答えを見る</summary><div class="ans">有理数は可算個で測度 0 なので、積分は 0。ガウスでぼかしても 0 で、ぼかした勾配も 0。ただし計算機の浮動小数点数はすべて有理数なので、そのまま実装すると「いたるところ 1」になってしまう ── 測度 0 の集合は、計算機の中では消えてくれない。</div></details></li>
+    </ol>
+  </div>
+
+  <div class="record">
+    <h2 style="border:none;"><span class="n">番外編⑭まとめ</span>零点は、測度で見ると二層になっている</h2>
+    <p>ルベーグの「値で切る」見方では、ζ の時間平均は無限次元のトーラスの上の積分と同じ（Bohr–Jessen、σ = 2〜0.6 で KS 距離 0.01）── ln p が有理数上独立であること、つまり素因数分解の一意性がその理由。零点 10 万個の間隔からは β = 1.91：零点は原子核の GOE ではなく、時間反転の破れた GUE の仲間。数の分散は短い距離で GUE と 0.4% で一致し、長い距離では Berry の式どおり 0.37 前後で止まる。零点の揺らぎは、普遍的な乱雑行列の層と、素数を知っている算術の層の二層でできていた。</p>
+  </div>
+
+  <div class="nav">
+    <a href="shinka-bangai-kitai.html">← 番外編⑬：素数の気体</a>
+    <a href="index.html">目次へ</a>
+  </div>
+  <div class="foot">「進化は計算機」番外編⑭。数値は research/l1_bohr_jessen.py・l2_spacing_beta.py・l3_formfactor.py・l4_saturation.py、log|ζ| は g5_logzeta_boson.py。零点のデータは A. Odlyzko の公開表（zeros1、最初の 10 万個）。</div>
+
+</div>
+<p class="hint no-print">印刷 / PDF 化：Ctrl+P。画面では高さ V を動かすと、log|ζ| が V を超える t の集合（ルベーグの「縦に切る」見方）が赤く塗られ、その測度が読めます。下の図は零点 10 万個の間隔の分布と、原子核（GOE）・零点（GUE）・でたらめ（ポアソン）の曲線の比較です。</p>
+<script>
+/* 共通：HiDPI canvas */
+function setupHiDPI(c){if(!c._w0){c._w0=c.width;c._h0=c.height;}var r=window.devicePixelRatio||1,w=c.clientWidth||c._w0,h=c._h0*w/c._w0;
+  c.width=Math.round(w*r);c.height=Math.round(h*r);var x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);return {ctx:x,w:w,h:h};}
+function randn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+</script>
+
+<script>
+var SEG=[1.771,1.869,1.943,1.997,2.031,2.046,2.044,2.024,1.985,1.926,1.846,1.742,1.611,1.446,1.239,0.973,0.615,0.084,-0.960,-1.406,-0.249,0.187,0.414,0.527,0.558,0.515,0.391,0.159,-0.266,-1.282,-1.288,-0.135,0.401,0.749,0.999,1.186,1.327,1.433,1.508,1.558,1.583,1.584,1.563,1.519,1.450,1.354,1.227,1.063,0.851,0.572,0.188,-0.411,-1.832,-1.254,-0.417,-0.052,0.138,0.223,0.225,0.148,-0.026,-0.348,-1.001,-3.561,-0.764,-0.075,0.333,0.616,0.824,0.980,1.094,1.176,1.227,1.252,1.251,1.223,1.169,1.084,0.965,0.804,0.587,0.286,-0.162,-0.987,-2.447,-0.670,-0.118,0.186,0.372,0.482,0.533,0.534,0.486,0.383,0.213,-0.057,-0.507,-1.507,-1.698,-0.515,0.007,0.334,0.563,0.728,0.848,0.931,0.984,1.010,1.012,0.989,0.943,0.873,0.778,0.655,0.501,0.311,0.077,-0.216,-0.593,-1.109,-1.938,-8.784,-2.314,-1.881,-1.818,-2.024,-2.688,-3.794,-2.038,-1.406,-1.032,-0.792,-0.646,-0.580,-0.595,-0.709,-0.978,-1.610,-3.293,-1.098,-0.378,0.083,0.425,0.694,0.914,1.097,1.249,1.376,1.481,1.567,1.635,1.686,1.721,1.741,1.746,1.737,1.712,1.673,1.618,1.546,1.457,1.348,1.218,1.064,0.881,0.663,0.400,0.074,-0.349,-0.955,-2.126,-2.430,-1.441,-1.113,-1.002,-1.025,-1.169,-1.464,-2.036,-4.017,-2.343,-1.600,-1.235,-1.036,-0.948,-0.955,-1.069,-1.335,-1.933,-4.776,-1.654,-0.923,-0.480,-0.167,0.069,0.251,0.389,0.493,0.566,0.611,0.628,0.618,0.579,0.508,0.401,0.250,0.039,-0.262,-0.729,-1.661,-2.326,-0.996,-0.486,-0.192,-0.008,0.103,0.157,0.161,0.115,0.013,-0.159,-0.435,-0.904,-2.002,-1.885,-0.812,-0.315,-0.002,0.213,0.363,0.464,0.525,0.550,0.539,0.493,0.407,0.276,0.084,-0.194,-0.624,-1.443,-2.767,-1.054,-0.496,-0.184,0.009,0.124,0.179,0.181,0.130,0.021,-0.160,-0.444,-0.915,-1.930,-2.217,-1.068,-0.615,-0.385,-0.295,-0.332,-0.540,-1.113,-2.909,-0.559,0.203,0.699,1.073,1.374,1.625,1.838,2.021,2.179,2.316,2.434,2.535,2.621,2.692,2.749,2.793,2.824,2.843,2.848,2.841,2.821,2.787,2.739,2.675,2.593,2.492,2.368,2.216,2.029,1.793,1.485,1.051,0.318,-3.999,0.254,0.883,1.220,1.432,1.570,1.656,1.704,1.719,1.705,1.662,1.592,1.493,1.361,1.189,0.968,0.675,0.265,-0.400,-2.488,-0.815,-0.111,0.235,0.436,0.553,0.611,0.622,0.591,0.519,0.406,0.245,0.023,-0.282,-0.731,-1.522,-3.722,-1.442,-0.888,-0.611,-0.464,-0.405,-0.416,-0.494,-0.648,-0.902,-1.327,-2.204,-2.995,-1.573,-1.040,-0.732,-0.539,-0.421,-0.363,-0.356,-0.399,-0.496,-0.660,-0.915,-1.327,-2.139,-3.360,-1.687,-1.121,-0.797,-0.591,-0.461,-0.390,-0.367,-0.391,-0.463,-0.589,-0.782,-1.070,-1.526,-2.427,-3.316,-1.905,-1.420,-1.178,-1.073,-1.081,-1.215,-1.547,-2.425,-2.598,-1.304,-0.699,-0.297,0.002,0.234,0.417,0.562,0.674,0.757,0.814,0.844,0.849,0.827,0.774,0.688,0.558,0.371,0.097,-0.337,-1.216,-1.969,-0.542,0.016,0.359,0.597,0.769,0.895,0.984,1.043,1.075,1.082,1.065,1.024,0.959,0.866,0.744,0.586,0.385,0.125,-0.222,-0.724,-1.633,-2.862,-1.328,-0.863,-0.646,-0.561,-0.576,-0.689,-0.926,-1.377,-2.521,-2.215,-1.189,-0.707,-0.410,-0.218,-0.102,-0.047,-0.054,-0.128,-0.288,-0.586,-1.191,-6.132,-1.041,-0.303,0.136,0.445,0.676,0.854,0.991,1.094,1.166,1.211,1.228,1.218,1.178,1.104,0.989,0.822,0.578,0.202,-0.486,-3.614,-0.381,0.288,0.672,0.930,1.114,1.246,1.337,1.393,1.418,1.411,1.374,1.301,1.186,1.018,0.772,0.392,-0.310,-2.920,-0.150,0.510,0.894,1.156,1.346,1.487,1.591,1.663,1.710,1.732,1.732,1.711,1.667,1.600,1.509,1.389,1.237,1.043,0.795,0.464,-0.014,-0.864,-2.418,-0.632,-0.111,0.158,0.305,0.371,0.374,0.317,0.196,-0.003,-0.320,-0.871,-2.398,-1.421,-0.576,-0.154,0.106,0.275,0.378,0.430,0.434,0.392,0.298,0.142,-0.103,-0.499,-1.273,-2.721,-0.877,-0.280,0.068,0.297,0.452,0.551,0.604,0.614,0.582,0.504,0.370,0.159,-0.176,-0.780,-3.109,-0.946,-0.194,0.221,0.495,0.689,0.826,0.919,0.974,0.995,0.983,0.934,0.846,0.708,0.502,0.190,-0.338,-1.726,-0.968,-0.058,0.403,0.704,0.918,1.075,1.189,1.270,1.322,1.348,1.350,1.328,1.282,1.211,1.112,0.980,0.809,0.587,0.290,-0.133,-0.845,-4.338,-1.018,-0.381,-0.057,0.130,0.233,0.273,0.259,0.191,0.064,-0.139,-0.459,-1.015,-2.609,-1.500,-0.662,-0.232,0.045,0.234,0.366,0.453,0.504,0.523,0.513,0.474,0.406,0.308,0.175,0.003,-0.219,-0.508,-0.898,-1.479,-2.653,-2.831,-1.859,-1.526,-1.417,-1.463,-1.677,-2.188,-4.385,-2.243,-1.441,-0.989,-0.685,-0.468,-0.312,-0.205,-0.139,-0.111,-0.119,-0.165,-0.252,-0.388,-0.587,-0.878,-1.331,-2.213,-3.186,-1.715,-1.207,-0.937,-0.794,-0.743,-0.777,-0.911,-1.190,-1.785,-5.861,-1.599,-0.861,-0.421,-0.112,0.118,0.294,0.427,0.525,0.592,0.629,0.640,0.622,0.575,0.495,0.378,0.216,-0.005,-0.314,-0.775,-1.616,-3.164,-1.392,-0.897,-0.678,-0.617,-0.704,-0.998,-1.839,-2.017,-0.686,-0.057,0.368,0.690,0.944,1.151,1.320,1.458,1.569,1.655,1.719,1.760,1.779,1.776,1.747,1.690,1.600,1.469,1.280,1.003,0.557,-0.386,-0.798,0.481,1.028,1.374,1.622,1.808,1.950,2.058,2.138,2.195,2.229,2.242,2.235,2.207,2.158,2.085,1.985,1.853,1.681,1.452,1.136,0.657,-0.297,-0.880,0.416,0.931,1.240,1.448,1.592,1.692,1.757,1.793,1.803,1.790,1.754,1.696,1.615,1.511,1.380,1.219,1.022,0.781,0.481,0.092,-0.453,-1.393,-2.852,-1.283,-0.894,-0.789,-0.871,-1.172,-1.973,-2.511,-1.089,-0.491,-0.115,0.149,0.340,0.476,0.569,0.623,0.641,0.622,0.565,0.463,0.305,0.066,-0.308,-1.007,-3.622,-0.846,-0.189,0.191,0.448,0.631,0.763,0.856,0.916,0.948,0.954,0.935,0.890,0.820,0.722,0.593,0.426,0.213,-0.064,-0.440,-1.004,-2.173,-2.247,-1.253,-0.863,-0.670,-0.590,-0.595,-0.680,-0.857,-1.166,-1.740,-3.705,-2.020,-1.246,-0.840,-0.584,-0.417,-0.314,-0.263,-0.260,-0.304,-0.399,-0.556,-0.800,-1.187,-1.913,-4.176,-1.738,-1.121,-0.781,-0.570,-0.442,-0.378,-0.371,-0.420,-0.535,-0.734,-1.068,-1.698,-5.253,-1.709,-1.003,-0.613,-0.361,-0.194,-0.091,-0.044,-0.049,-0.113,-0.249,-0.493,-0.938,-2.071,-1.724,-0.669,-0.146,0.201,0.453,0.644,0.788,0.895,0.970,1.014,1.029,1.013,0.964,0.875,0.736,0.527,0.201,-0.376,-2.339,-0.628,0.172,0.615,0.917,1.140,1.311,1.443,1.544,1.620,1.673,1.705,1.719,1.714,1.690,1.648,1.587,1.505,1.400,1.270,1.109,0.910,0.660,0.335,-0.120,-0.876,-5.403,-1.002,-0.407,-0.109,0.058,0.145,0.174,0.156,0.095,-0.007,-0.152,-0.346,-0.596,-0.919,-1.342,-1.925,-2.831,-5.306,-4.268,-6.281,-2.993,-2.070,-1.499,-1.099,-0.807,-0.594,-0.446,-0.359,-0.331,-0.372,-0.504,-0.780,-1.395,-3.591,-1.006,-0.272,0.188,0.526,0.790,1.003,1.177,1.320,1.435,1.526,1.594,1.641,1.666,1.670,1.651,1.606,1.533,1.425,1.271,1.055,0.735,0.203,-1.163,-0.458,0.461,0.926,1.231,1.449,1.612,1.734,1.824,1.886,1.924,1.940,1.935,1.909,1.860,1.789,1.693,1.567,1.406,1.201,0.934,0.569,0.014,-1.167,-1.135,-0.144,0.267,0.489,0.605,0.645,0.616,0.516,0.326,-0.007,-0.667,-3.335,-0.456,0.231,0.638,0.920,1.128,1.285,1.403,1.489,1.547,1.581];
+var FR=[0.9986,0.9985,0.9984,0.9982,0.9980,0.9977,0.9974,0.9972,0.9968,0.9964,0.9960,0.9956,0.9951,0.9946,0.9940,0.9935,0.9928,0.9921,0.9913,0.9907,0.9898,0.9888,0.9877,0.9862,0.9846,0.9832,0.9813,0.9787,0.9767,0.9742,0.9715,0.9687,0.9649,0.9610,0.9568,0.9524,0.9478,0.9426,0.9365,0.9291,0.9224,0.9152,0.9068,0.8972,0.8864,0.8751,0.8623,0.8494,0.8351,0.8186,0.8015,0.7812,0.7596,0.7373,0.7141,0.6899,0.6627,0.6350,0.6066,0.5764,0.5456,0.5140,0.4812,0.4482,0.4154,0.3834,0.3506,0.3191,0.2878,0.2582,0.2297,0.2041,0.1788,0.1555,0.1340,0.1146,0.0968,0.0808,0.0671,0.0554,0.0443,0.0357,0.0285,0.0225,0.0168,0.0128,0.0089,0.0060,0.0041,0.0025,0.0014];
+var HC=[0.008,0.054,0.150,0.294,0.455,0.642,0.804,0.930,1.007,0.994,0.940,0.837,0.705,0.580,0.461,0.348,0.251,0.186,0.129,0.083,0.060,0.036,0.021,0.012,0.008,0.004,0.002,0.001,0.000,0.000];
+(function(){
+  var cv=document.getElementById('cv'),sv=document.getElementById('sv'),vv=document.getElementById('vv'),rd=document.getElementById('rd');
+  function draw(){
+    var V=+sv.value;vv.textContent=V.toFixed(1);
+    var d=setupHiDPI(cv),c=d.ctx,w=d.w,h=d.h;c.clearRect(0,0,w,h);
+    var L=40,R=w-14,T=12,B=h-44,y0=-6,y1=3;
+    function X(i){return L+i/(SEG.length-1)*(R-L);}function Y(v){return B-(Math.max(v,y0)-y0)/(y1-y0)*(B-T);}
+    c.font='12px sans-serif';c.fillStyle='#6a7a6e';c.strokeStyle='#dde5df';c.lineWidth=1;
+    for(var v=-6;v<=3;v+=3){c.beginPath();c.moveTo(L,Y(v));c.lineTo(R,Y(v));c.stroke();c.fillText(v,L-24,Y(v)+4);}
+    for(var k=0;k<=40;k+=10){c.fillText('+'+k,X(k/40*(SEG.length-1))-8,B+30);}
+    c.fillText('t − 10⁵',R-50,B+42);
+    // level set
+    c.fillStyle='rgba(192,96,58,0.18)';
+    for(var i=0;i<SEG.length-1;i++){if(SEG[i]>V){c.fillRect(X(i),T,X(i+1)-X(i)+0.5,B-T);}}
+    c.fillStyle='#c0603a';
+    for(var i=0;i<SEG.length-1;i++){if(SEG[i]>V){c.fillRect(X(i),B+6,X(i+1)-X(i)+0.5,8);}}
+    c.strokeStyle='#1d3b2a';c.lineWidth=1.4;c.beginPath();
+    for(var i=0;i<SEG.length;i++){i?c.lineTo(X(i),Y(SEG[i])):c.moveTo(X(i),Y(SEG[i]));}c.stroke();
+    c.strokeStyle='#c0603a';c.setLineDash([5,4]);c.beginPath();c.moveTo(L,Y(V));c.lineTo(R,Y(V));c.stroke();c.setLineDash([]);
+    var n=0;for(var i=0;i<SEG.length;i++)if(SEG[i]>V)n++;
+    var k=Math.round((V+6)*10),fr=FR[Math.max(0,Math.min(FR.length-1,k))];
+    rd.textContent='V = '+V.toFixed(1)+'：この 40 の幅で log|ζ| > V の割合 '+(n/SEG.length).toFixed(3)+'、t の幅 2000（5 万点）全体では '+fr.toFixed(3)+'。V を動かして割合を足し上げたもの（∫μ{f>V}dV）が、ルベーグ積分。';
+  }
+  sv.addEventListener('input',draw);window.addEventListener('resize',draw);draw();
+})();
+(function(){
+  var cv=document.getElementById('cv2');
+  function gue(s){return 32/(Math.PI*Math.PI)*s*s*Math.exp(-4*s*s/Math.PI);}
+  function goe(s){return Math.PI/2*s*Math.exp(-Math.PI*s*s/4);}
+  function poi(s){return Math.exp(-s);}
+  function draw(){
+    var d=setupHiDPI(cv),c=d.ctx,w=d.w,h=d.h;c.clearRect(0,0,w,h);
+    var L=40,R=w-14,T=12,B=h-36,ym=1.1;
+    function X(s){return L+s/3*(R-L);}function Y(v){return B-v/ym*(B-T);}
+    c.font='12px sans-serif';c.fillStyle='#6a7a6e';c.strokeStyle='#dde5df';c.lineWidth=1;
+    for(var v=0;v<=1;v+=0.5){c.beginPath();c.moveTo(L,Y(v));c.lineTo(R,Y(v));c.stroke();c.fillText(v.toFixed(1),L-26,Y(v)+4);}
+    for(var s=0;s<=3;s++){c.fillText(s,X(s)-3,B+16);}c.fillText('間隔 s',R-40,B+30);
+    c.fillStyle='rgba(79,138,101,0.45)';
+    for(var i=0;i<HC.length;i++){c.fillRect(X(i*0.1)+1,Y(HC[i]),X(0.1)-X(0)-2,B-Y(HC[i]));}
+    var cs=[[gue,'#1d3b2a','GUE（β = 2）'],[goe,'#c0603a','GOE（β = 1、原子核）'],[poi,'#8a8fb0','ポアソン']];
+    cs.forEach(function(q,k){c.strokeStyle=q[1];c.lineWidth=2;if(k==2)c.setLineDash([5,4]);c.beginPath();
+      for(var i=0;i<=300;i++){var s=3*i/300;i?c.lineTo(X(s),Y(q[0](s))):c.moveTo(X(s),Y(q[0](s)));}c.stroke();c.setLineDash([]);
+      c.fillStyle=q[1];c.fillText(q[2],R-150,T+16+16*k);});
+    c.fillStyle='rgba(79,138,101,0.8)';c.fillText('■ 零点 99000 個',R-150,T+64);
+  }
+  window.addEventListener('resize',draw);draw();
+})();
+</script>
+
+</body>
+</html>
