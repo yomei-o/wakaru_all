@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>素数の気体 ── ボース粒子とフェルミ粒子は、ζ のどこにいるか ｜ 進化は計算機 番外編⑬</title>
+<script>
+  window.MathJax = { tex:{inlineMath:[['\\(','\\)']],displayMath:[['$$','$$']]}, svg:{fontCache:'global'} };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" id="MathJax-script"></script>
+<style>
+  :root{
+    --ink:#16211a; --ink-soft:#4a5a4f;
+    --paper:#f1f6ef; --paper-edge:#d6e4d2;   /* 緑の紙：進化・集団 */
+    --side:#2f5a3c; --side-bg:#e5efe2;
+    --warn:#8a4b2f;
+    --calc:#2a6a45; --calc-bg:#e5efe2;
+    --rule:#cfe0ca; --hair:#a9c9a2;
+    --acc:#2f8a55;
+    --grid:#dbe9d6;
+    --c1:#c0603a; --c2:#2f6fb0; --c3:#2f8a55; --c4:#8a5cb0;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0;background:var(--paper-edge);color:var(--ink);
+    font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho",'Noto Serif JP',serif;
+    line-height:1.92;font-size:17px;letter-spacing:.01em;}
+  .sheet{max-width:770px;margin:32px auto;background:var(--paper);
+    padding:64px 70px 90px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 20px 60px rgba(0,0,0,.10);
+    border:1px solid var(--paper-edge);}
+  .sans,.series,.eyebrow,.byline,h2 .n,.aside,.caveat,.calc .tag,.fig .cap,.controls,.readout,.legend,table.dt,.keybox .lbl,.prob .lbl,details,.nav a,.foot,.hint,.btn{
+    font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",'Noto Sans JP',sans-serif;}
+  .series{font-size:12px;letter-spacing:.3em;color:var(--acc);margin:0 0 6px;font-weight:700;
+    display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;}
+  .series .ep{color:var(--ink-soft);letter-spacing:.14em;font-weight:600;font-size:11.5px;}
+  .eyebrow{font-size:12px;letter-spacing:.16em;color:var(--side);margin:0 0 22px;font-weight:600;}
+  h1{font-size:34px;line-height:1.3;margin:0 0 8px;font-weight:600;letter-spacing:.02em;}
+  h1 .sub{display:block;font-size:18px;color:var(--ink-soft);font-weight:400;margin-top:14px;letter-spacing:.05em;line-height:1.7;}
+  .byline{font-size:12.5px;color:var(--ink-soft);letter-spacing:.06em;margin-top:26px;padding-top:18px;
+    border-top:2px solid var(--ink);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+  h2{font-size:23px;font-weight:600;margin:54px 0 4px;letter-spacing:.03em;line-height:1.42;}
+  h2 .n{color:var(--acc);font-size:13.5px;letter-spacing:.12em;display:block;margin-bottom:3px;font-weight:600;}
+  h3{font-size:17px;font-weight:600;margin:28px 0 2px;letter-spacing:.02em;}
+  p{margin:15px 0;}
+  .lead{font-size:19px;line-height:1.85;}
+  em{font-style:normal;background:linear-gradient(transparent 62%, #c5e2bf 62%);padding:0 .05em;}
+  strong{font-weight:600;}
+  .aside{margin:24px 0;background:var(--side-bg);border-left:3px solid var(--side);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#1f3a28;}
+  .aside .tag,.caveat .tag,.calc .tag{display:block;font-size:11px;letter-spacing:.2em;font-weight:700;margin-bottom:7px;}
+  .aside .tag{color:var(--side);}
+  .caveat{margin:24px 0;background:#f6ede4;border-left:3px solid var(--warn);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#3f2a1c;}
+  .caveat .tag{color:var(--warn);}
+  .calc{margin:26px 0;background:var(--calc-bg);border:1px solid #c9dfc3;border-left:3px solid var(--calc);padding:18px 24px 8px;border-radius:2px;}
+  .calc .tag{color:var(--calc);}
+  .fig{margin:26px 0;padding:18px 20px 20px;background:#f8fbf7;border:1px solid var(--rule);border-radius:4px;}
+  .fig .cap{font-size:12.5px;color:var(--ink-soft);margin-bottom:10px;letter-spacing:.03em;}
+  .fig canvas{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--grid);border-radius:2px;touch-action:none;}
+  .controls{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:14px;font-size:13px;color:var(--ink-soft);}
+  .controls label{display:flex;flex-direction:column;gap:4px;min-width:220px;flex:1;}
+  .controls .val{color:var(--acc);font-weight:700;}
+  input[type=range]{width:100%;accent-color:var(--acc);}
+  .btn{font-size:13px;color:var(--acc);background:#eef6eb;border:1px solid var(--rule);border-radius:3px;padding:8px 14px;cursor:pointer;font-weight:600;}
+  .btn:hover{background:#e2efdd;}
+  .readout{font-size:13.5px;margin-top:10px;padding:9px 13px;border-radius:3px;font-weight:600;line-height:1.6;background:#e5efe2;color:#245c3a;}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--ink-soft);margin-top:8px;}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .swatch{width:12px;height:12px;border-radius:50%;display:inline-block;}
+  table.dt{width:100%;border-collapse:collapse;margin:22px 0;font-size:13.5px;}
+  table.dt th,table.dt td{border:1px solid var(--rule);padding:9px 12px;text-align:left;line-height:1.6;vertical-align:top;}
+  table.dt th{background:var(--side-bg);color:var(--side);font-weight:700;letter-spacing:.04em;font-size:12.5px;}
+  table.dt td .g{color:var(--acc);font-weight:700;}
+  .tw{overflow-x:auto;}
+  mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%;}
+  .divider{text-align:center;color:var(--hair);letter-spacing:1em;margin:46px 0;font-size:12px;}
+  .keybox{margin:30px 0;padding:20px 26px;border:1.5px solid var(--ink);background:#fcfefb;border-radius:2px;}
+  .keybox .lbl{font-size:11px;letter-spacing:.2em;color:var(--ink-soft);font-weight:700;margin-bottom:4px;}
+  .prob{margin:30px 0;padding:22px 26px 10px;border:1.5px dashed var(--acc);border-radius:2px;background:#eef6eb;}
+  .prob .lbl{font-size:11px;letter-spacing:.2em;color:var(--acc);font-weight:700;margin-bottom:10px;}
+  .prob ol{margin:0;padding-left:1.3em;} .prob li{margin:10px 0;}
+  details{margin-top:12px;font-size:14px;}
+  summary{cursor:pointer;color:var(--acc);font-weight:600;letter-spacing:.04em;}
+  details[open] summary{margin-bottom:8px;} .ans{color:#1f4f33;line-height:1.75;}
+  .record{margin:52px 0 8px;padding:30px 34px;border:1.5px solid var(--rule);border-radius:2px;background:linear-gradient(180deg,#fcfefb,#e8f1e5);}
+  .record h2{margin-top:0;} .record p:last-child{margin-bottom:0;}
+  .nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 0;}
+  .nav a{font-size:13px;color:var(--acc);text-decoration:none;padding:10px 16px;border:1px solid var(--rule);border-radius:3px;background:#eef6eb;font-weight:600;letter-spacing:.03em;}
+  .nav a:hover{background:#e2efdd;}
+  .foot{margin-top:56px;padding-top:20px;border-top:1px solid var(--rule);font-size:12px;color:var(--ink-soft);line-height:1.7;letter-spacing:.03em;}
+  .hint{max-width:770px;margin:18px auto 0;font-size:12.5px;color:#5a6a5e;text-align:center;letter-spacing:.05em;}
+  .toc a{color:var(--ink);text-decoration:none;display:block;padding:18px 22px;border:1px solid var(--rule);border-radius:3px;background:#fbfdfa;margin:14px 0;}
+  .toc a:hover{background:#eef6eb;}
+  .toc .no{font-size:12px;letter-spacing:.16em;color:var(--acc);font-weight:700;}
+  .toc .tt{font-size:20px;font-weight:600;display:block;margin:2px 0 4px;}
+  .toc .ds{font-size:14px;color:var(--ink-soft);line-height:1.75;display:block;}
+  .toc .hk{font-size:12.5px;color:var(--side);font-weight:700;display:block;margin-top:6px;}
+  @media print{
+    @page{size:A4;margin:18mm 16mm;}
+    body{background:#fff;font-size:11pt;line-height:1.72;}
+    .sheet{box-shadow:none;border:none;margin:0;max-width:none;padding:0;}
+    h1{font-size:24pt;} h1 .sub{font-size:12.5pt;}
+    h2{font-size:15pt;margin-top:24pt;break-after:avoid;}
+    .aside,.caveat,.calc,.keybox,.record,.prob,.fig,table.dt{break-inside:avoid;}
+    .controls,details,.no-print,.nav{display:none;}
+  }
+  @media (max-width:640px){ .sheet{padding:40px 16px 60px;margin:0;} h1{font-size:25px;} body{font-size:16px;} .controls label{min-width:100%;} }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="series"><span>進化は計算機</span><span class="ep">番外編 ⑬ ／ 数学へ（3）</span></div>
+  <p class="eyebrow">零点がフェルミ粒子なら、ボース粒子はどこに？</p>
+  <h1>素数の気体
+    <span class="sub">素数を素粒子、整数をその複合状態と見ると、ζ(β) はボース粒子の気体の分配関数になり、メビウス関数はフェルミ粒子の符号 \((-1)^F\) になる。<br>零点の側では、フェルミ粒子は 1 次元で「ぶつからないボース粒子」と見分けがつかず、その揺らぎは対数相関するボース場 ── 二つの粒子は、ζ の中で別々の顔として両方いた。</span>
+  </h1>
+  <div class="byline">
+    <span>道具：番外編⑪の零点、第2回のボルツマン重みと REM</span>
+    <span>フック式：\(\displaystyle Z(\beta)=\sum_{n\ge1}n^{-\beta}=\prod_p\frac{1}{1-p^{-\beta}}=\zeta(\beta)\)</span>
+  </div>
+
+  <p class="lead">番外編⑪で、リーマン零点は互いに反発する粒子のように動き、その並び方は自由なフェルミ粒子（GUE）と同じでした。では、もう一方のボース粒子はどこにいるのか。「零点 ＝ 粒子」から素粒子の性質が出るかという問いを、確かめられる範囲で追いかけました。結論を先に言うと、ボース粒子は<strong>三か所</strong>に見つかり、素粒子の質量や電荷は<strong>どこにも</strong>出てきません。</p>
+
+  <h2><span class="n">01</span>素数を素粒子にする ── ボース粒子の気体</h2>
+  <p>素数 p ごとに 1 種類の粒子を置き、そのエネルギーを ln p とします。粒子を何個でも同じ状態に入れられる（ボース粒子）とすると、状態は「2 が \(k_2\) 個、3 が \(k_3\) 個、…」と占有数で決まり、全エネルギーは \(\sum k_p\ln p=\ln n\)、\(n=\prod p^{k_p}\)。<strong>素因数分解がただ一通りであること</strong>が、「状態と整数が一対一」であることそのものです。だから分配関数は</p>
+  <div class="calc">
+    <span class="tag">素数の気体の分配関数（Julia 1990、Spector 1990）</span>
+    $$Z_B(\beta)=\sum_{n=1}^{\infty}e^{-\beta\ln n}=\prod_p\frac{1}{1-p^{-\beta}}=\zeta(\beta)$$
+    <p style="margin:10px 0 0;">右の積は「素数 p の占有数が \(1/(p^\beta-1)\) のボース・アインシュタイン分布」を意味する。オイラー積は、ボース気体の分配関数の公式だった。</p>
+  </div>
+  <p>確かめました（g1_primon.py）。各素数の占有数を独立な幾何分布で引くと、β = 2 で p = 2, 3, 5, 7 の平均占有数は 0.330, 0.124, 0.042, 0.021（理論 1/3, 1/8, 1/24, 1/48）。できた整数が n = 1, 2, 6, 12 になる確率も \(n^{-2}/\zeta(2)\) と 3 桁で合います。</p>
+  <p>平均のエネルギーは \(\langle E\rangle=-\zeta'(\beta)/\zeta(\beta)\)。ζ は β = 1 に極を持つので、温度 1/β を 1 に近づけると</p>
+  <div class="tw"><table class="dt">
+    <tr><th>β</th><th>3</th><th>2</th><th>1.5</th><th>1.2</th><th>1.1</th><th>1.05</th></tr>
+    <tr><td>⟨E⟩ = −ζ′/ζ</td><td>0.165</td><td>0.570</td><td>1.505</td><td>4.458</td><td>9.441</td><td>19.432</td></tr>
+    <tr><td>⟨E⟩ − 1/(β − 1)</td><td>−0.335</td><td>−0.430</td><td>−0.495</td><td>−0.542</td><td>−0.559</td><td>−0.568</td></tr>
+  </table></div>
+  <p>エネルギーは \(1/(\beta-1)\) で発散し、残りはオイラー定数 −γ = −0.5772 に近づきます。これ以上温度を上げられない ── 弦理論やハドロンで知られる<strong>ハゲドン温度</strong>です。理由は状態の数：エネルギー E 以下の状態は整数 \(n\le e^E\) の \(e^E\) 個で、エントロピーが \(S(E)=E\) とエネルギーに比例して増える。温度 \(dE/dS=1\) を超えると、エネルギーを足すほど状態が増えすぎて、ボルツマン因子が負けます。</p>
+
+  <div class="fig">
+    <div class="cap">図1：整数 1〜N にエネルギー ln n、重み \(n^{-\beta}\)。三本の線は上限 N = 10³, 10⁵, 10⁷ での平均エネルギー ⟨ln n⟩。β &gt; 1 では N によらず一つの値に落ち着き、β &lt; 1 では上限まで逃げていく</div>
+    <canvas id="cv" width="680" height="320"></canvas>
+    <div class="controls">
+      <label>β（逆温度）<span class="val" id="vb">1.50</span>
+        <input type="range" id="sb" min="0.5" max="3" step="0.01" value="1.5"></label>
+    </div>
+    <div class="readout" id="rd"></div>
+  </div>
+
+  <h2><span class="n">02</span>フェルミ粒子と、ボース ＝ フェルミ × 対</h2>
+  <p>同じ素数を二度使えない（フェルミ粒子、占有数 0 か 1）とすると、許される状態は<strong>平方因子のない数</strong>だけになり、</p>
+  <div class="calc">
+    <span class="tag">フェルミ版と、符号つきの版</span>
+    $$Z_F(\beta)=\prod_p\left(1+p^{-\beta}\right)=\frac{\zeta(\beta)}{\zeta(2\beta)}$$
+    $$\sum_n(-1)^{F(n)}n^{-\beta}=\sum_n\mu(n)\,n^{-\beta}=\frac{1}{\zeta(\beta)}$$
+    <p style="margin:10px 0 0;">F(n) は n に入っているフェルミ粒子の数（素因数の個数）。\((-1)^F\) はメビウス関数 μ(n) そのもの（Spector 1990）。</p>
+  </div>
+  <p>n ≤ 2×10⁶ の和で、β = 3, 2 では 8 桁、β = 1.5 では打ち切りの分だけずれて、どちらの式も合いました。平方因子のない数の割合は 0.607939（6/π² = 0.607927）。</p>
+  <div class="keybox">
+    <div class="lbl">ボース粒子 ＝ フェルミ粒子 ＋ 対</div>
+    <p style="margin:6px 0 0;">\(\zeta(\beta)=Z_F(\beta)\cdot\zeta(2\beta)\) は、「すべての整数は、平方因子のない数 × 平方数にただ一通りに分けられる」（n ≤ 10⁶ で確認）ことと同じ。占有数で書けば \(k=(k\bmod2)+2\lfloor k/2\rfloor\) ── ボース粒子の状態は、フェルミ粒子の状態に「2 個ずつの対」を足したもの。そして \(\zeta(\beta)\cdot\frac{1}{\zeta(\beta)}=1\)、つまり \(\sum_{d\mid n}\mu(d)=[n=1]\)（n ≤ 10⁵ で確認）は、ボース粒子と符号つきフェルミ粒子が真空以外すべて打ち消し合う<strong>超対称性</strong>の形をしています（Witten 指数 = 1）。</p>
+  </div>
+  <p>この打ち消しの残りがメルテンス関数 \(M(x)=\sum_{n\le x}\mu(n)\) です。M(10⁶) = 212、M(2×10⁶) = −247 と、√x の 0.2 倍ほどしかありません。<strong>\(M(x)=O(x^{1/2+\varepsilon})\) はリーマン予想と同値</strong>です。リーマン予想は、この気体の言葉では「ボースとフェルミの打ち消しが、でたらめな符号と同じくらい完全」という主張になります。</p>
+
+  <h2><span class="n">03</span>零点の側：フェルミ粒子は、ぶつからないボース粒子でもある</h2>
+  <p>素数の側のボース・フェルミは「素数が粒子」でした。番外編⑪の零点は別の粒子で、その並びは 1 次元の自由フェルミ粒子（GUE、円周なら CUE）と同じ統計に従います。ところが 1 次元には特別な事情があります。<strong>互いにすり抜けられないボース粒子</strong>（Tonks–Girardeau 気体）の波動関数は、自由フェルミ粒子の波動関数の絶対値 \(\psi_B=|\psi_F|\) になる（Girardeau 1960）。粒子は 1 列に並んで追い越せないので、入れ替えの符号を問う場面がなく、符号だけが違う二つの気体ができるのです。</p>
+  <div class="calc">
+    <span class="tag">Bose–Fermi 対応</span>
+    $$|\psi_B(x_1,\dots,x_N)|^2=|\psi_F(x_1,\dots,x_N)|^2\quad\Rightarrow\quad\text{位置のあらゆる統計が同じ}$$
+    <p style="margin:10px 0 0;">対相関 \(g(x)=1-\left(\frac{\sin\pi Nx}{N\sin\pi x}\right)^2\)（円周、N = 3 で 1.5% 以内で確認）── 零点の「間隔 0.25 未満がない」反発も、ボース粒子にそのまま当てはまる。</p>
+  </div>
+  <p>だから<strong>零点の並びを見るだけでは、フェルミ粒子かボース粒子かは決められません</strong>。違いが出るのは位置ではなく運動量の分布です。円周上の N 粒子で、1 体の密度行列を総当たり（N = 3）と行列式の公式（N ≤ 129）で計算しました（g4_girardeau.py）：</p>
+  <div class="tw"><table class="dt">
+    <tr><th>N</th><th>3</th><th>5</th><th>9</th><th>17</th><th>33</th><th>65</th><th>129</th></tr>
+    <tr><td>運動量 0 の占有数（フェルミ）</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td><td>1</td></tr>
+    <tr><td>運動量 0 の占有数（ボース）</td><td>2.11</td><td>2.88</td><td>4.06</td><td>5.79</td><td>8.29</td><td>11.87</td><td><strong>16.95</strong></td></tr>
+    <tr><td>ボース ÷ √N</td><td>1.22</td><td>1.29</td><td>1.35</td><td>1.40</td><td>1.44</td><td>1.47</td><td>1.49</td></tr>
+  </table></div>
+  <p>フェルミ粒子は各運動量に 1 個ずつ（パウリ）。ボース粒子は運動量 0 に \(\sqrt N\) に比例して集まります（知られている極限は約 1.54√N）── 1 次元では完全なボース凝縮はできませんが、その「なりかけ」です。<strong>零点がもしボース粒子なら、零点の背後の量子系は、同じ並びのまま違う運動量分布を持つ。</strong>並びしか知らない私たちには、まだどちらとも言えません。</p>
+
+  <h2><span class="n">04</span>フェルミ粒子の揺らぎは、ボース場になる</h2>
+  <p>1 次元のフェルミ粒子には、もう一つの「ボース粒子の顔」があります。粒子の密度の揺らぎを集めると、自由なボース場になる（<strong>ボゾン化</strong>）。零点の言葉で書けば、零点を電荷とした 2 次元の静電ポテンシャル</p>
+  <div class="calc">
+    <span class="tag">零点のポテンシャル ＝ log|ζ|</span>
+    $$\log\left|\zeta\!\left(\tfrac12+it\right)\right|=\sum_\gamma\ln|t-\gamma|+(\text{なめらかな部分})$$
+    <p style="margin:10px 0 0;">番外編⑪の対数ガスのエネルギーと同じ \(\ln|\cdot|\)。ボース場なら、離れた 2 点の相関は距離の対数 \(-\tfrac12\ln h\) で減るはず（2 次元の自由場、Fyodorov–Hiary–Keating 2012 の見方）。</p>
+  </div>
+  <p>t = 10⁵〜10⁵ + 2000 で \(\log|\zeta(\frac12+it)|\) を 5 万点計算し（mpmath、820 秒）、間隔 h での共分散を測りました（g5_logzeta_boson.py）：</p>
+  <div class="tw"><table class="dt">
+    <tr><th>h</th><th>0.04</th><th>0.08</th><th>0.16</th><th>0.32</th><th>0.64</th><th>1.28</th><th>2.56</th></tr>
+    <tr><td>共分散（測定）</td><td>1.559</td><td>1.310</td><td>0.919</td><td>0.493</td><td>0.234</td><td>−0.007</td><td>−0.202</td></tr>
+    <tr><td>\(-\tfrac12\ln h\)</td><td>1.609</td><td>1.263</td><td>0.916</td><td>0.570</td><td>0.223</td><td>−0.123</td><td>−0.470</td></tr>
+  </table></div>
+  <p>h = 0.04〜0.64 の 16 倍の範囲で、共分散は \(-\tfrac12\ln h\) と ±0.08 以内で重なりました。<strong>対数で相関する場 ── 2 次元の自由なボース場の性質</strong>です。h が 1 を超えると（素数 2, 3, … の周期が効く距離）相関は対数から外れて 0 のまわりを揺れます。平均は 0.0002（Selberg の予言 0）、分散は 1.84 で、Selberg の中心極限定理の主要項 \(\tfrac12\ln\ln T=1.22\) に定数の補正が足された大きさです。ただし分布の歪度は −0.83 と、ガウスにはまだ遠い ── 零点の真上で log|ζ| が −∞ に落ちる裾のせいで、この定理の収束は \(\ln\ln T\) という極端に遅い速さでしか進みません。</p>
+  <div class="keybox">
+    <div class="lbl">ボース粒子は、三か所にいた</div>
+    <p style="margin:6px 0 0;">① 素数の気体：ζ(β) そのものがボース気体の分配関数（フェルミ版の符号がメビウス関数）。② 零点の並び：1 次元なので、ぶつからないボース粒子と区別できない。③ 零点の揺らぎ：log|ζ| が対数相関するボース場。①は素数が粒子、②③は零点が粒子で、<em>同じ ζ の中に、二種類の「粒子の絵」が重なっている</em>。ただしどれも統計力学の粒子で、質量や電荷やスピンの値は持っていません。</p>
+  </div>
+
+
+  <h2><span class="n">05</span>ハゲドン温度は、ES の何にあたるか</h2>
+  <p>素数の気体の重み \(n^{-\beta}=e^{-\beta\ln n}\) は、第2回のボルツマン選択 \(e^{-bf}\) で「適応度 f = ln n」としたものです。選択がどこに集まるかを、上限 N を変えて調べると（g3_hagedorn_es.py）：</p>
+  <div class="tw"><table class="dt">
+    <tr><th>β</th><th>N = 10³</th><th>N = 10⁵</th><th>N = 10⁷</th><th>何が起きるか</th></tr>
+    <tr><td>2.0</td><td>0.943</td><td>0.942</td><td>0.942</td><td>小さい n に集まる（N によらない）</td></tr>
+    <tr><td>1.5</td><td>0.783</td><td>0.766</td><td>0.764</td><td>同上</td></tr>
+    <tr><td>1.0</td><td>0.391</td><td>0.242</td><td>0.175</td><td>境目：ゆっくり（1/ln N で）逃げる</td></tr>
+    <tr><td>0.5</td><td>0.081</td><td>0.008</td><td>0.001</td><td>上限の近くへ逃げる</td></tr>
+  </table></div>
+  <p style="font-size:0.92em;color:#6a7a6e;">（数値は n ≤ 10 に入る重みの割合）</p>
+  <p>第2回の REM（K 個の正規乱数）は、状態の数が \(S(E)=\ln K-E^2/2\) と放物線で減るので、選択の強さに凍結の境目 \(b_c=\sqrt{2\ln K}\) が現れました。素数の気体はエントロピーが直線 \(S(E)=E\) なので、境目は傾きそのもの β = 1。<strong>選択の強さが、良い解の「数の増え方」に負けると、選択はどこにも集まれない</strong> ── REM の凍結とハゲドン温度は、同じ一つの不等式の二つの形です。ES の言葉では、適応度の悪い方向に状態が指数関数的に多い問題では、b を傾き以上にしないと探索が「広さ」に飲まれる、ということになります。</p>
+
+  <h2><span class="n">06</span>数合わせの罠 ── 零点から素粒子の数を「作る」</h2>
+  <p>では、素粒子の質量や結合定数は零点から出るか。試しに最初の 100 個の零点から \(\gamma_i,\ \gamma_i/\gamma_j,\ \gamma_i\gamma_j,\ \gamma_i\pm\gamma_j,\ \gamma_i^2/\gamma_j,\ \sqrt{\gamma_i\gamma_j}\) など約 4 万通り（重複を除く）の数を作り、物理定数と比べました（g2_numerology.py）。</p>
+  <div class="tw"><table class="dt">
+    <tr><th>物理の数</th><th>値</th><th>いちばん近い式</th><th>ずれ</th></tr>
+    <tr><td>m_μ/m_e</td><td>206.76828</td><td>\(\gamma_{13}+\gamma_{52}\) = 206.76981</td><td><strong>7×10⁻⁶</strong></td></tr>
+    <tr><td>m_W/m_Z</td><td>0.88145</td><td>\(\gamma_{38}/\gamma_{46}\)</td><td>8×10⁻⁵</td></tr>
+    <tr><td>1/α</td><td>137.03600</td><td>\(\sqrt{\gamma_i\gamma_j}\)</td><td>1.2×10⁻⁴</td></tr>
+    <tr><td>m_τ/m_μ</td><td>16.817</td><td>\(\gamma_i^2/\gamma_j\)</td><td>2.4×10⁻⁴</td></tr>
+    <tr><td>m_p/m_e</td><td>1836.153</td><td>\(\gamma_i\gamma_j\)</td><td>9×10⁻⁴</td></tr>
+  </table></div>
+  <p>ミューオンと電子の質量比が「13 番目と 52 番目の零点の和」に 7×10⁻⁶ で一致 ── 見出しにしたくなる数字ですが、<strong>同じ範囲（100〜300）のでたらめな数 2000 個で試すと、88% が 10⁻⁴ 以内で当たり、ずれの中央値は 3×10⁻⁵</strong>でした。4 万通りの式があれば、この範囲の数は何でも作れます。上の表は「零点が素粒子を知っている」証拠ではなく、番外編②のコイデの式で確率を数えたのと同じ教訓 ── <em>式の候補の数で割らない一致は、何も言っていない</em> ── の実例です。</p>
+  <div class="fig">
+    <div class="cap">図2：でたらめな数を引いて、零点 100 個の簡単な式でどこまで近づけるか</div>
+    <div class="controls">
+      <label style="display:flex;align-items:flex-end;gap:10px;"><button id="bt2" style="padding:6px 16px;">でたらめな数を引く</button></label>
+      <label style="display:flex;align-items:flex-end;gap:10px;"><button id="bt3" style="padding:6px 16px;">m_μ/m_e で試す</button></label>
+    </div>
+    <div class="readout" id="rd2"></div>
+  </div>
+
+  <div class="caveat">
+    <span class="tag">正直な線</span>
+    <p style="margin-top:0;">素数の気体（Julia 1990、Spector 1990、Bost–Connes 1995）、\((-1)^F=\mu\) と超対称性の見方、メルテンス関数とリーマン予想の同値性、Girardeau の Bose–Fermi 対応（1960）、Selberg の中心極限定理、log|ζ| の対数相関（Fyodorov–Hiary–Keating 2012）は、すべて<strong>既知</strong>です。このページの数値はその確認で、新しい定理はありません。</p>
+    <p style="margin-bottom:0;">「零点がボース場の顔も持つ」は統計（揺らぎの相関）の話で、零点の背後にある量子系（ヒルベルト–ポリア予想のハミルトニアン）は見つかっていません。素粒子の質量・電荷・スピン・ゲージ群に、ζ との対応は知られていません。</p>
+  </div>
+
+  <div class="prob">
+    <div class="lbl">練習問題</div>
+    <ol>
+      <li>β = 2 の素数の気体で、状態 n = 1（真空）が出る確率はいくつか。
+        <details><summary>答えを見る</summary><div class="ans">\(1/\zeta(2)=6/\pi^2\approx0.608\)。サンプリングでは 0.607。平方因子のない数の割合と同じ数になるのは偶然ではなく、どちらも \(\prod_p(1-p^{-2})\)。</div></details></li>
+      <li>12 = 2²·3 を「フェルミ粒子の状態 × 対」に分けよ。μ(12) はいくつか。
+        <details><summary>答えを見る</summary><div class="ans">12 = 3 × 2²（フェルミ粒子は 3 が 1 個、対は 2 が 1 組）。12 は平方因子を持つので、フェルミ粒子だけの状態ではなく μ(12) = 0。</div></details></li>
+    </ol>
+  </div>
+
+  <div class="record">
+    <h2 style="border:none;"><span class="n">番外編⑬まとめ</span>ボース粒子も、ζ の中にいた ── ただし素粒子ではない</h2>
+    <p>素数を素粒子、整数を複合状態と見ると、ζ(β) はボース気体の分配関数で、β = 1 の極はハゲドン温度。フェルミ版は ζ(β)/ζ(2β)、その符号 \((-1)^F\) はメビウス関数で、ボース ＝ フェルミ × 対、ボース × 符号つきフェルミ ＝ 真空（超対称性）。零点の側では、自由フェルミ粒子の並びは 1 次元のぶつからないボース粒子とも区別できず、その揺らぎ log|ζ| は対数相関するボース場。ハゲドン温度と REM の凍結は「選択の強さ vs 状態の数の増え方」という同じ不等式。零点から物理定数を作る試みは、でたらめな数でも同じだけ当たる数合わせだった。</p>
+  </div>
+
+  <div class="nav">
+    <a href="shinka-bangai-katachi.html">← 番外編⑫：ES で数学の形を探す</a>
+    <a href="index.html">目次へ</a>
+  </div>
+  <div class="foot">「進化は計算機」番外編⑬。数値は research/g1_primon.py・g2_numerology.py・g3_hagedorn_es.py・g4_girardeau.py・g5_logzeta_boson.py。</div>
+
+</div>
+<p class="hint no-print">印刷 / PDF 化：Ctrl+P。画面では温度 1/β を動かすと、整数の気体の「平均のエネルギー ln n」がどう変わるかが見えます。β が 1 に近づくと上限（ハゲドン温度）で発散します。下の図の「でたらめな数を引く」は、零点の簡単な式でどれだけ「一致」が作れるかを試します。</p>
+<script>
+/* 共通：HiDPI canvas */
+function setupHiDPI(c){if(!c._w0){c._w0=c.width;c._h0=c.height;}var r=window.devicePixelRatio||1,w=c.clientWidth||c._w0,h=c._h0*w/c._w0;
+  c.width=Math.round(w*r);c.height=Math.round(h*r);var x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);return {ctx:x,w:w,h:h};}
+function randn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+</script>
+
+<script>
+(function(){
+  var cv=document.getElementById('cv'),sb=document.getElementById('sb'),vb=document.getElementById('vb'),rd=document.getElementById('rd');
+  // ⟨ln n⟩ for n ≤ N with weight n^-β：n ≤ 2000 は正確に、残りは積分
+  function meanE(b,N){
+    var M=Math.min(N,2000),Z=0,E=0;
+    for(var n=1;n<=M;n++){var w=Math.pow(n,-b),l=Math.log(n);Z+=w;E+=w*l;}
+    if(N>M){var a=Math.log(M+0.5),c=Math.log(N+0.5),K=400,h=(c-a)/K;
+      for(var i=0;i<K;i++){var u=a+(i+0.5)*h,w=Math.exp((1-b)*u)*h;Z+=w;E+=w*u;}}
+    return E/Z;
+  }
+  var Ns=[1e3,1e5,1e7],cols=['#9bb8a5','#4f8a65','#1d3b2a'];
+  function draw(){
+    var b=+sb.value;vb.textContent=b.toFixed(2);
+    var d=setupHiDPI(cv),c=d.ctx,w=d.w,h=d.h;c.clearRect(0,0,w,h);
+    var L=56,R=w-20,T=16,B=h-40,y0=0,y1=17;
+    function X(v){return L+(v-0.5)/(3-0.5)*(R-L);}function Y(v){return B-(v-y0)/(y1-y0)*(B-T);}
+    c.strokeStyle='#ccd6cf';c.lineWidth=1;c.font='12px sans-serif';c.fillStyle='#6a7a6e';
+    for(var v=0;v<=16;v+=4){c.beginPath();c.moveTo(L,Y(v));c.lineTo(R,Y(v));c.stroke();c.fillText(v,L-22,Y(v)+4);}
+    for(var v=0.5;v<=3;v+=0.5){c.fillText(v.toFixed(1),X(v)-8,B+16);}
+    c.fillText('β',R-8,B+32);c.fillText('⟨ln n⟩',4,T+8);
+    c.strokeStyle='#c0603a';c.setLineDash([4,4]);c.beginPath();c.moveTo(X(1),T);c.lineTo(X(1),B);c.stroke();c.setLineDash([]);
+    c.fillStyle='#c0603a';c.fillText('ハゲドン β = 1',X(1)+4,T+12);
+    for(var k=0;k<3;k++){c.strokeStyle=cols[k];c.lineWidth=2;c.beginPath();
+      for(var i=0;i<=250;i++){var bb=0.5+2.5*i/250,e=meanE(bb,Ns[k]);i?c.lineTo(X(bb),Y(Math.min(e,y1))):c.moveTo(X(bb),Y(Math.min(e,y1)));}c.stroke();
+      c.fillStyle=cols[k];c.fillText('N = 10'+['³','⁵','⁷'][k],R-70,T+14+16*k);}
+    if(b>1.02){c.strokeStyle='#c0603a';c.lineWidth=1;c.beginPath();for(var i=0;i<=200;i++){var bb=1.02+(3-1.02)*i/200,e=1/(bb-1)-0.5772;i?c.lineTo(X(bb),Y(Math.min(e,y1))):c.moveTo(X(bb),Y(Math.min(e,y1)));}c.stroke();}
+    var e=[meanE(b,1e3),meanE(b,1e5),meanE(b,1e7)];
+    c.fillStyle='#1d3b2a';c.beginPath();c.arc(X(b),Y(Math.min(e[2],y1)),5,0,7);c.fill();
+    rd.textContent='β = '+b.toFixed(2)+'： ⟨ln n⟩ = '+e.map(function(v){return v.toFixed(2);}).join(' / ')+'（N = 10³ / 10⁵ / 10⁷）'+(b>1.05?'　無限大の N の値 −ζ′/ζ ≈ 1/(β−1) − 0.577 = '+(1/(b-1)-0.5772).toFixed(2):'　→ N とともに増え続ける（上限まで逃げる）');
+  }
+  sb.addEventListener('input',draw);window.addEventListener('resize',draw);draw();
+})();
+(function(){
+  var g=[14.134725,21.022040,25.010858,30.424876,32.935062,37.586178,40.918719,43.327073,48.005151,49.773832,52.970321,56.446248,59.347044,60.831779,65.112544,67.079811,69.546402,72.067158,75.704691,77.144840,79.337375,82.910381,84.735493,87.425275,88.809111,92.491899,94.651344,95.870634,98.831194,101.317851,103.725538,105.446623,107.168611,111.029536,111.874659,114.320221,116.226680,118.790783,121.370125,122.946829,124.256819,127.516684,129.578704,131.087689,133.497737,134.756510,138.116042,139.736209,141.123707,143.111846,146.000982,147.422765,150.053520,150.925258,153.024694,156.112909,157.597592,158.849988,161.188964,163.030710,165.537069,167.184440,169.094515,169.911976,173.411537,174.754192,176.441434,178.377408,179.916484,182.207078,184.874468,185.598784,187.228923,189.416159,192.026656,193.079727,195.265397,196.876482,198.015310,201.264752,202.493595,204.189672,205.394697,207.906259,209.576510,211.690863,213.347919,214.547045,216.169539,219.067596,220.714919,221.430706,224.007000,224.983325,227.421444,229.337413,231.250189,231.987235,233.693404,236.524230];
+  var V=[],S=[];
+  function add(v,s){V.push(v);S.push(s);}
+  for(var i=0;i<g.length;i++){add(g[i],'γ'+(i+1));
+    for(var j=0;j<g.length;j++){if(i==j)continue;var a=g[i],b=g[j],si='γ'+(i+1),sj='γ'+(j+1);
+      add(a/b,si+'/'+sj);add(a*a/b,si+'²/'+sj);
+      if(i<j){add(a*b,si+'·'+sj);add(a+b,si+'+'+sj);add(Math.abs(a-b),'|'+si+'−'+sj+'|');add(Math.sqrt(a*b),'√('+si+'·'+sj+')');}}}
+  var rd=document.getElementById('rd2');
+  function find(t){var bi=0,be=1e9,c=0;for(var k=0;k<V.length;k++){var e=Math.abs(V[k]/t-1);if(e<be){be=e;bi=k;}if(e<1e-4)c++;}return [bi,be,c];}
+  function show(t,lab){var r=find(t);rd.innerHTML=lab+' '+t.toFixed(5)+' → いちばん近い式 '+S[r[0]]+' = '+V[r[0]].toFixed(5)+'、ずれ <strong>'+r[1].toExponential(1)+'</strong>（10⁻⁴ 以内の式が '+r[2]+' 個）。式の候補は '+V.length+' 通り。';}
+  document.getElementById('bt2').addEventListener('click',function(){var t=Math.exp(Math.log(100)+Math.random()*Math.log(3));show(t,'でたらめな数');});
+  document.getElementById('bt3').addEventListener('click',function(){show(206.7682830,'m_μ/m_e =');});
+  rd.textContent='ボタンを押すと、零点 100 個から作った式の中で、いちばん近いものを探します';
+})();
+</script>
+
+</body>
+</html>
