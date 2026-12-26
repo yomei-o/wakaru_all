@@ -326,3 +326,9 @@ L = L0 + aθ²/2、ĝ = (1/Nσ)Σ L(θ+σε_i) ε_i（ベースラインなし�
 - 導手 1000〜3000：実二次指標（d>0 基本判別式）100 個、素数 q の複素指標 100 個、4 並列で約 2 時間。
 - ❌→✅ 直接比較（ガンマ因子込みの展開）：実 N(x<0.4) = 0.26（USp 0.116）、複素 0.24（U 0.4）── 両方外れ。尺度の取り方で 2〜6 倍変わる（小さい導手の補正）。
 - ✅ 比（尺度 ln(q/2π)/2π）：[0,0.25) 0.18±0.14（予言 0.13）、[0.25,0.5) 0.55±0.21（0.69）、…全 6 区間で 1.4σ 以内。γ<0.15 の最低零点：実 0/100、複素 9/100。
+
+## 36. 選択の速度制限の形式証明（Lean 4 + Mathlib） — `lean/SpeedLimit.lean`
+- elan を PATH を変えずに導入、Lean 4.38.0-rc2 / Mathlib（同版）のキャッシュ 9229 ファイル。
+- 有限の世界 Ω、サブガウス仮定。定理：gibbs（DV 有限版）、kl_le_log_of_dom、sel_dom・selQ_sum・selQ_nonneg（K 個の独立な試しからの任意の重みの選択で Q ≤ K·P）、mean_le_sqrt_kl、speed_limit、selection_speed_limit（主定理）、demon_work（½κA² ≤ kT log K）、rademacher_subgaussian（仮定が空でない）。
+- sorry 0。#print axioms：propext, Classical.choice, Quot.sound のみ。検査約 20 秒。最初のコンパイルでのエラーは「No goals」2 件だけ（field_simp が先に閉じていた）。
+- ページの数式でタブ文字化け（\tfrac → TAB+frac）を発見・修正。制御文字の検査にタブを含めていなかった。
