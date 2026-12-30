@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>陽子はいつ壊れるか ── 統一の 2 ループと、カミオカンデの網 ｜ 進化は計算機 番外編㊱</title>
+<script>
+  window.MathJax = { tex:{inlineMath:[['\\(','\\)']],displayMath:[['$$','$$']]}, svg:{fontCache:'global'} };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" id="MathJax-script"></script>
+<style>
+  :root{
+    --ink:#16211a; --ink-soft:#4a5a4f;
+    --paper:#f1f6ef; --paper-edge:#d6e4d2;   /* 緑の紙：進化・集団 */
+    --side:#2f5a3c; --side-bg:#e5efe2;
+    --warn:#8a4b2f;
+    --calc:#2a6a45; --calc-bg:#e5efe2;
+    --rule:#cfe0ca; --hair:#a9c9a2;
+    --acc:#2f8a55;
+    --grid:#dbe9d6;
+    --c1:#c0603a; --c2:#2f6fb0; --c3:#2f8a55; --c4:#8a5cb0;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0;background:var(--paper-edge);color:var(--ink);
+    font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho",'Noto Serif JP',serif;
+    line-height:1.92;font-size:17px;letter-spacing:.01em;}
+  .sheet{max-width:770px;margin:32px auto;background:var(--paper);
+    padding:64px 70px 90px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 20px 60px rgba(0,0,0,.10);
+    border:1px solid var(--paper-edge);}
+  .sans,.series,.eyebrow,.byline,h2 .n,.aside,.caveat,.calc .tag,.fig .cap,.controls,.readout,.legend,table.dt,.keybox .lbl,.prob .lbl,details,.nav a,.foot,.hint,.btn{
+    font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",'Noto Sans JP',sans-serif;}
+  .series{font-size:12px;letter-spacing:.3em;color:var(--acc);margin:0 0 6px;font-weight:700;
+    display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;}
+  .series .ep{color:var(--ink-soft);letter-spacing:.14em;font-weight:600;font-size:11.5px;}
+  .eyebrow{font-size:12px;letter-spacing:.16em;color:var(--side);margin:0 0 22px;font-weight:600;}
+  h1{font-size:34px;line-height:1.3;margin:0 0 8px;font-weight:600;letter-spacing:.02em;}
+  h1 .sub{display:block;font-size:18px;color:var(--ink-soft);font-weight:400;margin-top:14px;letter-spacing:.05em;line-height:1.7;}
+  .byline{font-size:12.5px;color:var(--ink-soft);letter-spacing:.06em;margin-top:26px;padding-top:18px;
+    border-top:2px solid var(--ink);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+  h2{font-size:23px;font-weight:600;margin:54px 0 4px;letter-spacing:.03em;line-height:1.42;}
+  h2 .n{color:var(--acc);font-size:13.5px;letter-spacing:.12em;display:block;margin-bottom:3px;font-weight:600;}
+  h3{font-size:17px;font-weight:600;margin:28px 0 2px;letter-spacing:.02em;}
+  p{margin:15px 0;}
+  .lead{font-size:19px;line-height:1.85;}
+  em{font-style:normal;background:linear-gradient(transparent 62%, #c5e2bf 62%);padding:0 .05em;}
+  strong{font-weight:600;}
+  .aside{margin:24px 0;background:var(--side-bg);border-left:3px solid var(--side);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#1f3a28;}
+  .aside .tag,.caveat .tag,.calc .tag{display:block;font-size:11px;letter-spacing:.2em;font-weight:700;margin-bottom:7px;}
+  .aside .tag{color:var(--side);}
+  .caveat{margin:24px 0;background:#f6ede4;border-left:3px solid var(--warn);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#3f2a1c;}
+  .caveat .tag{color:var(--warn);}
+  .calc{margin:26px 0;background:var(--calc-bg);border:1px solid #c9dfc3;border-left:3px solid var(--calc);padding:18px 24px 8px;border-radius:2px;}
+  .calc .tag{color:var(--calc);}
+  .fig{margin:26px 0;padding:18px 20px 20px;background:#f8fbf7;border:1px solid var(--rule);border-radius:4px;}
+  .fig .cap{font-size:12.5px;color:var(--ink-soft);margin-bottom:10px;letter-spacing:.03em;}
+  .fig canvas{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--grid);border-radius:2px;touch-action:none;}
+  .controls{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:14px;font-size:13px;color:var(--ink-soft);}
+  .controls label{display:flex;flex-direction:column;gap:4px;min-width:220px;flex:1;}
+  .controls .val{color:var(--acc);font-weight:700;}
+  input[type=range]{width:100%;accent-color:var(--acc);}
+  .btn{font-size:13px;color:var(--acc);background:#eef6eb;border:1px solid var(--rule);border-radius:3px;padding:8px 14px;cursor:pointer;font-weight:600;}
+  .btn:hover{background:#e2efdd;}
+  .readout{font-size:13.5px;margin-top:10px;padding:9px 13px;border-radius:3px;font-weight:600;line-height:1.6;background:#e5efe2;color:#245c3a;}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--ink-soft);margin-top:8px;}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .swatch{width:12px;height:12px;border-radius:50%;display:inline-block;}
+  table.dt{width:100%;border-collapse:collapse;margin:22px 0;font-size:13.5px;}
+  table.dt th,table.dt td{border:1px solid var(--rule);padding:9px 12px;text-align:left;line-height:1.6;vertical-align:top;}
+  table.dt th{background:var(--side-bg);color:var(--side);font-weight:700;letter-spacing:.04em;font-size:12.5px;}
+  table.dt td .g{color:var(--acc);font-weight:700;}
+  .tw{overflow-x:auto;}
+  mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%;}
+  .divider{text-align:center;color:var(--hair);letter-spacing:1em;margin:46px 0;font-size:12px;}
+  .keybox{margin:30px 0;padding:20px 26px;border:1.5px solid var(--ink);background:#fcfefb;border-radius:2px;}
+  .keybox .lbl{font-size:11px;letter-spacing:.2em;color:var(--ink-soft);font-weight:700;margin-bottom:4px;}
+  .prob{margin:30px 0;padding:22px 26px 10px;border:1.5px dashed var(--acc);border-radius:2px;background:#eef6eb;}
+  .prob .lbl{font-size:11px;letter-spacing:.2em;color:var(--acc);font-weight:700;margin-bottom:10px;}
+  .prob ol{margin:0;padding-left:1.3em;} .prob li{margin:10px 0;}
+  details{margin-top:12px;font-size:14px;}
+  summary{cursor:pointer;color:var(--acc);font-weight:600;letter-spacing:.04em;}
+  details[open] summary{margin-bottom:8px;} .ans{color:#1f4f33;line-height:1.75;}
+  .record{margin:52px 0 8px;padding:30px 34px;border:1.5px solid var(--rule);border-radius:2px;background:linear-gradient(180deg,#fcfefb,#e8f1e5);}
+  .record h2{margin-top:0;} .record p:last-child{margin-bottom:0;}
+  .nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 0;}
+  .nav a{font-size:13px;color:var(--acc);text-decoration:none;padding:10px 16px;border:1px solid var(--rule);border-radius:3px;background:#eef6eb;font-weight:600;letter-spacing:.03em;}
+  .nav a:hover{background:#e2efdd;}
+  .foot{margin-top:56px;padding-top:20px;border-top:1px solid var(--rule);font-size:12px;color:var(--ink-soft);line-height:1.7;letter-spacing:.03em;}
+  .hint{max-width:770px;margin:18px auto 0;font-size:12.5px;color:#5a6a5e;text-align:center;letter-spacing:.05em;}
+  .toc a{color:var(--ink);text-decoration:none;display:block;padding:18px 22px;border:1px solid var(--rule);border-radius:3px;background:#fbfdfa;margin:14px 0;}
+  .toc a:hover{background:#eef6eb;}
+  .toc .no{font-size:12px;letter-spacing:.16em;color:var(--acc);font-weight:700;}
+  .toc .tt{font-size:20px;font-weight:600;display:block;margin:2px 0 4px;}
+  .toc .ds{font-size:14px;color:var(--ink-soft);line-height:1.75;display:block;}
+  .toc .hk{font-size:12.5px;color:var(--side);font-weight:700;display:block;margin-top:6px;}
+  @media print{
+    @page{size:A4;margin:18mm 16mm;}
+    body{background:#fff;font-size:11pt;line-height:1.72;}
+    .sheet{box-shadow:none;border:none;margin:0;max-width:none;padding:0;}
+    h1{font-size:24pt;} h1 .sub{font-size:12.5pt;}
+    h2{font-size:15pt;margin-top:24pt;break-after:avoid;}
+    .aside,.caveat,.calc,.keybox,.record,.prob,.fig,table.dt{break-inside:avoid;}
+    .controls,details,.no-print,.nav{display:none;}
+  }
+  @media (max-width:640px){ .sheet{padding:40px 16px 60px;margin:0;} h1{font-size:25px;} body{font-size:16px;} .controls label{min-width:100%;} }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="series"><span>進化は計算機</span><span class="ep">番外編 ㊱ ／ 重力と他の力（8）</span></div>
+  <p class="eyebrow">番外編㉞の続き：統一点が分かれば、陽子の寿命が分かる</p>
+  <h1>陽子はいつ壊れるか
+    <span class="sub">三つの力が統一されると、クォークをレプトンに変える X ボソンが現れ、陽子が壊れる（p → e⁺π⁰）。寿命は統一点の質量の 4 乗で伸びる。番外編㉞の 2 ループの統一点から寿命を見積もると、超対称が重いほど統一点が下がって寿命が縮む。α_s と合った M_S ≈ 2.5 TeV では約 3 × 10³⁵ 年で、スーパーカミオカンデの下限の 12 倍、ハイパーカミオカンデの感度（約 10³⁵ 年）の 3 倍だった。<br>ただし X の質量を 2 倍ずらすだけで寿命は 16 倍動くので、「すぐ届く」とも「届かない」とも言えない。</span>
+  </h1>
+  <div class="byline">
+    <span>道具：2 ループの統一点（㉞）、格子 QCD の行列要素の目安、Lean</span>
+    <span>フック式：\(\displaystyle \tau\;\propto\;\frac{M_X^4}{\alpha_{\rm GUT}^2\,m_p^5}\)</span>
+  </div>
+
+  <p class="lead">統一理論の一番はっきりした予言は「陽子は永遠ではない」です。SU(5) の組の中ではクォークとレプトンが同じ仲間なので、その間を行き来させる重いゲージ粒子 X が必ずいて、陽子の中のクォーク二つを陽電子と反クォークに変えます。陽子の寿命は宇宙の年齢の 10²⁴ 倍以上ですが、水を 5 万トン（スーパーカミオカンデ）や 26 万トン（ハイパーカミオカンデ）集めれば、陽子の数が 10³⁴ 個を超えるので、年に数個は見えるかもしれない、という作戦です。</p>
+
+  <h2><span class="n">01</span>見積もりのしかた</h2>
+  <ul>
+    <li><strong>崩壊率</strong>：Γ = (m_p/32π)(1 − m_π²/m_p²)² A_R² (g²/M_X²)² [(1 + |V_ud|²)² W² + W²]。g² = 4πα_GUT。</li>
+    <li><strong>入力の目安</strong>：陽子から π⁰ への行列要素 W ≈ 0.131 GeV²（格子 QCD）、統一点から低いエネルギーまでの増強 A_R ≈ 2.5、M_X = M_GUT（α₁ = α₂ の点）と置く。</li>
+    <li><strong>統一点</strong>：番外編㉞の 2 ループ計算で、M_S ごとに α_s を予言したときの M_GUT と α_GUT を使う（qg15_proton.py）。</li>
+  </ul>
+
+  <h2><span class="n">02</span>結果</h2>
+  <div class="tw"><table class="dt">
+    <tr><th>M_S</th><th>α_s の予言</th><th>M_GUT（GeV）</th><th>α_GUT⁻¹</th><th>τ(p→e⁺π⁰)（年）</th></tr>
+    <tr><td>M_Z</td><td>0.130</td><td>3.3 × 10¹⁶</td><td>23.1</td><td>1.8 × 10³⁷</td></tr>
+    <tr><td>1 TeV</td><td>0.121</td><td>1.5 × 10¹⁶</td><td>25.0</td><td>8.7 × 10³⁵</td></tr>
+    <tr><td><strong>2.5 TeV</strong></td><td><strong>0.118</strong></td><td>1.1 × 10¹⁶</td><td>25.7</td><td><strong>2.8 × 10³⁵</strong></td></tr>
+    <tr><td>10 TeV</td><td>0.114</td><td>7.0 × 10¹⁵</td><td>26.8</td><td>5.0 × 10³⁴</td></tr>
+    <tr><td>30 TeV</td><td>0.111</td><td>4.9 × 10¹⁵</td><td>27.7</td><td>1.3 × 10³⁴</td></tr>
+    <tr><td>100 TeV</td><td>0.107</td><td>3.4 × 10¹⁵</td><td>28.6</td><td>3.0 × 10³³</td></tr>
+  </table></div>
+  <div class="fig">
+    <div class="cap">図：陽子の寿命の目安（対数）。赤がスーパーカミオカンデの下限 2.4 × 10³⁴ 年、灰色がハイパーカミオカンデ 10 年の感度の目安（3σ 発見 5〜8 × 10³⁴、90% 1 × 10³⁵ 年）、緑の帯が㉞で α_s が測定と合った M_S（約 1.9〜3.4 TeV）</div>
+    <canvas id="cv" width="680" height="280"></canvas>
+  </div>
+  <ol>
+    <li><strong>重い超対称ほど陽子は早く壊れる</strong>：M_S を上げると統一点 M_GUT が下がり（㉞）、寿命は M_GUT⁴ で縮みます。</li>
+    <li><strong>二つの測定が同じ M_S を挟む</strong>：α_s は M_S ≈ 2.5 TeV を選び、スーパーカミオカンデの下限は M_S ≲ 約 18 TeV を要求します（この見積もりの上で）。どちらも満たす範囲で、寿命は 10³⁵ 年の少し上です。</li>
+    <li><strong>ハイパーカミオカンデの網のすぐ外</strong>：2.8 × 10³⁵ 年は感度 10³⁵ 年の約 3 倍。網に入るには M_X ≲ 8.5 × 10¹⁵ GeV、または M_S ≳ 約 6 TeV が必要です。</li>
+  </ol>
+
+  <h2><span class="n">03</span>4 乗の重さ</h2>
+  <p>寿命 τ = K M_X⁴/α² の形から、次のことは Lean で確かめました（<code>Proton.lean</code>）。</p>
+  <ul>
+    <li><code>tau_double</code>：M_X を 2 倍にすると寿命はちょうど 16 倍。</li>
+    <li><code>tau_mono</code>：重い X ほど長生き。</li>
+    <li><code>reach_iff</code>：感度 T に届く ⇔ M_X⁴ ≤ Tα²/K。</li>
+  </ul>
+  <p>この 4 乗のせいで、見積もりの幅は大きくなります。X の質量は α₁ = α₂ の点そのものではなく、GUT の重い粒子のしきい値しだいで 2 倍くらいは平気でずれます。2 倍ずれれば寿命は 16 倍で、上の 2.8 × 10³⁵ 年は 1.7 × 10³⁴〜4.5 × 10³⁶ 年のどこでもありえます。下の端はすでにスーパーカミオカンデに否定され、上の端はハイパーカミオカンデでも届きません。</p>
+
+  <div class="caveat">
+    <span class="tag">正直な線</span>
+    <p style="margin-top:0;">次元 6 の陽子崩壊の式、行列要素、超対称の GUT で寿命が 10³⁵〜10³⁶ 年になることは<strong>既知</strong>です（Nath・Fileviez Perez の総説、格子 QCD の Aoki らなど）。新しいのは、㉞の 2 ループの統一点と同じ計算から寿命を出し、α_s とスーパーカミオカンデが同じ M_S を挟むことを表にしたことだけです。A_R ≈ 2.5 と W ≈ 0.131 GeV² は目安で、それぞれ 2 割程度の幅があります。</p>
+    <p><strong>超対称の SU(5) では、別の壊れ方がもっと速い</strong>ことが知られています。色を持つヒッグシーノを交換する次元 5 の崩壊 p → K⁺ν̄ で、最小の超対称 SU(5) は超対称の粒子が 1 TeV 程度だとスーパーカミオカンデに否定されます（村山・ピアース 2002）。超対称の粒子が数十 TeV と重ければ生き返る、という議論があります。ここでは次元 5 を計算していません。</p>
+    <p style="margin-bottom:0;">ハイパーカミオカンデの感度は、文献で 3σ 発見の 5〜8 × 10³⁴ 年（10〜20 年）から 90% の 10³⁵ 年（10 年）まで幅があり、ここでは目安として使いました。</p>
+  </div>
+
+  <div class="prob">
+    <div class="lbl">練習問題</div>
+    <ol>
+      <li>ハイパーカミオカンデの水 26 万トン（有効体積はその約 7 割）に陽子は何個あるか。寿命 10³⁵ 年なら、年に何個壊れるか。
+        <details><summary>答えを見る</summary><div class="ans">水 1 分子（18 g/mol）に陽子 10 個（水素 2、酸素 8）。19 万トン = 1.9 × 10¹¹ g、1.9 × 10¹¹/18 × 6.0 × 10²³ × 10 ≈ 6 × 10³⁴ 個。年に 6 × 10³⁴/10³⁵ ≈ 0.6 個（e⁺π⁰ への分岐を 1 として）。検出効率を入れると、10 年で数個。</div></details></li>
+      <li>M_GUT が 1.1 × 10¹⁶ から 7.0 × 10¹⁵ GeV に下がると、α の変化を無視して寿命は何倍になるか。
+        <details><summary>答えを見る</summary><div class="ans">(7.0/11)⁴ ≈ 0.164。表の 2.8 × 10³⁵ → 5.0 × 10³⁴ は 0.18 倍で、残りは α_GUT⁻¹ が 25.7 → 26.8 と弱くなった分（(26.8/25.7)² ≈ 1.09）。</div></details></li>
+    </ol>
+  </div>
+
+  <div class="record">
+    <h2 style="border:none;"><span class="n">番外編㊱まとめ</span>α_s とスーパーカミオカンデが同じ超対称を挟む</h2>
+    <p>番外編㉞の 2 ループの統一点から、次元 6 の陽子崩壊 p → e⁺π⁰ の寿命を見積もった。超対称が重いほど統一点が下がり寿命が縮む。α_s と合う M_S ≈ 2.5 TeV で約 2.8 × 10³⁵ 年（スーパーカミオカンデの下限の 12 倍、ハイパーカミオカンデの感度の約 3 倍）、スーパーカミオカンデは M_S ≲ 18 TeV を要求。寿命は M_X⁴ に比例（Lean）するので、X の質量の 2 倍の不定性で 16 倍動く。次元 5 の崩壊は計算していない。</p>
+  </div>
+
+  <div class="nav">
+    <a href="shinka-bangai-btau.html">← 番外編㉟：b と τ は同じ重さで生まれたか</a>
+    <a href="index.html">目次へ</a>
+  </div>
+  <div class="foot">「進化は計算機」番外編㊱。数値は research/qg15_proton.py（qg13_twoloop.py を使う）、Lean は research/lean/Proton.lean。</div>
+
+
+</div>
+<p class="hint no-print">印刷 / PDF 化：Ctrl+P。図は、超対称のしきい値 M_S（対数）に対して、陽子の寿命 τ(p→e⁺π⁰) の目安を描いたものです。赤い線がスーパーカミオカンデの下限、灰色の帯がハイパーカミオカンデの感度、緑の帯が番外編㉞で α_s と合った M_S の範囲。</p>
+<script>
+/* 共通：HiDPI canvas */
+function setupHiDPI(c){if(!c._w0){c._w0=c.width;c._h0=c.height;}var r=window.devicePixelRatio||1,w=c.clientWidth||c._w0,h=c._h0*w/c._w0;
+  c.width=Math.round(w*r);c.height=Math.round(h*r);var x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);return {ctx:x,w:w,h:h};}
+function randn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+</script>
+
+<script>
+(function(){
+  var cv=document.getElementById('cv'),c=cv.getContext('2d');
+  var MS=[91.19,1e3,2.5e3,1e4,3e4,1e5],T=[1.83e37,8.74e35,2.78e35,5.00e34,1.29e34,2.97e33];
+  function draw(){
+    var W=cv.clientWidth||680,H=280;cv.width=W;cv.height=H;var L=56,R=W-20,Tp=12,B=H-34;
+    function X(m){return L+(Math.log10(m)-1.9)/(5.1-1.9)*(R-L);}function Y(t){return B-(Math.log10(t)-33.2)/(37.5-33.2)*(B-Tp);}
+    c.clearRect(0,0,W,H);c.font='12px sans-serif';
+    c.fillStyle='rgba(47,138,85,0.15)';c.fillRect(X(1.9e3),Tp,X(3.4e3)-X(1.9e3),B-Tp);
+    c.fillStyle='rgba(120,120,120,0.18)';c.fillRect(L,Y(1e35),R-L,Y(5e34)-Y(1e35));
+    c.strokeStyle='#dde5df';c.fillStyle='#6a7a6e';
+    for(var e=34;e<=37;e++){c.beginPath();c.moveTo(L,Y(Math.pow(10,e)));c.lineTo(R,Y(Math.pow(10,e)));c.stroke();c.fillText('10^'+e,L-46,Y(Math.pow(10,e))+4);}
+    [[100,'100 GeV'],[1e3,'1 TeV'],[1e4,'10 TeV'],[1e5,'100 TeV']].forEach(function(p){c.fillText(p[1],X(p[0])-20,B+16);});
+    c.fillText('超対称のしきい値 M_S',L+(R-L)/2-60,B+30);
+    c.strokeStyle='#c03a3a';c.lineWidth=1.5;c.beginPath();c.moveTo(L,Y(2.4e34));c.lineTo(R,Y(2.4e34));c.stroke();
+    c.strokeStyle='#4a7ab0';c.lineWidth=2;c.beginPath();MS.forEach(function(m,i){if(i==0)c.moveTo(X(m),Y(T[i]));else c.lineTo(X(m),Y(T[i]));});c.stroke();
+    c.fillStyle='#4a7ab0';MS.forEach(function(m,i){c.beginPath();c.arc(X(m),Y(T[i]),3.5,0,7);c.fill();});
+    c.fillStyle='#c03a3a';c.fillText('スーパーカミオカンデの下限',X(110),Y(2.4e34)+14);
+    c.fillStyle='#555';c.fillText('ハイパーカミオカンデの感度',X(110),Y(1e35)-4);
+    c.fillStyle='#2f8a55';c.fillText('α_s と合う',X(1.9e3)-4,Tp+12);
+    c.fillStyle='#4a7ab0';c.fillText('τ(p→e⁺π⁰)',X(200),Y(6e35));
+  }
+  window.addEventListener('resize',draw);draw();
+})();
+</script>
+
+</body>
+</html>
