@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>標準模型は何ビットか ── 量子異常が削る情報、探す計算量、怠けて計算する宇宙 ｜ 進化は計算機 番外編㊼</title>
+<script>
+  window.MathJax = { tex:{inlineMath:[['\\(','\\)']],displayMath:[['$$','$$']]}, svg:{fontCache:'global'} };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" id="MathJax-script"></script>
+<style>
+  :root{
+    --ink:#16211a; --ink-soft:#4a5a4f;
+    --paper:#f1f6ef; --paper-edge:#d6e4d2;   /* 緑の紙：進化・集団 */
+    --side:#2f5a3c; --side-bg:#e5efe2;
+    --warn:#8a4b2f;
+    --calc:#2a6a45; --calc-bg:#e5efe2;
+    --rule:#cfe0ca; --hair:#a9c9a2;
+    --acc:#2f8a55;
+    --grid:#dbe9d6;
+    --c1:#c0603a; --c2:#2f6fb0; --c3:#2f8a55; --c4:#8a5cb0;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0;background:var(--paper-edge);color:var(--ink);
+    font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho",'Noto Serif JP',serif;
+    line-height:1.92;font-size:17px;letter-spacing:.01em;}
+  .sheet{max-width:770px;margin:32px auto;background:var(--paper);
+    padding:64px 70px 90px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 20px 60px rgba(0,0,0,.10);
+    border:1px solid var(--paper-edge);}
+  .sans,.series,.eyebrow,.byline,h2 .n,.aside,.caveat,.calc .tag,.fig .cap,.controls,.readout,.legend,table.dt,.keybox .lbl,.prob .lbl,details,.nav a,.foot,.hint,.btn{
+    font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",'Noto Sans JP',sans-serif;}
+  .series{font-size:12px;letter-spacing:.3em;color:var(--acc);margin:0 0 6px;font-weight:700;
+    display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;}
+  .series .ep{color:var(--ink-soft);letter-spacing:.14em;font-weight:600;font-size:11.5px;}
+  .eyebrow{font-size:12px;letter-spacing:.16em;color:var(--side);margin:0 0 22px;font-weight:600;}
+  h1{font-size:34px;line-height:1.3;margin:0 0 8px;font-weight:600;letter-spacing:.02em;}
+  h1 .sub{display:block;font-size:18px;color:var(--ink-soft);font-weight:400;margin-top:14px;letter-spacing:.05em;line-height:1.7;}
+  .byline{font-size:12.5px;color:var(--ink-soft);letter-spacing:.06em;margin-top:26px;padding-top:18px;
+    border-top:2px solid var(--ink);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+  h2{font-size:23px;font-weight:600;margin:54px 0 4px;letter-spacing:.03em;line-height:1.42;}
+  h2 .n{color:var(--acc);font-size:13.5px;letter-spacing:.12em;display:block;margin-bottom:3px;font-weight:600;}
+  h3{font-size:17px;font-weight:600;margin:28px 0 2px;letter-spacing:.02em;}
+  p{margin:15px 0;}
+  .lead{font-size:19px;line-height:1.85;}
+  em{font-style:normal;background:linear-gradient(transparent 62%, #c5e2bf 62%);padding:0 .05em;}
+  strong{font-weight:600;}
+  .aside{margin:24px 0;background:var(--side-bg);border-left:3px solid var(--side);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#1f3a28;}
+  .aside .tag,.caveat .tag,.calc .tag{display:block;font-size:11px;letter-spacing:.2em;font-weight:700;margin-bottom:7px;}
+  .aside .tag{color:var(--side);}
+  .caveat{margin:24px 0;background:#f6ede4;border-left:3px solid var(--warn);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#3f2a1c;}
+  .caveat .tag{color:var(--warn);}
+  .calc{margin:26px 0;background:var(--calc-bg);border:1px solid #c9dfc3;border-left:3px solid var(--calc);padding:18px 24px 8px;border-radius:2px;}
+  .calc .tag{color:var(--calc);}
+  .fig{margin:26px 0;padding:18px 20px 20px;background:#f8fbf7;border:1px solid var(--rule);border-radius:4px;}
+  .fig .cap{font-size:12.5px;color:var(--ink-soft);margin-bottom:10px;letter-spacing:.03em;}
+  .fig canvas{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--grid);border-radius:2px;touch-action:none;}
+  .controls{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:14px;font-size:13px;color:var(--ink-soft);}
+  .controls label{display:flex;flex-direction:column;gap:4px;min-width:220px;flex:1;}
+  .controls .val{color:var(--acc);font-weight:700;}
+  input[type=range]{width:100%;accent-color:var(--acc);}
+  .btn{font-size:13px;color:var(--acc);background:#eef6eb;border:1px solid var(--rule);border-radius:3px;padding:8px 14px;cursor:pointer;font-weight:600;}
+  .btn:hover{background:#e2efdd;}
+  .readout{font-size:13.5px;margin-top:10px;padding:9px 13px;border-radius:3px;font-weight:600;line-height:1.6;background:#e5efe2;color:#245c3a;}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--ink-soft);margin-top:8px;}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .swatch{width:12px;height:12px;border-radius:50%;display:inline-block;}
+  table.dt{width:100%;border-collapse:collapse;margin:22px 0;font-size:13.5px;}
+  table.dt th,table.dt td{border:1px solid var(--rule);padding:9px 12px;text-align:left;line-height:1.6;vertical-align:top;}
+  table.dt th{background:var(--side-bg);color:var(--side);font-weight:700;letter-spacing:.04em;font-size:12.5px;}
+  table.dt td .g{color:var(--acc);font-weight:700;}
+  .tw{overflow-x:auto;}
+  mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%;}
+  .divider{text-align:center;color:var(--hair);letter-spacing:1em;margin:46px 0;font-size:12px;}
+  .keybox{margin:30px 0;padding:20px 26px;border:1.5px solid var(--ink);background:#fcfefb;border-radius:2px;}
+  .keybox .lbl{font-size:11px;letter-spacing:.2em;color:var(--ink-soft);font-weight:700;margin-bottom:4px;}
+  .prob{margin:30px 0;padding:22px 26px 10px;border:1.5px dashed var(--acc);border-radius:2px;background:#eef6eb;}
+  .prob .lbl{font-size:11px;letter-spacing:.2em;color:var(--acc);font-weight:700;margin-bottom:10px;}
+  .prob ol{margin:0;padding-left:1.3em;} .prob li{margin:10px 0;}
+  details{margin-top:12px;font-size:14px;}
+  summary{cursor:pointer;color:var(--acc);font-weight:600;letter-spacing:.04em;}
+  details[open] summary{margin-bottom:8px;} .ans{color:#1f4f33;line-height:1.75;}
+  .record{margin:52px 0 8px;padding:30px 34px;border:1.5px solid var(--rule);border-radius:2px;background:linear-gradient(180deg,#fcfefb,#e8f1e5);}
+  .record h2{margin-top:0;} .record p:last-child{margin-bottom:0;}
+  .nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 0;}
+  .nav a{font-size:13px;color:var(--acc);text-decoration:none;padding:10px 16px;border:1px solid var(--rule);border-radius:3px;background:#eef6eb;font-weight:600;letter-spacing:.03em;}
+  .nav a:hover{background:#e2efdd;}
+  .foot{margin-top:56px;padding-top:20px;border-top:1px solid var(--rule);font-size:12px;color:var(--ink-soft);line-height:1.7;letter-spacing:.03em;}
+  .hint{max-width:770px;margin:18px auto 0;font-size:12.5px;color:#5a6a5e;text-align:center;letter-spacing:.05em;}
+  .toc a{color:var(--ink);text-decoration:none;display:block;padding:18px 22px;border:1px solid var(--rule);border-radius:3px;background:#fbfdfa;margin:14px 0;}
+  .toc a:hover{background:#eef6eb;}
+  .toc .no{font-size:12px;letter-spacing:.16em;color:var(--acc);font-weight:700;}
+  .toc .tt{font-size:20px;font-weight:600;display:block;margin:2px 0 4px;}
+  .toc .ds{font-size:14px;color:var(--ink-soft);line-height:1.75;display:block;}
+  .toc .hk{font-size:12.5px;color:var(--side);font-weight:700;display:block;margin-top:6px;}
+  @media print{
+    @page{size:A4;margin:18mm 16mm;}
+    body{background:#fff;font-size:11pt;line-height:1.72;}
+    .sheet{box-shadow:none;border:none;margin:0;max-width:none;padding:0;}
+    h1{font-size:24pt;} h1 .sub{font-size:12.5pt;}
+    h2{font-size:15pt;margin-top:24pt;break-after:avoid;}
+    .aside,.caveat,.calc,.keybox,.record,.prob,.fig,table.dt{break-inside:avoid;}
+    .controls,details,.no-print,.nav{display:none;}
+  }
+  @media (max-width:640px){ .sheet{padding:40px 16px 60px;margin:0;} h1{font-size:25px;} body{font-size:16px;} .controls label{min-width:100%;} }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="series"><span>進化は計算機</span><span class="ep">番外編 ㊼ ／ 重力と他の力（19）</span></div>
+  <p class="eyebrow">㊹の総当たりを、情報と計算量の言葉で読み直す</p>
+  <h1>標準模型は何ビットか
+    <span class="sub">候補の理論は約 25.6 ビットぶんあり、量子異常の条件がそのうち 23.6 ビットを削って、標準模型の一世代だけを残す（残りの 2 ビットは符号と色の呼び名の対称性）。電荷の範囲を広げても、条件はちょうど必要なだけ削る。それを見つける計算量は、はい／いいえの総当たりで 2²³、グローバーで 2¹¹、進化で 2¹⁸〜2²¹、代数なら数十ステップ。宇宙は総当たりをしていない、という読みも出てくる。</span>
+  </h1>
+  <div class="byline">
+    <span>道具：数え上げ（Python）、針探し・決定木・選択の増幅（Lean）、進化 20 回</span>
+    <span>\(25.6-23.6=2\) ビット</span>
+  </div>
+
+  <p class="lead">㊹では、群 SU(3)×SU(2)×U(1) に左巻きフェルミオンを自由に載せた理論を総当たりし、量子異常と「手がある」を課すと標準模型の一世代だけが残ることを確かめました。この「残る」を、ビットで数えてみます。どの条件が何ビットの情報を持っていたのか。そして、その一点を見つけるのに、どれだけの計算が要るのか。</p>
+
+  <h2><span class="n">01</span>条件ごとのビット</h2>
+  <p>候補は、成分 15 個以下・多重項 5 個以下・電荷 |y| ≤ 9（0 を除く整数）の理論すべてです。条件を順に課して、残った数の log₂ を数えました（<code>research/qg23_bits.py</code>）。</p>
+  <div class="tblwrap"><table>
+    <tr><th>段階</th><th>残った候補</th><th>log₂</th><th>削ったビット</th></tr>
+    <tr><td>候補すべて</td><td>49,088,454</td><td>25.55</td><td></td></tr>
+    <tr><td>(A) SU(3)³・ウィッテン（型だけで決まる）</td><td>3,588,948</td><td>21.78</td><td>3.77</td></tr>
+    <tr><td>(B) 線形 3 本（SU(3)²U(1)、SU(2)²U(1)、重力）</td><td>1,094</td><td>10.10</td><td>11.68</td></tr>
+    <tr><td>(C) 三次 U(1)³</td><td>346</td><td>8.43</td><td>1.66</td></tr>
+    <tr><td>(D) 手がある（質量項なし）</td><td>4</td><td>2.00</td><td>6.43</td></tr>
+  </table></div>
+  <p>残った 4 個はすべて標準模型の一世代で、電荷の符号の反転（2 通り）と色の呼び名の入れ替え（2 通り）で同じものを数えています。<strong>本質的に残る情報は 0 ビット</strong>です。</p>
+  <ul>
+    <li><strong>線形の条件が大半を削る</strong>：3 本で約 12 ビット、1 本あたり約 4 ビット。電荷が整数の範囲から選ばれるとき、一本の線形方程式は「範囲の log₂」くらいを削ります。</li>
+    <li><strong>三次の条件は順番で見え方が変わる</strong>：線形の直後では 1.7 ビットしか削りません。残った候補の多くは、質量項の書ける（ベクトル的な）組で、それらは三次の条件を自動的に満たすからです。「手がある」を先に課すと、その後の三次の条件は 3.0 ビットを削ります。ビットの配分は課す順番に依り、合計だけが決まります。</li>
+  </ul>
+  <p>電荷の範囲を |y| ≤ 6, 9, 12 と広げると、候補は 22.8 → 25.6 → 27.6 ビットと増えますが、最後に残るのはいつも同じ標準模型でした（|y| ≤ 12 では電荷を 2 倍したものが加わって 8 個）。<strong>有限個の方程式が、事前の範囲がどれだけ広くても、必要なだけのビットを削る</strong>。電荷が量子化されている、ということの情報の言い方です。</p>
+
+  <h2><span class="n">02</span>見つけるのに、どれだけ問い合わせが要るか</h2>
+  <p>同じ一点を、やり方を変えて探すと、必要な計算量がまるで違います。</p>
+  <ul>
+    <li><strong>はい／いいえの総当たり</strong>：「これは矛盾のない理論か」だけを返す問い合わせでは、一回で調べられるのは候補一個だけです。M 個のうち M − 2 個以下しか調べていなければ、調べていない候補が 2 個残り、どちらが答えか区別できません（Lean の <code>needle</code>）。当たりが 4 個なら、平均 (M+1)/5 ≈ 2²³·² 回かかります。</li>
+    <li><strong>量子のグローバー探索</strong>：同じ問い合わせを量子の重ね合わせで行うと、約 (π/4)√(M/4) ≈ 2¹¹·⁴ 回で済みます。これより速くはできないことが知られています（Bennett ら 1997）。</li>
+    <li><strong>進化</strong>：㊹の進化（集団 200、適応度は量子異常の残りの大きさ）を種を変えて 20 回走らせました。600 世代以内に矛盾のない手のある理論に届いたのは 6 回（54〜123 世代）で、そのうち標準模型そのものは 1 回、残りは成分 16〜24 個の別解でした。失敗した回も含めた評価回数は、どれかの解 1 個あたり約 2¹⁸·²、標準模型 1 個あたり約 2²⁰·⁸ です。</li>
+    <li><strong>代数</strong>：線形の 3 本を解いて族 u + d = −2 を出し、三次の条件を −18(u+4)(u−2) と因数分解すれば終わりです。数十ステップです。</li>
+  </ul>
+  <div class="fig">
+    <div class="cap">図：標準模型の一世代を見つける計算量（log₂ 問い合わせ回数）。上の帯は候補の全体 25.6 ビット</div>
+    <canvas id="cv" width="680" height="285"></canvas>
+  </div>
+  <p>なぜ進化は総当たりより少し速いのか。決定木の数え上げで言えます。答えが K 通りの問い合わせを G 回して M 個を見分けるには M ≤ K^G が必要です（<code>decision_tree</code>）。はい／いいえは K = 2 でしかも一回で一個しか調べられませんが、進化の適応度は「量子異常がどれだけ残っているか」という連続の値で、一回の評価が 1 ビットより多くを返します。それでも、標準模型そのものを狙うと総当たりとの差は 2.5 ビット（約 6 倍）しかありませんでした。整数の三次の条件は「ほぼ 0」が作れず、坂を登る手がかりにならないからです。</p>
+  <p>選択そのものにも上限があります。半分を残す選択では、ある型の割合は一世代で高々 2 倍にしかならず（<code>selection_amp</code>、<code>doubling</code>）、一個体の新しい型が集団の過半数になるには約 log₂ N 世代かかります。情報を集団に書き込む速さには上限がある、という Kimura（1961）の考えの、いちばん簡単な形です。</p>
+
+  <h2><span class="n">03</span>宇宙は総当たりをしていない</h2>
+  <p>ここで見方を変えます。宇宙が計算機だとして、宇宙は標準模型を「探した」のでしょうか。</p>
+  <p>量子異常は、実行中に計算される量ではありません。量子異常のある理論は、そもそも矛盾していて動かない。プログラムで言えば、実行前の<strong>型の検査</strong>です。宇宙は 2²³ 回の試行も 2¹¹ 回のグローバーもしていなくて、型の検査を通るプログラムがほとんど一つしかなかった、と読めます。私たちがやった総当たりや進化は、その検査の結果を外から逆算する遠回りです。</p>
+  <p>もう一つ、宇宙は「細かいところを必要になるまで計算しない」ようにも見えます。場の量子論の<strong>切り離し定理</strong>（Appelquist・Carazzone 1975）では、重い粒子（質量 M）の効果は、エネルギー E の世界に (E/M)ⁿ の重みでしか現れません。たとえば統一点の X ボソン（㊱）が陽子 1 個を壊す確率は、陽子自身の時計 ħ/m_p で数えて、1 刻みあたり</p>
+  $$\Big(\frac{m_p}{M_X}\Big)^4\alpha_G^2\approx\Big(\frac{1}{10^{16}}\Big)^4\frac{1}{25^2}\approx 2^{-222}$$
+  <p>です。寿命 10³⁵ 年を陽子の時計で数えるとやはり約 2²²¹ 刻みで、つじつまが合います。ふだんの物理（原子・化学・星）は、この 222 ビット目より上の桁だけで計算できて、統一理論の「サブルーチン」を呼ばずに済みます。</p>
+  <p>呼び出すには代価を払います。スーパーカミオカンデは陽子約 7.5 × 10³³ 個を約 20 年見張っていて、これを陽子の時計で数えると約 2²²² 刻みです。必要な 222 ビットとちょうど同じ桁なのは偶然ではなく、「寿命の下限が 10³⁴ 年」とはそういう意味です。<strong>宇宙の細部は、それだけのビット数の観測を積んだときにだけ見える</strong>、という言い方ができます。</p>
+
+  <div class="caveat">
+    <span class="tag">正直な線</span>
+    <p style="margin-top:0;"><strong>ビット数は事前の範囲に依ります。</strong>「候補すべて」の 25.6 ビットは、成分 15 個以下・多重項 5 個以下・|y| ≤ 9 という私の決めた範囲の大きさです。条件ごとのビットの配分も課す順番に依ります。確かなのは「最後に残るのが本質的に 1 個」のほうです。</p>
+    <p><strong>計算量の比べ方は粗いです。</strong>進化の探索空間（多重項 9 個まで、成分の上限なし）は、総当たりの候補と同じではありません。進化の数字は 20 回だけの試行から出したもので、成功率 6/20、標準模型は 1/20 です。グローバーの回数は、候補をそのまま量子の重ね合わせで探す理想化した場合の数です。</p>
+    <p style="margin-bottom:0;">「宇宙は型の検査をしている」「宇宙は怠けて計算している」は<strong>読み方であって、物理の主張ではありません</strong>。量子異常の打ち消しと切り離し定理は場の量子論の結果で、宇宙が計算機かどうかとは独立に成り立ちます。また、量子力学の観測の問題（測るまで値が決まらない）とは別の話です。宇宙が計算機なら格子の粗さが見えるはずだという提案（宇宙線の方向の偏り、Beane・Davoudi・Savage 2012）はありますが、まだ何も見つかっていません。数え上げ以外の部分（グローバーの最適性、切り離し定理）は既知の結果として使い、Lean では証明していません。</p>
+  </div>
+
+  <div class="prob">
+    <div class="lbl">練習問題</div>
+    <p>次元 5 の崩壊 p → K⁺ν̄（㊺）について、寿命 10³⁴ 年を陽子の時計 ħ/m_p で数えると何ビットになるか求め、e⁺π⁰ の 222 ビットと比べてください（答え：約 218 ビット。寿命が 1 桁短いぶん、log₂ 10 ≈ 3.3 ビット少ない）。</p>
+  </div>
+
+  <div class="record">
+    <h2 style="border:none;"><span class="n">番外編㊼まとめ</span>標準模型は 0 ビット、見つけるのは 2¹¹〜2²³、宇宙は検査するだけ</h2>
+    <p>候補 25.6 ビットのうち、型の条件 3.8、線形 3 本 11.7、三次と「手がある」で 8.1 ビットを削り、対称性の 2 ビットだけが残る（範囲を広げても同じ）。見つける計算量は、はい／いいえの総当たり 2²³·²、グローバー 2¹¹·⁴、進化 2¹⁸·²（どれかの解）〜2²⁰·⁸（標準模型）、代数は数十ステップ。針探し・決定木・選択の増幅を Lean で証明。宇宙は量子異常という型の検査をするだけで探していない、また切り離し定理により統一理論の効果は 2⁻²²² の桁にしか現れない、という読みを添えた。</p>
+  </div>
+
+  <div class="nav">
+    <a href="shinka-bangai-bunri.html">← 番外編㊻：切り離された超対称</a>
+    <a href="index.html">目次へ</a>
+  </div>
+  <div class="foot">「進化は計算機」番外編㊼。数え上げは research/qg23_bits.py、進化は research/qg20_evolve.py と qg23_evo.txt、Lean は research/lean/Bits.lean。</div>
+
+
+</div>
+<p class="hint no-print">印刷 / PDF 化：Ctrl+P。図は、標準模型の一世代を候補の中から見つける方法ごとに、必要な問い合わせの回数を log₂ で並べたもの。はい／いいえの総当たり、量子のグローバー探索、進化（どれかの解・標準模型そのもの）、代数（型の検査）。</p>
+<script>
+/* 共通：HiDPI canvas */
+function setupHiDPI(c){if(!c._w0){c._w0=c.width;c._h0=c.height;}var r=window.devicePixelRatio||1,w=c.clientWidth||c._w0,h=c._h0*w/c._w0;
+  c.width=Math.round(w*r);c.height=Math.round(h*r);var x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);return {ctx:x,w:w,h:h};}
+function randn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+</script>
+
+<script>
+(function(){
+  var cv=document.getElementById('cv'),c=cv.getContext('2d');
+  function draw(){
+    var W=cv.clientWidth||680,H=285;cv.width=W;cv.height=H;
+    var L=210,R=W-60,T=20,x1=27;
+    function X(b){return L+b/x1*(R-L);}
+    var rows=[['候補の全体',25.55,'#bbb'],['はい／いいえの総当たり',23.23,'#c0603a'],['進化（標準模型そのもの）',20.78,'#2f8a55'],['進化（どれかの解）',18.19,'#6fb08a'],['量子のグローバー探索',11.43,'#3a6fb0'],['代数（型の検査）',5,'#a04080']];
+    c.clearRect(0,0,W,H);c.font='13px sans-serif';
+    rows.forEach(function(r,i){var y=T+i*36;c.fillStyle=r[2];c.fillRect(L,y,X(r[1])-L,24);
+      c.fillStyle='#333';c.textAlign='right';c.fillText(r[0],L-8,y+16);c.textAlign='left';c.fillText((i==5?'約 2^5':'2^'+r[1].toFixed(1)),X(r[1])+6,y+16);});
+    c.strokeStyle='#888';c.beginPath();c.moveTo(L,T+6*36-4);c.lineTo(R,T+6*36-4);c.stroke();
+    c.fillStyle='#555';c.textAlign='center';for(var b=0;b<=25;b+=5)c.fillText(b,X(b),T+6*36+12);
+    c.fillText('log₂（問い合わせの回数）',(L+R)/2,T+6*36+28);
+  }
+  window.addEventListener('resize',draw);draw();
+})();
+</script>
+
+</body>
+</html>
