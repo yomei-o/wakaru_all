@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>三つの力は一点に集まるか ── 結合定数の統一と、重力の上限 ｜ 進化は計算機 番外編㉛</title>
+<script>
+  window.MathJax = { tex:{inlineMath:[['\\(','\\)']],displayMath:[['$$','$$']]}, svg:{fontCache:'global'} };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" id="MathJax-script"></script>
+<style>
+  :root{
+    --ink:#16211a; --ink-soft:#4a5a4f;
+    --paper:#f1f6ef; --paper-edge:#d6e4d2;   /* 緑の紙：進化・集団 */
+    --side:#2f5a3c; --side-bg:#e5efe2;
+    --warn:#8a4b2f;
+    --calc:#2a6a45; --calc-bg:#e5efe2;
+    --rule:#cfe0ca; --hair:#a9c9a2;
+    --acc:#2f8a55;
+    --grid:#dbe9d6;
+    --c1:#c0603a; --c2:#2f6fb0; --c3:#2f8a55; --c4:#8a5cb0;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0;background:var(--paper-edge);color:var(--ink);
+    font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho",'Noto Serif JP',serif;
+    line-height:1.92;font-size:17px;letter-spacing:.01em;}
+  .sheet{max-width:770px;margin:32px auto;background:var(--paper);
+    padding:64px 70px 90px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 20px 60px rgba(0,0,0,.10);
+    border:1px solid var(--paper-edge);}
+  .sans,.series,.eyebrow,.byline,h2 .n,.aside,.caveat,.calc .tag,.fig .cap,.controls,.readout,.legend,table.dt,.keybox .lbl,.prob .lbl,details,.nav a,.foot,.hint,.btn{
+    font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",'Noto Sans JP',sans-serif;}
+  .series{font-size:12px;letter-spacing:.3em;color:var(--acc);margin:0 0 6px;font-weight:700;
+    display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;}
+  .series .ep{color:var(--ink-soft);letter-spacing:.14em;font-weight:600;font-size:11.5px;}
+  .eyebrow{font-size:12px;letter-spacing:.16em;color:var(--side);margin:0 0 22px;font-weight:600;}
+  h1{font-size:34px;line-height:1.3;margin:0 0 8px;font-weight:600;letter-spacing:.02em;}
+  h1 .sub{display:block;font-size:18px;color:var(--ink-soft);font-weight:400;margin-top:14px;letter-spacing:.05em;line-height:1.7;}
+  .byline{font-size:12.5px;color:var(--ink-soft);letter-spacing:.06em;margin-top:26px;padding-top:18px;
+    border-top:2px solid var(--ink);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+  h2{font-size:23px;font-weight:600;margin:54px 0 4px;letter-spacing:.03em;line-height:1.42;}
+  h2 .n{color:var(--acc);font-size:13.5px;letter-spacing:.12em;display:block;margin-bottom:3px;font-weight:600;}
+  h3{font-size:17px;font-weight:600;margin:28px 0 2px;letter-spacing:.02em;}
+  p{margin:15px 0;}
+  .lead{font-size:19px;line-height:1.85;}
+  em{font-style:normal;background:linear-gradient(transparent 62%, #c5e2bf 62%);padding:0 .05em;}
+  strong{font-weight:600;}
+  .aside{margin:24px 0;background:var(--side-bg);border-left:3px solid var(--side);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#1f3a28;}
+  .aside .tag,.caveat .tag,.calc .tag{display:block;font-size:11px;letter-spacing:.2em;font-weight:700;margin-bottom:7px;}
+  .aside .tag{color:var(--side);}
+  .caveat{margin:24px 0;background:#f6ede4;border-left:3px solid var(--warn);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#3f2a1c;}
+  .caveat .tag{color:var(--warn);}
+  .calc{margin:26px 0;background:var(--calc-bg);border:1px solid #c9dfc3;border-left:3px solid var(--calc);padding:18px 24px 8px;border-radius:2px;}
+  .calc .tag{color:var(--calc);}
+  .fig{margin:26px 0;padding:18px 20px 20px;background:#f8fbf7;border:1px solid var(--rule);border-radius:4px;}
+  .fig .cap{font-size:12.5px;color:var(--ink-soft);margin-bottom:10px;letter-spacing:.03em;}
+  .fig canvas{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--grid);border-radius:2px;touch-action:none;}
+  .controls{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:14px;font-size:13px;color:var(--ink-soft);}
+  .controls label{display:flex;flex-direction:column;gap:4px;min-width:220px;flex:1;}
+  .controls .val{color:var(--acc);font-weight:700;}
+  input[type=range]{width:100%;accent-color:var(--acc);}
+  .btn{font-size:13px;color:var(--acc);background:#eef6eb;border:1px solid var(--rule);border-radius:3px;padding:8px 14px;cursor:pointer;font-weight:600;}
+  .btn:hover{background:#e2efdd;}
+  .readout{font-size:13.5px;margin-top:10px;padding:9px 13px;border-radius:3px;font-weight:600;line-height:1.6;background:#e5efe2;color:#245c3a;}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--ink-soft);margin-top:8px;}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .swatch{width:12px;height:12px;border-radius:50%;display:inline-block;}
+  table.dt{width:100%;border-collapse:collapse;margin:22px 0;font-size:13.5px;}
+  table.dt th,table.dt td{border:1px solid var(--rule);padding:9px 12px;text-align:left;line-height:1.6;vertical-align:top;}
+  table.dt th{background:var(--side-bg);color:var(--side);font-weight:700;letter-spacing:.04em;font-size:12.5px;}
+  table.dt td .g{color:var(--acc);font-weight:700;}
+  .tw{overflow-x:auto;}
+  mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%;}
+  .divider{text-align:center;color:var(--hair);letter-spacing:1em;margin:46px 0;font-size:12px;}
+  .keybox{margin:30px 0;padding:20px 26px;border:1.5px solid var(--ink);background:#fcfefb;border-radius:2px;}
+  .keybox .lbl{font-size:11px;letter-spacing:.2em;color:var(--ink-soft);font-weight:700;margin-bottom:4px;}
+  .prob{margin:30px 0;padding:22px 26px 10px;border:1.5px dashed var(--acc);border-radius:2px;background:#eef6eb;}
+  .prob .lbl{font-size:11px;letter-spacing:.2em;color:var(--acc);font-weight:700;margin-bottom:10px;}
+  .prob ol{margin:0;padding-left:1.3em;} .prob li{margin:10px 0;}
+  details{margin-top:12px;font-size:14px;}
+  summary{cursor:pointer;color:var(--acc);font-weight:600;letter-spacing:.04em;}
+  details[open] summary{margin-bottom:8px;} .ans{color:#1f4f33;line-height:1.75;}
+  .record{margin:52px 0 8px;padding:30px 34px;border:1.5px solid var(--rule);border-radius:2px;background:linear-gradient(180deg,#fcfefb,#e8f1e5);}
+  .record h2{margin-top:0;} .record p:last-child{margin-bottom:0;}
+  .nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 0;}
+  .nav a{font-size:13px;color:var(--acc);text-decoration:none;padding:10px 16px;border:1px solid var(--rule);border-radius:3px;background:#eef6eb;font-weight:600;letter-spacing:.03em;}
+  .nav a:hover{background:#e2efdd;}
+  .foot{margin-top:56px;padding-top:20px;border-top:1px solid var(--rule);font-size:12px;color:var(--ink-soft);line-height:1.7;letter-spacing:.03em;}
+  .hint{max-width:770px;margin:18px auto 0;font-size:12.5px;color:#5a6a5e;text-align:center;letter-spacing:.05em;}
+  .toc a{color:var(--ink);text-decoration:none;display:block;padding:18px 22px;border:1px solid var(--rule);border-radius:3px;background:#fbfdfa;margin:14px 0;}
+  .toc a:hover{background:#eef6eb;}
+  .toc .no{font-size:12px;letter-spacing:.16em;color:var(--acc);font-weight:700;}
+  .toc .tt{font-size:20px;font-weight:600;display:block;margin:2px 0 4px;}
+  .toc .ds{font-size:14px;color:var(--ink-soft);line-height:1.75;display:block;}
+  .toc .hk{font-size:12.5px;color:var(--side);font-weight:700;display:block;margin-top:6px;}
+  @media print{
+    @page{size:A4;margin:18mm 16mm;}
+    body{background:#fff;font-size:11pt;line-height:1.72;}
+    .sheet{box-shadow:none;border:none;margin:0;max-width:none;padding:0;}
+    h1{font-size:24pt;} h1 .sub{font-size:12.5pt;}
+    h2{font-size:15pt;margin-top:24pt;break-after:avoid;}
+    .aside,.caveat,.calc,.keybox,.record,.prob,.fig,table.dt{break-inside:avoid;}
+    .controls,details,.no-print,.nav{display:none;}
+  }
+  @media (max-width:640px){ .sheet{padding:40px 16px 60px;margin:0;} h1{font-size:25px;} body{font-size:16px;} .controls label{min-width:100%;} }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="series"><span>進化は計算機</span><span class="ep">番外編 ㉛ ／ 重力と他の力（3）</span></div>
+  <p class="eyebrow">力の統一に一番近い、数で確かめられる事実</p>
+  <h1>三つの力は一点に集まるか
+    <span class="sub">電磁気力・弱い力・強い力の強さは、エネルギーとともに変わる（繰り込み群）。1 ループでは強さの逆数が対数のエネルギーについて直線になり、三本の直線が一点で交わるかどうかは一つの数 B で判定できる。<br>測定は B = 0.7172 ± 0.0022。標準模型は 115/218 = 0.528 で外れ、超対称（MSSM）は 5/7 = 0.714 で合う。交点 2.0 × 10¹⁶ GeV は、番外編㉙㉚の重力の上限より約 100 倍低いところにあった。</span>
+  </h1>
+  <div class="byline">
+    <span>道具：1 ループの繰り込み群、Lean</span>
+    <span>フック式：\(\displaystyle B=\frac{\alpha_3^{-1}-\alpha_2^{-1}}{\alpha_2^{-1}-\alpha_1^{-1}}\Big|_{M_Z}=\frac{b_3-b_2}{b_2-b_1}\)</span>
+  </div>
+
+  <p class="lead">番外編㉙㉚で、重力と他の力のあいだの不等式を二つ得ました。でも「力の統一」と言うとき、多くの物理学者がまず思い浮かべるのは、重力以外の三つの力の強さが高いエネルギーで一つにそろう、という話です。これは予想ではなく、測定値から計算できます。</p>
+
+  <h2><span class="n">01</span>力の強さは走る</h2>
+  <p>力の強さ（結合定数 α）は、どのエネルギーで測るかで変わります。粗く見るほど（低いエネルギーほど）、真空の揺らぎに遮られて値が変わる ── 番外編㉑の「粗視化」と同じ操作を、場の理論で行ったものが繰り込み群です。1 ループでは</p>
+  $$\alpha_i^{-1}(\mu)=\alpha_i^{-1}(M_Z)-\frac{b_i}{2\pi}\ln\frac{\mu}{M_Z}$$
+  <p>と、逆数が \(\ln\mu\) について直線になります。傾き \(b_i\) は、どんな粒子がいるかだけで決まる数です（標準模型で \(41/10,\,-19/6,\,-7\)、超対称の MSSM で \(33/5,\,1,\,-3\)）。出発点は Z 粒子の質量 M_Z = 91.19 GeV での測定値：\(\alpha_1^{-1}=59.02\)、\(\alpha_2^{-1}=29.59\)、\(\alpha_3^{-1}=8.48\)（α_s = 0.1180）。</p>
+  <div class="fig">
+    <div class="cap">図：三つの力の強さの逆数。点線が標準模型、実線が MSSM。縦の線は MSSM の交点 2.0 × 10¹⁶ GeV</div>
+    <canvas id="cv" width="680" height="300"></canvas>
+  </div>
+
+  <h2><span class="n">02</span>B 検定：一点で交わる条件</h2>
+  <p>三本の直線 \(a_i-b_it\) が一点で交わるのは、\((a_3-a_2)(b_2-b_1)=(a_2-a_1)(b_3-b_2)\) のときに限ります（Lean の <code>concurrent_iff</code>）。左辺の測定値の比と右辺の傾きの比を比べるのが B 検定です。</p>
+  <div class="tw"><table class="dt">
+    <tr><th></th><th>B</th><th>交わり方</th></tr>
+    <tr><td>測定（M_Z の値から）</td><td><strong>0.7172 ± 0.0022</strong></td><td>──</td></tr>
+    <tr><td>標準模型</td><td>115/218 = 0.5275（<code>B_SM</code>）</td><td>α₁ = α₂ は 1.0 × 10¹³ GeV、そこで α₃⁻¹ が 5.6 ずれる</td></tr>
+    <tr><td>超対称（MSSM）</td><td>5/7 = 0.7143（<code>B_MSSM</code>）</td><td>α₁ = α₂ は 2.0 × 10¹⁶ GeV、ずれ 0.09（α⁻¹ = 24.3）</td></tr>
+  </table></div>
+  <p>Lean の <code>B_test</code>：測定値が [0.715, 0.720] にあれば、5/7 とは 0.006 以内、115/218 とは 0.18 以上離れている。<strong>標準模型だけでは三つの力は一点に集まらず、超対称の粒子を足すとほぼ集まる</strong>。1991 年に LEP の精密測定で注目された、有名な結果です。</p>
+
+  <h2><span class="n">03</span>統一点と、重力の上限</h2>
+  <p>MSSM の統一点 \(M_{\rm GUT}=2.0\times10^{16}\) GeV、\(\alpha_{\rm GUT}=1/24.3\)（g = 0.72）を、番外編㉙㉚の上限と比べました（qg10_unify.py）。</p>
+  <div class="tw"><table class="dt">
+    <tr><th>上限</th><th>値</th><th>M_GUT はその何倍</th></tr>
+    <tr><td>磁荷版の弱い重力予想 \(\Lambda\lesssim gM_{\rm Pl}\)（換算プランク質量 2.4 × 10¹⁸）</td><td>1.75 × 10¹⁸ GeV</td><td>0.012</td></tr>
+    <tr><td>種の上限 \(3.26\,M_{\rm Pl}/\sqrt N\)、MSSM の自由度 N = 244</td><td>2.55 × 10¹⁸ GeV</td><td>0.008</td></tr>
+    <tr><td>同、SU(5) の重い場まで入れた目安 N ≈ 800</td><td>1.34 × 10¹⁸ GeV</td><td>0.015</td></tr>
+  </table></div>
+  <p>統一点は、重力が無視できなくなる場所より<strong>約 100 倍低い</strong>ところにあり、どちらの上限とも矛盾しません。逆に、種の上限が統一点まで下りてくるには約 4 × 10⁶ 種の場が要ります。統一点と重力の上限が「近いがはっきり離れている」ことは、三つの力の統一と重力の統一が別の段階で起きる可能性を示しています。ただ、なぜ 100 倍なのかは分かりません。</p>
+
+  <h2><span class="n">04</span>陽子は崩れるか</h2>
+  <p>三つの力が一つにまとまると、クォークとレプトンを入れ替える重い粒子（質量 M_X ≈ M_GUT）が現れ、陽子が崩れます。寿命の目安 \(\tau\approx M_X^4/(\alpha_{\rm GUT}^2m_p^5)\)：</p>
+  <div class="tw"><table class="dt">
+    <tr><th></th><th>M_X</th><th>寿命の目安</th></tr>
+    <tr><td>標準模型（α₁ = α₂ の点）</td><td>1.0 × 10¹³ GeV</td><td>約 6 × 10²³ 年 ── <strong>測定で否定</strong></td></tr>
+    <tr><td>MSSM</td><td>2.0 × 10¹⁶ GeV</td><td>約 3 × 10³⁶ 年</td></tr>
+    <tr><td>スーパーカミオカンデの下限（p → e⁺π⁰）</td><td colspan="2">2.4 × 10³⁴ 年</td></tr>
+  </table></div>
+  <p>標準模型のままの統一は陽子崩壊で否定され、MSSM の統一は今の下限を 100 倍ほど上回っています。ハイパーカミオカンデ（建設中）は、この範囲の一部に届く感度を目指しています。</p>
+
+  <h2><span class="n">05</span>ここまでの地図</h2>
+  <div class="tw"><table class="dt">
+    <tr><th>回</th><th>関係</th><th>状態</th></tr>
+    <tr><td>㉛</td><td>三つの力の強さが 2 × 10¹⁶ GeV で一点に集まる（超対称があれば）</td><td>測定値からの計算。超対称の粒子は LHC で未発見</td></tr>
+    <tr><td>㉙</td><td>重力はどの力より弱い（q/m ≥ 1 の粒子がある）</td><td>予想。補正つきブラックホールで成り立つ例を Lean で証明</td></tr>
+    <tr><td>㉚</td><td>\(M_{\rm Pl}^2\gtrsim N\Lambda^2\)</td><td>もつれのエントロピーからの議論。係数は格子依存</td></tr>
+  </table></div>
+  <p>三つの力は統一点に向かって集まり、重力はそこより約 100 倍上で、ブラックホールのエントロピーを通して全部の場を数えている ── 今の手持ちで描ける絵はここまでです。</p>
+
+  <div class="caveat">
+    <span class="tag">正直な線</span>
+    <p style="margin-top:0;">結合定数の走り、1 ループの係数、B 検定、MSSM で統一がよく合うこと（Amaldi・de Boer・Fürstenau、Langacker・Luo、Ellis ら 1991）、最小 SU(5) が陽子崩壊で否定されたことは、どれも<strong>既知</strong>です。新しいのは、一点で交わる条件と B の値を Lean に入れ、統一点を番外編㉙㉚の上限と並べたことだけです。</p>
+    <p>計算は 1 ループだけで、2 ループの補正、超対称の粒子の質量のしきい値（ここでは M_Z から MSSM としている）、GUT の重い粒子のしきい値は入れていません。これらで B は ±0.01 程度、M_GUT は数倍動きます。陽子の寿命は桁の目安で、行列要素や崩壊のチャネル（MSSM では p → K⁺ν̄ が主になることが多い）を入れると大きく変わります。</p>
+    <p style="margin-bottom:0;">超対称の粒子は LHC でまだ見つかっていません。1 TeV 付近にあるという素朴な期待は、強い制約を受けています。「MSSM で合う」ことは、超対称があることの証拠ではありません。種の上限の自由度 N はスカラー換算の粗い目安です。</p>
+  </div>
+
+  <div class="prob">
+    <div class="lbl">練習問題</div>
+    <ol>
+      <li>MSSM の係数 (33/5, 1, −3) から B = 5/7 を確かめよ。
+        <details><summary>答えを見る</summary><div class="ans">(b₃ − b₂)/(b₂ − b₁) = (−3 − 1)/(1 − 33/5) = (−4)/(−28/5) = 20/28 = 5/7。</div></details></li>
+      <li>M_X を 10 倍にすると陽子の寿命の目安は何倍になるか。
+        <details><summary>答えを見る</summary><div class="ans">τ ∝ M_X⁴ なので 10⁴ 倍。統一点の位置の小さな違いが、寿命では大きな違いになる。</div></details></li>
+    </ol>
+  </div>
+
+  <div class="record">
+    <h2 style="border:none;"><span class="n">番外編㉛まとめ</span>三つの力は集まり、重力はその 100 倍上にいる</h2>
+    <p>1 ループの繰り込み群で、三つの力の強さの逆数は対数のエネルギーについて直線になる。一点で交わる条件（B 検定）を Lean で証明し、測定 B = 0.7172 ± 0.0022 は標準模型の 115/218 から外れ、MSSM の 5/7 と合うことを確かめた。統一点 2.0 × 10¹⁶ GeV は、磁荷版の弱い重力予想と種の上限（約 2 × 10¹⁸ GeV）より約 100 倍低く、矛盾しない。標準模型のままの統一は陽子崩壊で否定、MSSM の目安は 3 × 10³⁶ 年。どれも既知で、超対称は未発見。</p>
+  </div>
+
+  <div class="nav">
+    <a href="shinka-bangai-shu.html">← 番外編㉚：場の種類が多いほど、重力は弱い</a>
+    <a href="index.html">目次へ</a>
+  </div>
+  <div class="foot">「進化は計算機」番外編㉛。数値は research/qg10_unify.py、Lean は research/lean/Unify.lean。</div>
+
+
+</div>
+<p class="hint no-print">印刷 / PDF 化：Ctrl+P。図は、三つの力の強さの逆数 α⁻¹ をエネルギー（対数）に対して描いたものです。点線が標準模型、実線が超対称（MSSM）。</p>
+<script>
+/* 共通：HiDPI canvas */
+function setupHiDPI(c){if(!c._w0){c._w0=c.width;c._h0=c.height;}var r=window.devicePixelRatio||1,w=c.clientWidth||c._w0,h=c._h0*w/c._w0;
+  c.width=Math.round(w*r);c.height=Math.round(h*r);var x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);return {ctx:x,w:w,h:h};}
+function randn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+</script>
+
+<script>
+(function(){
+  var cv=document.getElementById('cv'),c=cv.getContext('2d');
+  var a=[59.019,29.585,8.475],MZ=91.1876,bS=[4.1,-19/6,-7],bM=[6.6,1,-3],col=['#4a7ab0','#2f8a55','#c0603a'],nm=['α₁⁻¹（U(1) ハイパー電荷）','α₂⁻¹（弱い力）','α₃⁻¹（強い力）'];
+  function draw(){
+    var W=cv.clientWidth||680,H=300;cv.width=W;cv.height=H;var L=46,R=W-20,T=12,B=H-34;
+    function X(l){return L+(l-2)/(19-2)*(R-L);}function Y(v){return B-v/62*(B-T);}
+    c.clearRect(0,0,W,H);c.font='12px sans-serif';c.strokeStyle='#dde5df';c.fillStyle='#6a7a6e';
+    for(var v=0;v<=60;v+=10){c.beginPath();c.moveTo(L,Y(v));c.lineTo(R,Y(v));c.stroke();c.fillText(v,L-24,Y(v)+4);}
+    for(var l=2;l<=19;l+=2){c.fillText('10^'+l,X(l)-12,B+16);}c.fillText('エネルギー μ（GeV）',L+(R-L)/2-50,B+30);
+    for(var i=0;i<3;i++){[[bS,[5,4]],[bM,[]]].forEach(function(s){c.setLineDash(s[1]);c.strokeStyle=col[i];c.lineWidth=2;c.beginPath();
+      for(var k=0;k<=200;k++){var l=Math.log10(MZ)+(19-Math.log10(MZ))*k/200,t=Math.log(Math.pow(10,l)/MZ),v=a[i]-s[0][i]*t/(2*Math.PI);if(k==0)c.moveTo(X(l),Y(v));else c.lineTo(X(l),Y(v));}c.stroke();});
+      c.setLineDash([]);c.fillStyle=col[i];c.fillText(nm[i],X(10.5),Y(11)+16*i);}
+    c.setLineDash([2,3]);c.strokeStyle='#8a8a8a';c.lineWidth=1;c.beginPath();c.moveTo(X(16.3),T);c.lineTo(X(16.3),B);c.stroke();c.setLineDash([]);
+  }
+  window.addEventListener('resize',draw);draw();
+})();
+</script>
+
+</body>
+</html>
