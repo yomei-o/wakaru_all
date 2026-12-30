@@ -586,3 +586,7 @@ L = L0 + aθ²/2、ĝ = (1/Nσ)Σ L(θ+σε_i) ε_i（ベースラインなし�
 - qg40_weak.py：3D 格子 (∇²−M²)φ=−δ で湯川。m_W=80.3、m_Z=91.5、sin²θ=0.231、G_F=1.1664e-5、範囲 2.46e-18 m。弱/電磁 1 GeV で 7e-4、1 TeV で 4.6。
 - Confine.lean（noncomm、loop_invariant、area_law、creutz）、Weak.lean（mz_cos、charge、weaker、catch_up）。sorry 0、標準公理。
 - 失敗：Bash の screenshot パスで "\\$f" が展開エラーになりコマンド全体が走らなかった → スラッシュで再実行。
+
+## 83. 重力も換算表の一周のずれ（番外 65、2026-12-30）
+- qg41_grav_loop.py：球面で 3D 射影による平行移動（基底の公式を使わない）、θ₀=30° で 0.84179 = 2π(1−cos)。最初は回転速度を手で入れてしまい独立な検証になっていなかった → 射影法に変更。正二十面体の細分 12〜642 頂点で欠損角の合計 4π、欠損/面積 1.3125→1.0053。GP-B：r=7027.4 km で 6604 mas/年（7013 km だと 6637、半径に敏感）。
+- GravLoop.lean：icosa、flat_six、geodetic、equator。sorry 0、標準公理。
