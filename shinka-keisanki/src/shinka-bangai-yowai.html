@@ -1,0 +1,112 @@
+<!--title:重力は一番弱くなければならない ── 弱い重力予想を、変分の不等式で ｜ 進化は計算機 番外編㉙|hint:印刷 / PDF 化：Ctrl+P。図は、補正の強さ γ ごとに、磁荷 P = 1 のブラックホールの質量関数 M(r)（地平線の半径 r で書いたもの）を描いたものです。谷底が極限の質量です。-->
+  <div class="series"><span>進化は計算機</span><span class="ep">番外編 ㉙ ／ 重力と他の力（1）</span></div>
+  <p class="eyebrow">力の統一への入口として：重力と電磁気力のあいだに、証明できる関係はあるか</p>
+  <h1>重力は一番弱くなければならない
+    <span class="sub">「どんな重力の理論にも、電荷が重さより大きい粒子がなければならない」── 弱い重力予想は、重力と他の力を結ぶ数少ない一般的な主張です。<br>荷電粒子を積分して消すと、光子の自己相互作用が正の係数で出る。その補正が入ったブラックホールは、電荷より軽くなる。これを Lean で証明し、エントロピーとの関係（Goon–Penco）を数値で確かめた。鍵は、番外編⑰の速度制限と同じ形の変分の不等式です。</span>
+  </h1>
+  <div class="byline">
+    <span>道具：ライスナー–ノルドシュトロムのブラックホール、オイラー–ハイゼンベルクの有効作用、Lean</span>
+    <span>フック式：\(\displaystyle \frac{dM_{\rm ext}}{d\gamma}=-\lim_{T\to0}T\Big(\frac{\partial S}{\partial\gamma}\Big)_{M,P}\)</span>
+  </div>
+
+  <p class="lead">前回の問い「重力と他の力の関係は何か分かったか」への答えは「まだ何も」でした。力の統一そのものには、この道具では届きません。でも、統一された理論が満たすべき<strong>制約</strong>なら、手で確かめられるものがあります。いちばん有名なのが弱い重力予想（Arkani-Hamed・Motl・Nicolis・Vafa 2006）です。</p>
+
+  <h2><span class="n">01</span>弱い重力予想とは</h2>
+  <p>電荷 Q、質量 M のブラックホール（G = 1 の単位）は M ≥ Q を満たし、等号が「極限」です。極限のブラックホールが崩壊するには、電荷と重さの比が 1 以上の粒子を出すしかない（M − m ≥ Q − q なら q ≥ m）。そういう粒子が一つもなければ、極限のブラックホールは永遠に崩壊できない状態として無数に残ります。それを禁じるのが弱い重力予想です：<strong>q/m ≥ 1 の粒子が少なくとも一つある</strong>。言い換えると、その粒子どうしでは重力が電気力より弱い。</p>
+  <p>現実では、電子どうしの電気力は重力の \(4.17\times10^{42}\) 倍、q/m は下限の \(2.0\times10^{21}\) 倍で、予想を大きく満たしています。問いは「なぜそうでなければならないか」です。</p>
+
+  <h2><span class="n">02</span>積分して消すと、ブラックホールは電荷より軽くなる</h2>
+  <p>電子のような荷電粒子を、低いエネルギーでは見えないとして積分して消すと、光子どうしの相互作用 \((F_{\mu\nu}F^{\mu\nu})^2\) が<strong>正の係数</strong>で現れます（オイラー–ハイゼンベルク）。この係数が正であることは、因果律とユニタリティからも要請されます。</p>
+  <p>磁荷 P のブラックホールでは、この項が磁場のエネルギー密度を \(B^2/8\pi\) から少し下げ、計量関数は</p>
+  $$f(r)=1-\frac{2M}{r}+\frac{P^2}{r^2}-\frac{2\gamma P^4}{r^6},\qquad \gamma>0$$
+  <p>になります（γ は係数に比例）。Lean で証明したこと（<code>WGC.lean</code>、sorry 0、公理は標準の三つ）：</p>
+  <div class="tw"><table class="dt">
+    <tr><th>定理</th><th>内容</th></tr>
+    <tr><td><code>horizon_at_P</code></td><td>M = P − γ/P のとき f(P) = 0</td></tr>
+    <tr><td><code>outside_positive</code></td><td>r > P では f(r) > 0（\(f=(1-P/r)^2+2\gamma(r^5-P^5)/(Pr^6)\) と書けるから）。r = P は外側の地平線</td></tr>
+    <tr><td><code>slope_at_P</code></td><td>地平線での傾き f′(P) = 10γ/P³ > 0（温度が正）</td></tr>
+    <tr><td><code>charge_exceeds_mass</code></td><td>0 < γ < P² なら、質量 P − γ/P > 0 で <strong>電荷 / 質量 > 1</strong> のブラックホールがある</td></tr>
+  </table></div>
+  <p>温度がまだ正なので、極限のブラックホールはこれよりさらに軽く、電荷と重さの比はさらに大きい。つまり補正の入った世界では、<strong>小さな極限ブラックホールそのものが「q/m > 1 の状態」</strong>になって、予想を満たす。</p>
+
+  <h2><span class="n">03</span>変分の不等式の連鎖</h2>
+  <p>この結論は、二つの「最小は下がる」でできています。</p>
+  <ol>
+    <li><strong>積分して消すと下がる</strong>：重い場 χ を消した有効作用は \(\inf_\chi I(\phi,\chi)\le I(\phi,0)\)（<code>integrate_out_le</code>）。これが係数を正にし、エネルギー密度を下げる。</li>
+    <li><strong>下がった関数の最小は下がる</strong>：極限の質量は、地平線の半径 r で書いた質量関数 M(r) の谷底。関数がどこでも下がれば谷底も下がる（<code>min_decreases</code>）。</li>
+  </ol>
+  <p>番外編⑰の速度制限も、ギブスの変分原理（「最小の自由エネルギー ≤ どの分布を入れた値」）から出ていました。<strong>選択の上限と、重力が一番弱いことは、同じ形の不等式の別の使い方</strong>です。ただし同じなのは「下限を与える変分の不等式」という形だけで、片方からもう片方が導けるわけではありません。</p>
+  <div class="fig">
+    <div class="cap">図：質量関数 M(r)（P = 1）。γ を上げると谷底（極限の質量）が 1 より下がる。印は谷底</div>
+    <canvas id="cv" width="680" height="270"></canvas>
+  </div>
+
+  <h2><span class="n">04</span>エントロピーで見る（Goon–Penco の関係）</h2>
+  <p>谷底の下がり方は、包絡線の公式で \(dM_{\rm ext}/d\gamma=\partial M/\partial\gamma|_{r_{\rm ext}}=-P^4/r_{\rm ext}^5\)。一方 Goon と Penco（2019）は、これが「質量と電荷を固定したときのエントロピーの増え方 × 温度」の極限に等しいという一般の関係を示しました。数値で確かめました（qg8_wgc.py、γ = 0.003）：</p>
+  <div class="tw"><table class="dt">
+    <tr><th>M − M_ext</th><th>温度 T</th><th>∂S/∂γ</th><th>−T ∂S/∂γ</th></tr>
+    <tr><td>10⁻²</td><td>1.70 × 10⁻²</td><td>30.8</td><td>−0.522</td></tr>
+    <tr><td>10⁻⁴</td><td>2.17 × 10⁻³</td><td>464.7</td><td>−1.0077</td></tr>
+    <tr><td>10⁻⁶</td><td>2.22 × 10⁻⁴</td><td>4844</td><td>−1.0768</td></tr>
+    <tr><td>10⁻⁸</td><td>2.23 × 10⁻⁵</td><td>48647</td><td>−1.0840</td></tr>
+    <tr><td colspan="3">包絡線 −P⁴/r_ext⁵</td><td>−1.0848</td></tr>
+  </table></div>
+  <p>極限に近づくにつれて \(\sqrt{M-M_{\rm ext}}\) の速さで包絡線の値に収束します。エントロピーの増え方 ∂S/∂γ はどこでも正です。<strong>補正がエントロピーを増やす ⇔ 極限の質量が下がる ⇔ 小さなブラックホールが電荷より軽い</strong>。Cheung・Liu・Remmen（2018）は、この向きで弱い重力予想をエントロピーの正しさから導く議論をしました。</p>
+  <table class="dt" style="margin-top:8px;">
+    <tr><th>γ</th><th>0</th><th>0.001</th><th>0.003</th><th>0.01</th></tr>
+    <tr><td>極限の質量 M_ext</td><td>1.000000</td><td>0.998987</td><td>0.996878</td><td>0.988260</td></tr>
+    <tr><td>電荷 / 質量</td><td>1.00000</td><td>1.00101</td><td>1.00313</td><td>1.01188</td></tr>
+  </table>
+
+  <h2><span class="n">05</span>力の統一から見て、何が言えたか</h2>
+  <p>弱い重力予想は「重力と電磁気力が、一つの量子重力の理論の中で両立するための条件」として出てきた主張で、力の統一そのものではありません。ここで確かめたのは、その中の一つの道筋 ── <strong>電荷を持つ物質があれば、それを積分した効果だけで、ブラックホールの側が予想を満たしてしまう</strong> ── です。重力の強さと電気力の強さのあいだに関係が生まれるのは、両方が同じブラックホールの地平線とエントロピーに乗っているからです。</p>
+  <p>次に試すのは、重力の強さと「場の種類の数」を結ぶ種の上限 \(M_{\rm Pl}^2\gtrsim N\Lambda^2\)（Dvali）です。これはブラックホールのエントロピーで種の数を数える議論で、番外編⑳のベッケンスタイン限界の道具に直接つながります。</p>
+
+  <div class="caveat">
+    <span class="tag">正直な線</span>
+    <p style="margin-top:0;">弱い重力予想（Arkani-Hamed ら 2006）、高次の補正で極限ブラックホールが予想を満たすこと（Kats・Motl・Padi 2007）、エントロピーの正しさから導く議論（Cheung・Liu・Remmen 2018）、Goon–Penco の関係（2019）は、どれも<strong>既知</strong>です。新しいのは、補正つきの解で「電荷 > 質量のブラックホールがある」ことを Lean で証明し、二つの変分の不等式の連鎖として並べ、Goon–Penco の関係を数値で確かめたことだけです。</p>
+    <p>Lean が証明したのは、与えられた計量関数 f(r) についての代数的な事実です。<strong>f(r) がアインシュタイン方程式と (F²)² 補正から出ること</strong>（エネルギー密度 \(B^2/8\pi\) の下がり方）、係数 γ が正であること（オイラー–ハイゼンベルク、因果律）、エントロピーが面積の 1/4 のままであること（この補正は曲率を含まないので Wald のエントロピーも面積則）は、紙の上の既知の結果として使いました。</p>
+    <p style="margin-bottom:0;">M(r) には r → 0 で −∞ に落ちる枝がありますが、そこは場が強すぎて有効理論が壊れる領域です。極限として使ったのは r ≈ P の局所的な谷底で、それがあるのは γ/P² < 2/135 のときだけです。弱い重力予想そのものは予想で、証明されていません。</p>
+  </div>
+
+  <div class="prob">
+    <div class="lbl">練習問題</div>
+    <ol>
+      <li>M = P − γ/P のとき、\(f(r)=(1-P/r)^2+2\gamma(r^5-P^5)/(Pr^6)\) を確かめよ。
+        <details><summary>答えを見る</summary><div class="ans">\(1-2M/r+P^2/r^2=(1-P/r)^2+2\gamma/(Pr)\)。これに \(-2\gamma P^4/r^6\) を足すと \(2\gamma(1/(Pr)-P^4/r^6)=2\gamma(r^5-P^5)/(Pr^6)\)。</div></details></li>
+      <li>電子の q/m が下限の約 2 × 10²¹ 倍であることを、e²/(G m_e²) ≈ 4.17 × 10⁴² から出せ。
+        <details><summary>答えを見る</summary><div class="ans">q/m は力の比の平方根なので \(\sqrt{4.17\times10^{42}}\approx2.04\times10^{21}\)。</div></details></li>
+    </ol>
+  </div>
+
+  <div class="record">
+    <h2 style="border:none;"><span class="n">番外編㉙まとめ</span>積分して消すと、ブラックホールは電荷より軽くなる</h2>
+    <p>荷電粒子を積分すると (F²)² 項が正の係数で現れ、磁荷 P のブラックホールの計量に −2γP⁴/r⁶ が足される。M = P − γ/P で r = P が外側の地平線になり、電荷 / 質量 > 1 のブラックホールがあることを Lean で証明した。連鎖は「積分して消すと作用が下がる」「下がった関数の谷底は下がる」の二つの変分の不等式で、選択の速度制限と同じ形。Goon–Penco の関係 \(dM_{\rm ext}/d\gamma=-\lim T\,\partial_\gamma S\) は −1.0840 → 包絡線 −1.0848 と数値で一致した。力の統一ではなく、重力と電磁気力が両立する条件の一つ。</p>
+  </div>
+
+  <div class="nav">
+    <a href="shinka-bangai-kougen.html">← 番外編㉘：量子回路の高原で</a>
+    <a href="index.html">目次へ</a>
+  </div>
+  <div class="foot">「進化は計算機」番外編㉙。数値は research/qg8_wgc.py、Lean は research/lean/WGC.lean。</div>
+
+<!--SCRIPT-->
+<script>
+(function(){
+  var cv=document.getElementById('cv'),c=cv.getContext('2d');
+  var G=[[0,'#3a4a3e'],[0.003,'#4a7ab0'],[0.01,'#2f8a55']];
+  function M(r,g){return 0.5*r*(1+1/(r*r)-2*g/Math.pow(r,6));}
+  function draw(){
+    var W=cv.clientWidth||680,H=270;cv.width=W;cv.height=H;var L=56,R=W-110,T=12,B=H-34;
+    var r0=0.82,r1=1.3,m0=0.97,m1=1.04;
+    function X(r){return L+(r-r0)/(r1-r0)*(R-L);}function Y(m){return B-(m-m0)/(m1-m0)*(B-T);}
+    c.clearRect(0,0,W,H);c.font='12px sans-serif';c.strokeStyle='#dde5df';c.fillStyle='#6a7a6e';
+    for(var m=0.97;m<=1.0401;m+=0.01){c.beginPath();c.moveTo(L,Y(m));c.lineTo(R,Y(m));c.stroke();c.fillText(m.toFixed(2),L-40,Y(m)+4);}
+    for(var r=0.9;r<=1.31;r+=0.1){c.fillText(r.toFixed(1),X(r)-8,B+16);}c.fillText('地平線の半径 r（P = 1）',L+(R-L)/2-60,B+30);
+    G.forEach(function(g,k){c.strokeStyle=g[1];c.lineWidth=2;c.beginPath();var best=1e9,br=0;
+      for(var i=0;i<=300;i++){var r=r0+(r1-r0)*i/300,m=M(r,g[0]);if(i==0)c.moveTo(X(r),Y(Math.max(m,m0)));else c.lineTo(X(r),Y(Math.max(m,m0)));if(r>0.9&&m<best){best=m;br=r;}}
+      c.stroke();c.fillStyle=g[1];c.beginPath();c.arc(X(br),Y(best),4,0,7);c.fill();c.fillText('γ = '+g[0],R+10,T+18+18*k);});
+  }
+  window.addEventListener('resize',draw);draw();
+})();
+</script>
