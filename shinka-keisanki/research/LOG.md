@@ -544,3 +544,7 @@ L = L0 + aθ²/2、ĝ = (1/Nσ)Σ L(θ+σε_i) ε_i（ベースラインなし�
 ## 73. 物理の LOD（番外 54、2026-12-30）
 - qg30_lod.py：5800 K 黒体 プランク 0.857 J/m³ vs 古典 6.7e5（3e16 Hz まで）。フェルミ a₀=G_F s/(√2π)=1/2 で √s≈436 GeV。(E/M_Pl)²。400 粒子の単極近似 誤差 9.6e-3（d/a=1）〜6.1e-6（32）。水星 43.0″/世紀。
 - LOD.lean：planck_le_classical、classical_unbounded、fermi_breaks、dipole_zero。sorry 0、標準公理。
+
+## 74. 光速は定義か（番外 55、2026-12-30）
+- qg31_varc.py：屈折率 n=1+2GM/(rc²) の光線積分で 1.751″。シャピロ往復（b=1.2R☉、地球–火星）≈240 μs。GW170817 |γ_GW−γ_EM| ≲ 2·1.74 s/400 日 = 1.0e-7（文献 9.8e-8）。Yb⁺ 2021 α̇/α=(1.0±1.1)e-18/年（Web で確認）。
+- VarC.lean：local_c、coord_slower、alpha_units、gamma_diff。sorry 0、標準公理。
