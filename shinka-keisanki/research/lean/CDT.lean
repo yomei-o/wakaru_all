@@ -242,4 +242,55 @@ theorem Gen_v (t : ℕ) : ∀ y : ℝ, 0 ≤ y → y ≤ 1 →
     rw [ENNReal.eq_sub_of_add_eq hfin hs, ← ENNReal.ofReal_sub _ (F_nonneg n _ (by norm_num) (by norm_num))]
     rfl
 
+open ENNReal in
+/-- 重みそのものの厳密解：v_t(a) = (1/(t+1)²)·(t/(t+1))^a（長さ l = a+1）。
+    母関数を経由せず、帯を一段かけるごとに負の二項級数で直接確かめる。 -/
+theorem v_closed (t : ℕ) : ∀ a : ℕ,
+    v t a = ENNReal.ofReal ((1 / ((t : ℝ) + 1) ^ 2) * ((t : ℝ) / (t + 1)) ^ a) := by
+  induction t with
+  | zero =>
+    intro a; simp only [v, Nat.cast_zero, zero_add, one_pow, div_one, zero_div, one_mul]
+    rcases a with _ | a <;> simp
+  | succ n ih =>
+    intro b
+    show step (ENNReal.ofReal (1 / 2)) (v n) b = _
+    unfold step
+    set q : ℝ := (n : ℝ) / (n + 1)
+    have hq0 : 0 ≤ q := by positivity
+    have hq1 : q < 1 := by simp only [q]; rw [div_lt_one (by positivity)]; linarith
+    have hx0 : 0 ≤ q / 2 := by positivity
+    have hxn : ‖q / 2‖ < 1 := by rw [Real.norm_eq_abs, abs_of_nonneg hx0]; linarith
+    have h := hasSum_choose_mul_geometric_of_norm_lt_one (𝕜 := ℝ) (b + 1) hxn
+    have hterm : ∀ a : ℕ, v n a * (((a + b + 1).choose a : ℕ) : ℝ≥0∞)
+        * ENNReal.ofReal (1 / 2) ^ (a + 1 + (b + 1))
+        = ENNReal.ofReal ((1 / ((n : ℝ) + 1) ^ 2 * (1 / 2) ^ (b + 2))
+            * ((((a + (b + 1)).choose (b + 1) : ℕ) : ℝ) * (q / 2) ^ a)) := by
+      intro a
+      rw [ih a, ← ENNReal.ofReal_natCast, ← ENNReal.ofReal_pow (by norm_num),
+        ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity)]
+      congr 1
+      have hc : (a + b + 1).choose a = (a + (b + 1)).choose (b + 1) := by
+        rw [show a + b + 1 = a + (b + 1) by ring]; exact Nat.choose_symm_add
+      rw [hc, div_pow]; simp only [q]; ring
+    simp_rw [hterm]
+    have hnn : ∀ a : ℕ, 0 ≤ (1 / ((n : ℝ) + 1) ^ 2 * (1 / 2) ^ (b + 2))
+        * ((((a + (b + 1)).choose (b + 1) : ℕ) : ℝ) * (q / 2) ^ a) := fun a => by positivity
+    have h2 := h.mul_left (1 / ((n : ℝ) + 1) ^ 2 * (1 / 2) ^ (b + 2))
+    rw [← ENNReal.ofReal_tsum_of_nonneg hnn h2.summable, h2.tsum_eq]
+    congr 1
+    have hn0 : (0 : ℝ) ≤ n := Nat.cast_nonneg n
+    have e0 : 1 - q / 2 = ((n : ℝ) + 2) / (2 * ((n : ℝ) + 1)) := by
+      simp only [q]; field_simp; ring
+    have e1 : 1 / (1 - q / 2) = 2 * ((n : ℝ) + 1) / (n + 2) := by
+      rw [e0, one_div_div]
+    rw [show (1 : ℝ) / (1 - q / 2) ^ (b + 1 + 1) = (1 / (1 - q / 2)) ^ (b + 2) by
+      rw [one_div_pow]]
+    rw [e1, mul_assoc, ← mul_pow]
+    have e2 : (1 / 2 : ℝ) * (2 * ((n : ℝ) + 1) / (n + 2)) = ((n : ℝ) + 1) / (n + 2) := by
+      field_simp
+    rw [e2, pow_add]
+    push_cast
+    rw [show ((n : ℝ) + 1 + 1) = n + 2 by ring]
+    field_simp
+
 end CDT

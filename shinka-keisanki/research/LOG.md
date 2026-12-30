@@ -384,3 +384,4 @@ L = L0 + aθ²/2、ĝ = (1/Nσ)Σ L(θ+σε_i) ε_i（ベースラインなし�
 - 一般化 CDT（Ambjørn–Loll–Westra–Zohren 2007）の二重スケーリングとは類比のみ。
 - Lean CDT.lean 追加：M y = 1/(2−y)、F の漸化式、F_closed（F_t(y) = y/((t+1)((t+1)−ty))、y ≤ 1）、F_series（展開係数）、P_sum（幾何分布の和 1）、mean_length（⟨l(t)⟩ = t+1）。自由研究第2回の厳密解を漸化式から先で機械検査。
 - Lean CDT.lean 追加：inner_sum（負の二項級数、ENNReal）、step_gen（F_{t+1}(y) + F_t(g) = F_t(g/(1−gy))、ENNReal で和の交換）、v（一点から帯の重みを t 回）、Gen_v（Gen (v t) = F_t、y ∈ [0,1]）。自由研究第2回が帯の重みから ⟨l⟩ = t+1 まで一本に。未形式化：帯の数 = C(l+l′−1,l−1) の数え上げ、べき級数の一意性。
+- Lean v_closed：v_t(a) = (1/(t+1)²)(t/(t+1))^a を帰納法＋負の二項級数で直接（べき級数の一意性の隙間を解消）。残る未形式化は帯の数え上げ C(l+l′−1,l−1) のみ。
