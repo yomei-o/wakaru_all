@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>符号つきの選択 ── 負の重みは、誰もいない場所に平均を置ける ｜ 進化は計算機 番外編㉒</title>
+<script>
+  window.MathJax = { tex:{inlineMath:[['\\(','\\)']],displayMath:[['$$','$$']]}, svg:{fontCache:'global'} };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" id="MathJax-script"></script>
+<style>
+  :root{
+    --ink:#16211a; --ink-soft:#4a5a4f;
+    --paper:#f1f6ef; --paper-edge:#d6e4d2;   /* 緑の紙：進化・集団 */
+    --side:#2f5a3c; --side-bg:#e5efe2;
+    --warn:#8a4b2f;
+    --calc:#2a6a45; --calc-bg:#e5efe2;
+    --rule:#cfe0ca; --hair:#a9c9a2;
+    --acc:#2f8a55;
+    --grid:#dbe9d6;
+    --c1:#c0603a; --c2:#2f6fb0; --c3:#2f8a55; --c4:#8a5cb0;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0;background:var(--paper-edge);color:var(--ink);
+    font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho",'Noto Serif JP',serif;
+    line-height:1.92;font-size:17px;letter-spacing:.01em;}
+  .sheet{max-width:770px;margin:32px auto;background:var(--paper);
+    padding:64px 70px 90px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 20px 60px rgba(0,0,0,.10);
+    border:1px solid var(--paper-edge);}
+  .sans,.series,.eyebrow,.byline,h2 .n,.aside,.caveat,.calc .tag,.fig .cap,.controls,.readout,.legend,table.dt,.keybox .lbl,.prob .lbl,details,.nav a,.foot,.hint,.btn{
+    font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",'Noto Sans JP',sans-serif;}
+  .series{font-size:12px;letter-spacing:.3em;color:var(--acc);margin:0 0 6px;font-weight:700;
+    display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;}
+  .series .ep{color:var(--ink-soft);letter-spacing:.14em;font-weight:600;font-size:11.5px;}
+  .eyebrow{font-size:12px;letter-spacing:.16em;color:var(--side);margin:0 0 22px;font-weight:600;}
+  h1{font-size:34px;line-height:1.3;margin:0 0 8px;font-weight:600;letter-spacing:.02em;}
+  h1 .sub{display:block;font-size:18px;color:var(--ink-soft);font-weight:400;margin-top:14px;letter-spacing:.05em;line-height:1.7;}
+  .byline{font-size:12.5px;color:var(--ink-soft);letter-spacing:.06em;margin-top:26px;padding-top:18px;
+    border-top:2px solid var(--ink);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+  h2{font-size:23px;font-weight:600;margin:54px 0 4px;letter-spacing:.03em;line-height:1.42;}
+  h2 .n{color:var(--acc);font-size:13.5px;letter-spacing:.12em;display:block;margin-bottom:3px;font-weight:600;}
+  h3{font-size:17px;font-weight:600;margin:28px 0 2px;letter-spacing:.02em;}
+  p{margin:15px 0;}
+  .lead{font-size:19px;line-height:1.85;}
+  em{font-style:normal;background:linear-gradient(transparent 62%, #c5e2bf 62%);padding:0 .05em;}
+  strong{font-weight:600;}
+  .aside{margin:24px 0;background:var(--side-bg);border-left:3px solid var(--side);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#1f3a28;}
+  .aside .tag,.caveat .tag,.calc .tag{display:block;font-size:11px;letter-spacing:.2em;font-weight:700;margin-bottom:7px;}
+  .aside .tag{color:var(--side);}
+  .caveat{margin:24px 0;background:#f6ede4;border-left:3px solid var(--warn);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#3f2a1c;}
+  .caveat .tag{color:var(--warn);}
+  .calc{margin:26px 0;background:var(--calc-bg);border:1px solid #c9dfc3;border-left:3px solid var(--calc);padding:18px 24px 8px;border-radius:2px;}
+  .calc .tag{color:var(--calc);}
+  .fig{margin:26px 0;padding:18px 20px 20px;background:#f8fbf7;border:1px solid var(--rule);border-radius:4px;}
+  .fig .cap{font-size:12.5px;color:var(--ink-soft);margin-bottom:10px;letter-spacing:.03em;}
+  .fig canvas{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--grid);border-radius:2px;touch-action:none;}
+  .controls{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:14px;font-size:13px;color:var(--ink-soft);}
+  .controls label{display:flex;flex-direction:column;gap:4px;min-width:220px;flex:1;}
+  .controls .val{color:var(--acc);font-weight:700;}
+  input[type=range]{width:100%;accent-color:var(--acc);}
+  .btn{font-size:13px;color:var(--acc);background:#eef6eb;border:1px solid var(--rule);border-radius:3px;padding:8px 14px;cursor:pointer;font-weight:600;}
+  .btn:hover{background:#e2efdd;}
+  .readout{font-size:13.5px;margin-top:10px;padding:9px 13px;border-radius:3px;font-weight:600;line-height:1.6;background:#e5efe2;color:#245c3a;}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--ink-soft);margin-top:8px;}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .swatch{width:12px;height:12px;border-radius:50%;display:inline-block;}
+  table.dt{width:100%;border-collapse:collapse;margin:22px 0;font-size:13.5px;}
+  table.dt th,table.dt td{border:1px solid var(--rule);padding:9px 12px;text-align:left;line-height:1.6;vertical-align:top;}
+  table.dt th{background:var(--side-bg);color:var(--side);font-weight:700;letter-spacing:.04em;font-size:12.5px;}
+  table.dt td .g{color:var(--acc);font-weight:700;}
+  .tw{overflow-x:auto;}
+  mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%;}
+  .divider{text-align:center;color:var(--hair);letter-spacing:1em;margin:46px 0;font-size:12px;}
+  .keybox{margin:30px 0;padding:20px 26px;border:1.5px solid var(--ink);background:#fcfefb;border-radius:2px;}
+  .keybox .lbl{font-size:11px;letter-spacing:.2em;color:var(--ink-soft);font-weight:700;margin-bottom:4px;}
+  .prob{margin:30px 0;padding:22px 26px 10px;border:1.5px dashed var(--acc);border-radius:2px;background:#eef6eb;}
+  .prob .lbl{font-size:11px;letter-spacing:.2em;color:var(--acc);font-weight:700;margin-bottom:10px;}
+  .prob ol{margin:0;padding-left:1.3em;} .prob li{margin:10px 0;}
+  details{margin-top:12px;font-size:14px;}
+  summary{cursor:pointer;color:var(--acc);font-weight:600;letter-spacing:.04em;}
+  details[open] summary{margin-bottom:8px;} .ans{color:#1f4f33;line-height:1.75;}
+  .record{margin:52px 0 8px;padding:30px 34px;border:1.5px solid var(--rule);border-radius:2px;background:linear-gradient(180deg,#fcfefb,#e8f1e5);}
+  .record h2{margin-top:0;} .record p:last-child{margin-bottom:0;}
+  .nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 0;}
+  .nav a{font-size:13px;color:var(--acc);text-decoration:none;padding:10px 16px;border:1px solid var(--rule);border-radius:3px;background:#eef6eb;font-weight:600;letter-spacing:.03em;}
+  .nav a:hover{background:#e2efdd;}
+  .foot{margin-top:56px;padding-top:20px;border-top:1px solid var(--rule);font-size:12px;color:var(--ink-soft);line-height:1.7;letter-spacing:.03em;}
+  .hint{max-width:770px;margin:18px auto 0;font-size:12.5px;color:#5a6a5e;text-align:center;letter-spacing:.05em;}
+  .toc a{color:var(--ink);text-decoration:none;display:block;padding:18px 22px;border:1px solid var(--rule);border-radius:3px;background:#fbfdfa;margin:14px 0;}
+  .toc a:hover{background:#eef6eb;}
+  .toc .no{font-size:12px;letter-spacing:.16em;color:var(--acc);font-weight:700;}
+  .toc .tt{font-size:20px;font-weight:600;display:block;margin:2px 0 4px;}
+  .toc .ds{font-size:14px;color:var(--ink-soft);line-height:1.75;display:block;}
+  .toc .hk{font-size:12.5px;color:var(--side);font-weight:700;display:block;margin-top:6px;}
+  @media print{
+    @page{size:A4;margin:18mm 16mm;}
+    body{background:#fff;font-size:11pt;line-height:1.72;}
+    .sheet{box-shadow:none;border:none;margin:0;max-width:none;padding:0;}
+    h1{font-size:24pt;} h1 .sub{font-size:12.5pt;}
+    h2{font-size:15pt;margin-top:24pt;break-after:avoid;}
+    .aside,.caveat,.calc,.keybox,.record,.prob,.fig,table.dt{break-inside:avoid;}
+    .controls,details,.no-print,.nav{display:none;}
+  }
+  @media (max-width:640px){ .sheet{padding:40px 16px 60px;margin:0;} h1{font-size:25px;} body{font-size:16px;} .controls label{min-width:100%;} }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="series"><span>進化は計算機</span><span class="ep">番外編 ㉒ ／ 予言を証明する（5）</span></div>
+  <p class="eyebrow">実時間の量子力学への入口：重みが負になると、速度制限はどう変わるか</p>
+  <h1>符号つきの選択
+    <span class="sub">番外編⑲で、進化は虚時間の量子力学で、実時間に行くと重みに符号（位相）がつき、そこで止まると書いた。では符号つきの重みで「選択」すると、速度制限はどうなるのか。<br>答えは「破れる。ただし破れ幅は平均の符号 ⟨s⟩ の逆数で、動くのは平均だけで、その場所には誰もいない」。上限を Lean で形式証明し、数値で確かめた。</span>
+  </h1>
+  <div class="byline">
+    <span>道具：番外編⑰の速度制限、番外編⑲の符号問題、番外編㉑の連続版</span>
+    <span>フック式：\(\displaystyle \text{移動}\ \lesssim\ \frac{\sigma\sqrt{2\log(1/A)}}{\langle s\rangle}\)</span>
+  </div>
+
+  <p class="lead">正の重みでの選択は、K 個から一つ選ぶなら平均を \(\sigma\sqrt{2\log K}\) より遠くへは動かせません（番外編⑰、㉑で連続版も完成）。ところが量子力学を実時間で走らせると、経路の重みは \(e^{iS/\hbar}\) で、正にも負にも（複素数にも）なります。ここでは一番単純な場合として、実数で符号のある重みを考えます。</p>
+
+  <h2><span class="n">01</span>Lean で証明した上限</h2>
+  <p>重み w を |w| ≤ 1 に規格化し、正の部分と負の部分 \(w=w^+-w^-\) に分けます。それぞれの平均を \(A^\pm=\mathbb E_P[w^\pm]\) とすると、正の部分も負の部分も「確率 \(A^\pm\) で通す選択」なので、番外編⑰の定理がそれぞれに使えます。</p>
+  <div class="calc">
+    <span class="tag">Lean で形式証明（SpeedLimit.lean：weighted_speed_limit・signed_speed_limit）</span>
+    $$\mathbb E_P[wX]\ \le\ \sigma\Big(A^+\sqrt{2\log\tfrac1{A^+}}+A^-\sqrt{2\log\tfrac1{A^-}}\Big)$$
+    <p style="margin:10px 0 0;">符号つきの「選ばれた分布」\(Q=wP/\mathbb E_P[w]\) の平均は、これを \(\mathbb E_P[w]=A^+-A^-\) で割ったもの。平均の符号を \(\langle s\rangle=\mathbb E_P[w]/\mathbb E_P|w|\) と書くと、上限はおおよそ \(\sigma\sqrt{2\log(1/A)}/\langle s\rangle\)（A = A⁺ + A⁻）で、<strong>正の重みの上限の 1/⟨s⟩ 倍</strong>に膨らむ。</p>
+  </div>
+  <p>正の重みだけなら A⁻ = 0、⟨s⟩ = 1 で、番外編⑰の速度制限（K = 1/A）に戻ります。</p>
+
+  <h2><span class="n">02</span>数値：平均はどこまでも動くが、そこには誰もいない</h2>
+  <p>標準正規分布の集団に、重み \(w(x)=(1+ax)/(1+6a)\) をかけます（|x| ≤ 6 で打ち切り、|w| ≤ 1）。a を大きくすると、x &lt; −1/a の側で重みが負になります（qm4_signed.py）。</p>
+  <div class="tw"><table class="dt">
+    <tr><th>a</th><th>平均の移動 \(\mathbb E_Q[x]\)</th><th>⟨s⟩</th><th>移動 × ⟨s⟩</th><th>Lean の上限</th><th>移動先より先にいる個体</th><th>推定の誤差（1 万個）</th></tr>
+    <tr><td>0.1</td><td>0.100</td><td>1.000</td><td>0.100</td><td>0.97</td><td>46%</td><td>0.009</td></tr>
+    <tr><td>1</td><td>1.000</td><td>0.857</td><td>0.857</td><td>2.34</td><td>16%</td><td>0.014</td></tr>
+    <tr><td>3</td><td>3.000</td><td>0.396</td><td>1.188</td><td>5.78</td><td>0.13%</td><td>0.097</td></tr>
+    <tr><td>10</td><td>10.00</td><td>0.125</td><td>1.247</td><td>18.7</td><td>≈ 10⁻²³</td><td>1.05</td></tr>
+    <tr><td>30</td><td>30.00</td><td>0.042</td><td>1.253</td><td>55.8</td><td>0</td><td>14.2</td></tr>
+  </table></div>
+  <div class="fig">
+    <div class="cap">図：重みの強さ a に対する平均の移動（緑）と、正の重みで同じ移動を出すのに必要な試しの数の桁数 \(\log_{10}e^{d^2/2}\)（灰の破線）。どちらも対数目盛。符号つきなら a = 30 で平均は 30 に来るが、正の選択では \(e^{450}\)（約 10¹⁹⁵）個が要る</div>
+    <canvas id="cv" width="680" height="280"></canvas>
+  </div>
+  <ul>
+    <li><strong>平均は a そのものに動く</strong>（\(\mathbb E[wx]/\mathbb E[w]=a\)）。どこまでも遠くに置ける。</li>
+    <li><strong>移動 × ⟨s⟩ は \(\sqrt{\pi/2}=1.2533\) に収束した</strong>。破れ幅はちょうど 1/⟨s⟩ に比例していて、Lean の上限（おおむね 2 倍の余裕）も破れない。</li>
+    <li><strong>その場所には誰もいない</strong>。a = 10 で平均は 10 に来るが、x &gt; 10 にいる個体の割合は 10⁻²³ 程度。正の部分と負の部分の打ち消し合いで平均が作られているだけで、集団そのものは動いていない。</li>
+    <li><strong>その平均を測るのは高くつく</strong>。1 万個での推定誤差は a とともにおよそ \(a^{2.4}\) で増え、a = 30 では誤差 14 で、30 という値はほとんど見えない。</li>
+  </ul>
+
+  <h2><span class="n">03</span>読み：選択は個体を動かし、符号は平均だけを動かす</h2>
+  <p>正の重みの選択では、平均が動けば、そこに実際に個体がいます（選んだ個体の分布 Q は本物の確率分布）。だから「遠くの個体を見つけるには、指数的に多くの試しが要る」という速度制限が効きます。符号つきの重みでは Q は確率分布ではなく、平均は「正の山と負の山の差」として作られます。動くのは平均だけで、誰もそこへ行っていません。</p>
+  <p>これは姉妹編<a href="../kangaeru-ai/kangaeru-ai-08-kakusan.html">「考えるAIと物理」第8回</a>の「拡散は量子になれない」と同じ形をしています。正の確率過程は Cauchy–Schwarz で相関の符号反転を出せず、Wigner 関数の負の部分だけがそれを出せました。ここでも、正の重みは速度制限に縛られ、負の重みだけが平均をその外へ置けます。そして番外編⑲（<a href="../kangaeru-ai/kangaeru-ai-10-fugou.html">同 第10回</a>）の符号問題は、その代金です。⟨s⟩ が小さいほど推定の誤差が膨らみ、世代を重ねると ⟨s⟩ は指数的に小さくなります。</p>
+  <p>量子力学の実時間の経路積分は、この「符号つき（本当は複素の位相つき）の集団」です。粒子がトンネルの向こうに「いる」確率は正の量ですが、それを経路の和で出すと、大きな正と負の打ち消し合いの差として出てくる。進化（正の選択）が虚時間でしか量子力学を解けない理由を、速度制限の言葉で書くとこうなります。</p>
+
+  <div class="caveat">
+    <span class="tag">正直な線</span>
+    <p style="margin-top:0;">Lean で証明したのは<strong>実数の符号つきの重み</strong>で、有限の世界の場合です。複素の位相つきの重み（本物の実時間）や連続版は形式化していません。「移動 × ⟨s⟩ → √(π/2)」は、この例（重みが x の一次式）の値で、一般の定数ではありません。</p>
+    <p>上限 \(\sigma\sqrt{2\log(1/A)}/\langle s\rangle\) は、Lean の二項の形を「おおよそ」で一つにまとめた書き方です。Lean の主張は 01 の式そのものです。符号問題・負の確率・Wigner 関数・実時間の経路積分の振動は、どれも<strong>既知</strong>です。新しいのは、それを選択の速度制限の破れ幅として 1/⟨s⟩ の形で書き、Lean に入れたことだけです。</p>
+    <p style="margin-bottom:0;">推定の誤差が \(a^{2.4}\) で増える指数は、5 点からの目分量です。</p>
+  </div>
+
+  <div class="prob">
+    <div class="lbl">練習問題</div>
+    <ol>
+      <li>重み \(w=1+ax\)（規格化は無視）で、\(\mathbb E[wx]/\mathbb E[w]=a\) を示せ（x ~ N(0, 1)）。
+        <details><summary>答えを見る</summary><div class="ans">\(\mathbb E[w]=1\)、\(\mathbb E[wx]=\mathbb E[x]+a\mathbb E[x^2]=a\)。</div></details></li>
+      <li>a が大きいとき \(\mathbb E|1+ax|\approx a\sqrt{2/\pi}\) を使って、⟨s⟩ ≈ \(\sqrt{\pi/2}/a\)、つまり 移動 × ⟨s⟩ → \(\sqrt{\pi/2}\) を示せ。
+        <details><summary>答えを見る</summary><div class="ans">\(\langle s\rangle=\mathbb E[w]/\mathbb E|w|=1/\mathbb E|1+ax|\approx1/(a\,\mathbb E|x|)=1/(a\sqrt{2/\pi})\)。移動は a なので、積は \(\sqrt{\pi/2}\approx1.2533\)。表の 1.2526（a = 30）と合う。</div></details></li>
+    </ol>
+  </div>
+
+  <div class="record">
+    <h2 style="border:none;"><span class="n">番外編㉒まとめ</span>負の重みは平均だけを動かす</h2>
+    <p>符号つきの重みでの「選択」は速度制限を破る。ただし破れ幅は平均の符号の逆数 1/⟨s⟩ に比例し（数値では 移動 × ⟨s⟩ → √(π/2)）、その上限を Lean で形式証明した。平均はどこまでも動くが、そこに個体はいない ── 正と負の打ち消し合いの差として平均が作られているだけで、その平均を測る誤差は ⟨s⟩ が小さいほど膨らむ。正の選択が虚時間でしか量子力学を解けず、実時間で符号問題にぶつかる理由を、速度制限の言葉で書いたものである。</p>
+  </div>
+
+  <div class="nav">
+    <a href="shinka-bangai-renzoku.html">← 番外編㉑：連続の極限で残るもの</a>
+    <a href="index.html">目次へ</a>
+  </div>
+  <div class="foot">「進化は計算機」番外編㉒。形式証明は research/lean/SpeedLimit.lean の weighted_speed_limit・signed_speed_limit。数値は research/qm4_signed.py。</div>
+
+
+</div>
+<p class="hint no-print">印刷 / PDF 化：Ctrl+P。図はガウスの集団に符号つきの重み (1 + a x) をかけたとき、移動した平均（緑）と、そこより先にいる個体の割合（橙）です。</p>
+<script>
+/* 共通：HiDPI canvas */
+function setupHiDPI(c){if(!c._w0){c._w0=c.width;c._h0=c.height;}var r=window.devicePixelRatio||1,w=c.clientWidth||c._w0,h=c._h0*w/c._w0;
+  c.width=Math.round(w*r);c.height=Math.round(h*r);var x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);return {ctx:x,w:w,h:h};}
+function randn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+</script>
+
+<script>
+(function(){
+  var cv=document.getElementById('cv'),c=cv.getContext('2d');
+  var a=[0.1,0.3,1,3,10,30];
+  function draw(){
+    var W=cv.clientWidth||680,H=280;cv.width=W;cv.height=H;var L=50,R=W-170,T=14,B=H-34;
+    function X(v){return L+(Math.log10(v)+1)/2.6*(R-L);}function Y(v){return B-(v+1)/4*(B-T);}
+    c.clearRect(0,0,W,H);c.font='12px sans-serif';c.strokeStyle='#dde5df';c.fillStyle='#6a7a6e';
+    for(var v=-1;v<=3;v++){c.beginPath();c.moveTo(L,Y(v));c.lineTo(R,Y(v));c.stroke();c.fillText('10^'+v,L-40,Y(v)+4);}
+    [0.1,1,10].forEach(function(u){c.fillText(u,X(u)-6,B+16);});c.fillText('重みの強さ a',L+(R-L)/2-36,B+30);
+    c.strokeStyle='#2f8a55';c.fillStyle='#2f8a55';c.lineWidth=2;c.beginPath();
+    a.forEach(function(v,i){var y=Y(Math.log10(v));if(i==0)c.moveTo(X(v),y);else c.lineTo(X(v),y);});c.stroke();
+    a.forEach(function(v){c.beginPath();c.arc(X(v),Y(Math.log10(v)),3.5,0,7);c.fill();});
+    c.fillText('平均の移動 d = a',R+12,T+16);
+    c.strokeStyle='#8a948d';c.fillStyle='#8a948d';c.setLineDash([5,4]);c.beginPath();
+    var first=true;for(var lv=-1;lv<=1.48;lv+=0.02){var v=Math.pow(10,lv);var y=Math.log10(v*v/2/Math.LN10);if(y<-1)continue;if(y>3){break;}
+      if(first){c.moveTo(X(v),Y(y));first=false;}else c.lineTo(X(v),Y(y));}
+    c.stroke();c.setLineDash([]);
+    c.fillText('正の選択に要る',R+12,T+40);c.fillText('試しの数の桁数',R+12,T+56);c.fillText('log₁₀ e^(d²/2)',R+12,T+72);
+  }
+  window.addEventListener('resize',draw);draw();
+})();
+</script>
+
+</body>
+</html>

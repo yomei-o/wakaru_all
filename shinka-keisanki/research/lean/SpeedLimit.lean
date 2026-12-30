@@ -396,4 +396,64 @@ theorem bekenstein_selection [Nonempty Ω] (q k : Ω → ℝ) (K : ℝ) (hK : 0 
   have h2 := kl_le_log_of_dom q p K hK hq hqs hdom
   linarith
 
+/-! ### 符号つきの選択（実時間・複素の重みへの入口） -/
+
+/-- 重み 0 ≤ w ≤ 1、平均 a = E_P[w] で選ぶと、E_P[wX] ≤ a σ √(2 log(1/a))。（a = 0 なら両辺 0 の側に落ちる） -/
+theorem weighted_speed_limit (p w X : Ω → ℝ) (σ : ℝ) (hσ : 0 < σ)
+    (hp : ∀ ω, 0 ≤ p ω) (hps : ∑ ω, p ω = 1)
+    (hw0 : ∀ ω, 0 ≤ w ω) (hw1 : ∀ ω, w ω ≤ 1)
+    (hsub : ∀ l : ℝ, Real.log (∑ ω, p ω * Real.exp (l * X ω)) ≤ l ^ 2 * σ ^ 2 / 2) :
+    ∑ ω, p ω * w ω * X ω
+      ≤ (∑ ω, p ω * w ω) * (σ * Real.sqrt (2 * Real.log (1 / ∑ ω, p ω * w ω))) := by
+  set a := ∑ ω, p ω * w ω with ha
+  have ha0 : 0 ≤ a := Finset.sum_nonneg (fun ω _ => mul_nonneg (hp ω) (hw0 ω))
+  rcases ha0.lt_or_eq with hapos | hazero
+  · set q : Ω → ℝ := fun ω => p ω * w ω / a
+    have hq : ∀ ω, 0 ≤ q ω := fun ω => div_nonneg (mul_nonneg (hp ω) (hw0 ω)) ha0
+    have hqs : ∑ ω, q ω = 1 := by
+      simp only [q]; rw [← Finset.sum_div, ← ha]; exact div_self hapos.ne'
+    have hdom : ∀ ω, q ω ≤ (1 / a) * p ω := by
+      intro ω; simp only [q]
+      rw [div_le_iff₀ hapos]
+      have : p ω * w ω ≤ p ω := by nlinarith [hp ω, hw1 ω]
+      calc p ω * w ω ≤ p ω := this
+        _ = 1 / a * p ω * a := by field_simp
+    have h := speed_limit q p X σ (1 / a) hσ (by positivity) hq hqs hp hps hdom hsub
+    have e : ∑ ω, q ω * X ω = (∑ ω, p ω * w ω * X ω) / a := by
+      simp only [q]; rw [Finset.sum_div]; congr 1; ext ω; field_simp
+    rw [e, div_le_iff₀ hapos] at h
+    linarith
+  · have hz : ∀ ω, p ω * w ω = 0 :=
+      fun ω => (Finset.sum_eq_zero_iff_of_nonneg
+        (fun ω _ => mul_nonneg (hp ω) (hw0 ω))).1 hazero.symm ω (Finset.mem_univ ω)
+    rw [← hazero, zero_mul]
+    simp [hz]
+
+/-- 符号つきの重み |w| ≤ 1 を w = w⁺ − w⁻ に分けると、
+    E_P[wX] ≤ σ (a⁺√(2 log(1/a⁺)) + a⁻√(2 log(1/a⁻)))。
+    これを E_P[w] = a⁺ − a⁻ で割ったものが、符号つきの選択で動ける距離。 -/
+theorem signed_speed_limit (p w X : Ω → ℝ) (σ : ℝ) (hσ : 0 < σ)
+    (hp : ∀ ω, 0 ≤ p ω) (hps : ∑ ω, p ω = 1) (hw : ∀ ω, |w ω| ≤ 1)
+    (hsub : ∀ l : ℝ, Real.log (∑ ω, p ω * Real.exp (l * X ω)) ≤ l ^ 2 * σ ^ 2 / 2) :
+    ∑ ω, p ω * w ω * X ω
+      ≤ (∑ ω, p ω * max (w ω) 0) * (σ * Real.sqrt (2 * Real.log (1 / ∑ ω, p ω * max (w ω) 0)))
+        + (∑ ω, p ω * max (-w ω) 0)
+          * (σ * Real.sqrt (2 * Real.log (1 / ∑ ω, p ω * max (-w ω) 0))) := by
+  have hb := fun ω => abs_le.1 (hw ω)
+  have h1 := weighted_speed_limit p (fun ω => max (w ω) 0) X σ hσ hp hps
+    (fun ω => le_max_right _ _) (fun ω => max_le (hb ω).2 zero_le_one) hsub
+  have hsub' : ∀ l : ℝ, Real.log (∑ ω, p ω * Real.exp (l * (-X ω))) ≤ l ^ 2 * σ ^ 2 / 2 := by
+    intro l; have := hsub (-l)
+    simp only [neg_mul, mul_neg, neg_sq] at this ⊢; exact this
+  have h2 := weighted_speed_limit p (fun ω => max (-w ω) 0) (fun ω => -X ω) σ hσ hp hps
+    (fun ω => le_max_right _ _) (fun ω => max_le (by linarith [(hb ω).1]) zero_le_one) hsub'
+  have split : ∑ ω, p ω * w ω * X ω
+      = ∑ ω, p ω * max (w ω) 0 * X ω + ∑ ω, p ω * max (-w ω) 0 * (-X ω) := by
+    rw [← Finset.sum_add_distrib]; congr 1; ext ω
+    rcases le_total 0 (w ω) with h | h
+    · rw [max_eq_left h, max_eq_right (by linarith)]; ring
+    · rw [max_eq_right h, max_eq_left (by linarith)]; ring
+  rw [split]
+  exact add_le_add h1 h2
+
 end SpeedLimit
