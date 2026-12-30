@@ -458,3 +458,7 @@ L = L0 + aθ²/2、ĝ = (1/Nσ)Σ L(θ+σε_i) ε_i（ベースラインなし�
 
 ## 59. なぜ世代は三つか（番外㊵、2026-12-30）
 - Gen3.lean：anomaly_mult3（n+3k=3(n−k) ⇒ 3∣n）、three_generations（+0<n、3n≤16 ⇒ n=3, k=1、omega）、asymptotic_freedom（11−2n_f/3>0 ⇔ n_f≤16）、sm_bound（n≤8）。一発で通った。
+
+## 60. SU(5) の 5̄+10 と SO(10) の 16（番外㊶、2026-12-30）
+- SU5.lean：antisym_anomaly（任意の N、Σt=0 ⇒ Σ_{i,j}(t_i+t_j)³ − Σ(2t_i)³ = 2(N−4)Σt³、Finset の和）、Y_traceless、five_bar_plus_ten（15 項で 0）、ten_content、only_five、sixteen_BL。一発で通った。
+- MathJax 内の i<j は HTML のタグと誤認されうるので \lt に。
