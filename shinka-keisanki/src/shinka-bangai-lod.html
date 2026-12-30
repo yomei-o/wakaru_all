@@ -1,0 +1,109 @@
+<!--title:物理の LOD ── 大きさごとに計算方法を変えないと破綻する ｜ 進化は計算機 番外編 54|hint:印刷 / PDF 化：Ctrl+P。図は、太陽の表面（5800 K）の黒体放射のスペクトル。青は量子の式（プランク）、橙は古典の式（レイリー–ジーンズ）。低い振動数では一致し、高い振動数では古典の式だけが発散する。-->
+  <div class="series"><span>進化は計算機</span><span class="ep">番外編 54 ／ 重力と他の力（26）</span></div>
+  <p class="eyebrow">「CG の計算と同じだよ。オブジェクトの大きさで計算方法が違うんだ。同じ計算方法で計算すると破綻する」から</p>
+  <h1>物理の LOD
+    <span class="sub">CG では、遠くの小さな物体は粗いポリゴンで、近くの大きな物体は細かいポリゴンで描く（LOD、詳細度の切り替え）。物理もまったく同じ作りをしている。古典の式を短い波長に使うと黒体放射が無限大になり、低エネルギーの理論（フェルミ理論）を高いエネルギーに使うと確率が 1 を超え、ニュートンの重力を水星に使うと 100 年で 43 秒角ずれる。量子の重力をプランクスケールに使うと展開そのものが壊れる。どれも「適用範囲の外で同じ計算方法を使い続けた」ときの破綻で、物理学ではこれを「有効理論」と呼んで、意識的に使い分けている。</span>
+  </h1>
+  <div class="byline">
+    <span>道具：黒体放射、フェルミ理論のユニタリティ、水星の近日点、多重極展開（バーンズ–ハット）、Lean</span>
+    <span>誤差 \(\sim(\text{小さいスケール}/\text{大きいスケール})^n\)</span>
+  </div>
+
+  <p class="lead">53 では、宇宙の計算機が「信号の速さは一定、処理の進みが負荷で変わる」作りに見えることを確かめました。ここでのご指摘は、処理の<strong>方法</strong>そのものが大きさで切り替わる、というものです。物理学の言葉では、これは<strong>有効場の理論</strong>（effective field theory）と、その切り替え点にあたる<strong>エネルギーのしきい値</strong>の話になります。四つの破綻を数で確かめ（<code>research/qg30_lod.py</code>）、最後に CG の LOD そのもの（多重極展開）を見ます。</p>
+
+  <h2><span class="n">01</span>古典の方法を小さいスケールに使うと：紫外破綻</h2>
+  <p>熱い物体が出す光（黒体放射）を、古典の方法（電磁場のどの振動にも kT ずつエネルギーを配る）で計算すると、エネルギー密度は ν² に比例して増え続けます。太陽の表面（5800 K）で積分すると、</p>
+  <div class="fig">
+    <div class="cap">図：5800 K の黒体放射のスペクトル（両対数）。青＝量子（プランク）、橙＝古典（レイリー–ジーンズ）</div>
+    <canvas id="cv" width="680" height="280"></canvas>
+  </div>
+  <div class="tblwrap"><table>
+    <tr><th>積分の上限</th><th>量子（プランク）</th><th>古典</th></tr>
+    <tr><td>10¹³ Hz（赤外）</td><td>2.4 × 10⁻⁵ J/m³</td><td>2.5 × 10⁻⁵ J/m³</td></tr>
+    <tr><td>10¹⁵ Hz（紫外）</td><td>0.83 J/m³</td><td>25 J/m³</td></tr>
+    <tr><td>3 × 10¹⁶ Hz</td><td>0.857 J/m³（4σT⁴/c と一致）</td><td>6.7 × 10⁵ J/m³（上限とともに発散）</td></tr>
+  </table></div>
+  <p>波長の長い側（小さい振動数）では二つの方法は一致し、短い側では古典だけが無限大へ向かいます。量子の式は古典の式を決して超えず（Lean の <code>planck_le_classical</code>：x/(eˣ − 1) ≤ 1）、古典の式はいくらでも大きくなる（<code>classical_unbounded</code>）。切り替え点は hν ≈ kT で、そこより細かい「部品」には量子の計算方法が必要です。</p>
+
+  <h2><span class="n">02</span>粗い方法を高いエネルギーに使うと：確率が 1 を超える</h2>
+  <p>弱い力の低エネルギーの理論（フェルミ理論）は、4 つの粒子が 1 点で触れ合うという粗いモデルで、β 崩壊を見事に説明します。しかしその断面積 σ = G_F² s/π は、衝突のエネルギーの 2 乗に比例して増え続けます。一方、確率の保存（ユニタリティ）は σ ≲ 1/s を要求するので、どこかで必ず破れます（<code>fermi_breaks</code>）。</p>
+  <div class="tblwrap"><table>
+    <tr><th>衝突のエネルギー √s</th><th>部分波の大きさ a₀ ≈ G_F s/(√2 π)</th></tr>
+    <tr><td>100 GeV</td><td>0.026</td></tr>
+    <tr><td>300 GeV</td><td>0.24</td></tr>
+    <tr><td>600 GeV</td><td>0.95（上限 1/2 を超える）</td></tr>
+  </table></div>
+  <p>破れるのは約 440 GeV（規約によって 300〜600 GeV）ですが、自然はその手前の 80 GeV で <strong>W ボソンという詳しいモデルに切り替わっています</strong>。「1 点で触れ合う」は、実は W ボソンの交換を遠くから見た粗いポリゴンだったわけです。</p>
+
+  <h2><span class="n">03</span>ニュートンの方法を強い重力に使うと：水星のずれ</h2>
+  <p>ニュートンの重力は、一般相対論を GM/(c²r) が小さいとして展開した最初の項です。水星の軌道ではこのパラメータは 2.5 × 10⁻⁸ と小さいですが、ゼロではありません。次の項 6πGM/(c²a(1 − e²)) を 1 周ごとに足すと、近日点は 100 年で <strong>43.0 秒角</strong>ずれ、ニュートンで説明できずに残っていた 43 秒角とぴったり合います。ブラックホールの近く（パラメータ ~ 1）では、ニュートンの方法は完全に破綻します。</p>
+
+  <h2><span class="n">04</span>量子の重力をプランクスケールに使うと：展開が壊れる</h2>
+  <p>重力を量子力学の方法（摂動展開）で計算すると、展開のパラメータは (E/M_Pl)² です。LHC（10⁴ GeV）では 7 × 10⁻³¹ で、補正は無視できます。ところが 10¹⁹ GeV で 0.67 になり、展開の項がどれも同じ大きさになって、計算が意味を失います。重力は繰り込めないので、この破綻を同じ方法の中で直せません。<strong>プランクスケールでは、まだ知られていない別の計算方法が要ります</strong>（弦理論、漸近的安全性、ループ量子重力などが候補）。52 の「見える最小の長さ」は、この切り替え点の別の顔です。</p>
+
+  <h2><span class="n">05</span>CG の LOD そのもの：遠くの塊は 1 点でいい</h2>
+  <p>CG や天体の N 体計算では、遠くの粒子の塊を 1 点（重心に全質量）で置き換えます（バーンズ–ハット法、高速多重極法）。400 個の粒子の塊で、1 点近似の誤差を測りました。</p>
+  <div class="tblwrap"><table>
+    <tr><th>距離 / 塊の大きさ</th><th>1</th><th>2</th><th>8</th><th>32</th></tr>
+    <tr><td>相対誤差</td><td>9.6 × 10⁻³</td><td>3.0 × 10⁻⁴</td><td>8.1 × 10⁻⁵</td><td>6.1 × 10⁻⁶</td></tr>
+  </table></div>
+  <p>誤差が距離の 2 乗の速さで小さくなるのは、重心のまわりでは双極子（1 次の項）がちょうど消えるからです（<code>dipole_zero</code>：Σ mᵢ(xᵢ − X) = 0）。<strong>遠くでは粗く、近くでは細かく</strong>。これは物理学の「切り離し定理」（㊼：重い粒子の効果は (E/M)ⁿ でしか現れない）と同じ構造で、宇宙が細部を隠しているのは、この誤差の小ささのおかげです。</p>
+
+  <h2><span class="n">06</span>計算機として読むと</h2>
+  <div class="tblwrap"><table>
+    <tr><th>粗い方法</th><th>細かい方法</th><th>切り替え点</th><th>同じ方法を使い続けると</th></tr>
+    <tr><td>古典の電磁気</td><td>量子力学</td><td>hν ≈ kT</td><td>エネルギーが無限大</td></tr>
+    <tr><td>フェルミ理論</td><td>W ボソン（標準模型）</td><td>約 80 GeV</td><td>確率が 1 を超える</td></tr>
+    <tr><td>ニュートンの重力</td><td>一般相対論</td><td>GM/(c²r) ~ 1</td><td>軌道がずれる</td></tr>
+    <tr><td>重力の摂動展開</td><td>（未知）</td><td>約 10¹⁹ GeV</td><td>展開が壊れる</td></tr>
+    <tr><td>1 点近似（CG の LOD）</td><td>全粒子</td><td>距離 ~ 大きさ</td><td>誤差が大きくなる</td></tr>
+  </table></div>
+  <p>物理の切り替えには、CG の LOD と一つ違う点があります。CG ではポリゴンを粗くすると絵が少し崩れるだけですが、物理では粗い方法を範囲外に使うと<strong>無限大や確率 1 超え</strong>という、はっきりした破綻のしるしが出ます。そのしるしが、次の詳しい方法の場所を教えてくれました。プランク（1900 年）は紫外破綻から量子を、フェルミ理論のユニタリティの破れは W ボソンの質量の桁を、それぞれ指し示しました。重力の展開の破綻は、同じように、まだ見つかっていない次の方法の場所（プランクスケール）を指しています。</p>
+
+  <div class="caveat">
+    <span class="tag">正直な線</span>
+    <p style="margin-top:0;">紫外破綻とプランクの式、フェルミ理論のユニタリティの破れ、水星の近日点、重力の繰り込み不可能性、多重極展開とバーンズ–ハット法、有効場の理論の考え方は、どれも<strong>既知</strong>です（Wilson、Weinberg らの有効場の理論）。新しいのは、いただいた「CG の LOD と同じ」という見方で並べ直したことだけです。</p>
+    <p><strong>物理の有効理論は、CG の LOD と違って「計算を節約するための近似」ではなく、どのスケールでも自然は一つの（まだ知らない）理論に従い、私たちが範囲に合わせて近似を選んでいる</strong>、というのが標準的な見方です。宇宙そのものが場所ごとに計算方法を切り替えているかどうかは、観測からは区別できていません。ユニタリティの破れる点の数値は規約で 300〜600 GeV と幅があり、1 点近似の誤差の表は、ランダムな粒子の一つの塊についてのものです。</p>
+    <p style="margin-bottom:0;">Lean で確かめたのは、x/(eˣ − 1) ≤ 1、ν² の非有界性、G²s がいつか C/s を超えること、重心のまわりの双極子が 0 になることだけです。</p>
+  </div>
+
+  <div class="prob">
+    <div class="lbl">練習問題</div>
+    <p>体温（310 K）の人体が出す光で、古典と量子が分かれ始める振動数 kT/h はいくらでしょうか（答え：約 6.5 × 10¹² Hz、波長 46 μm の赤外線。目に見える光は、量子の方法でしか正しく数えられない領域にある）。</p>
+  </div>
+
+  <div class="record">
+    <h2 style="border:none;"><span class="n">番外編 54 まとめ</span>範囲の外で同じ方法を使うと、無限大が教えてくれる</h2>
+    <p>物理も CG の LOD のように、大きさ（エネルギー）で計算方法を切り替える（有効場の理論）。古典の黒体放射は紫外で発散し（量子へ）、フェルミ理論は約 440 GeV で確率が 1 を超え（W ボソンへ、実際は 80 GeV で切り替わる）、ニュートンは水星で 43 秒角ずれ（一般相対論へ）、重力の展開は 10¹⁹ GeV で壊れる（未知へ）。遠くの塊の 1 点近似は、双極子が消えるので誤差が 2 乗で小さい。破綻のしるしが次の方法の場所を教えてきた。既知の物理。</p>
+  </div>
+
+  <div class="nav">
+    <a href="shinka-bangai-koushin.html">← 番外編 53：重い計算は、更新が遅いか</a>
+    <a href="index.html">目次へ</a>
+  </div>
+  <div class="foot">「進化は計算機」番外編 54。計算は research/qg30_lod.py、Lean は research/lean/LOD.lean。</div>
+
+<!--SCRIPT-->
+<script>
+(function(){
+  var h=6.626e-34,c=2.998e8,k=1.381e-23,T=5800;
+  function pl(n){return 8*Math.PI*h*n*n*n/(c*c*c)/(Math.exp(h*n/(k*T))-1);} function rj(n){return 8*Math.PI*n*n*k*T/(c*c*c);}
+  var cv=document.getElementById('cv'),cx=cv.getContext('2d');
+  function draw(){
+    var W=cv.clientWidth||680,H=280;cv.width=W;cv.height=H;
+    var L=64,R=W-20,T0=14,B=H-44,x0=12,x1=16.5,y0=-22,y1=-12;
+    function X(n){return L+(Math.log10(n)-x0)/(x1-x0)*(R-L);} function Y(v){return B-(Math.log10(v)-y0)/(y1-y0)*(B-T0);}
+    cx.clearRect(0,0,W,H);cx.font='12px sans-serif';cx.strokeStyle='#888';cx.beginPath();cx.moveTo(L,T0);cx.lineTo(L,B);cx.lineTo(R,B);cx.stroke();
+    cx.fillStyle='#555';cx.textAlign='center';[12,13,14,15,16].forEach(function(e){cx.fillText('10^'+e+' Hz',X(Math.pow(10,e)),B+16);});cx.fillText('振動数',(L+R)/2,B+34);
+    cx.textAlign='right';[-22,-20,-18,-16,-14,-12].forEach(function(e){cx.fillText('10^'+e,L-6,Y(Math.pow(10,e))+4);});
+    cx.save();cx.beginPath();cx.rect(L,T0,R-L,B-T0);cx.clip();
+    [[pl,'#3a6fb0'],[rj,'#c0603a']].forEach(function(f){cx.strokeStyle=f[1];cx.lineWidth=2;cx.beginPath();for(var i=0;i<=300;i++){var n=Math.pow(10,x0+(x1-x0)*i/300),v=f[0](n);var y=v>0?Y(v):B+50;if(i)cx.lineTo(X(n),y);else cx.moveTo(X(n),y);}cx.stroke();});
+    cx.restore();
+    var nk=k*T/h;cx.strokeStyle='#bbb';cx.setLineDash([4,4]);cx.beginPath();cx.moveTo(X(nk),T0);cx.lineTo(X(nk),B);cx.stroke();cx.setLineDash([]);
+    cx.fillStyle='#777';cx.textAlign='left';cx.fillText('hν = kT',X(nk)+4,B-8);
+    cx.fillStyle='#c0603a';cx.fillText('古典（発散）',X(3e15),Y(3e-13));
+    cx.fillStyle='#3a6fb0';cx.fillText('量子（プランク）',X(2e15),Y(1e-19));
+  }
+  window.addEventListener('resize',draw);draw();
+})();
+</script>

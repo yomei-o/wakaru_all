@@ -540,3 +540,7 @@ L = L0 + aθ²/2、ĝ = (1/Nσ)Σ L(θ+σε_i) ε_i（ベースラインなし�
 ## 72. 重い計算は更新が遅いか（番外 53、2026-12-30）
 - qg29_update.py：GW170817 Δt/T=4.2e-16。崩壊時間（強 5.6e-24 〜 重力遷移 ~4e31 年、四重極の目安）。格子ポアソン 65³ で u≈A/r+B、A=0.0828（1/4π=0.0796）。GPS +45.7−7.2=+38.5 μs/日。
 - Update.lean：inv_deriv、speed_bound、gps、ml_mono、rate_sq。sorry 0、標準公理。
+
+## 73. 物理の LOD（番外 54、2026-12-30）
+- qg30_lod.py：5800 K 黒体 プランク 0.857 J/m³ vs 古典 6.7e5（3e16 Hz まで）。フェルミ a₀=G_F s/(√2π)=1/2 で √s≈436 GeV。(E/M_Pl)²。400 粒子の単極近似 誤差 9.6e-3（d/a=1）〜6.1e-6（32）。水星 43.0″/世紀。
+- LOD.lean：planck_le_classical、classical_unbounded、fermi_breaks、dipole_zero。sorry 0、標準公理。
