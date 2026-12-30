@@ -443,3 +443,7 @@ L = L0 + aθ²/2、ĝ = (1/Nσ)Σ L(θ+σε_i) ε_i（ベースラインなし�
 - qg15_proton.py（qg13 の 2 ループ統一点を使う、次元 6、W=0.131 GeV²、A_R=2.5、M_X=M_GUT）：τ(p→e⁺π⁰) = 1.8e37/8.7e35/2.8e35/5.0e34/1.3e34/3.0e33 年（M_S = M_Z/1/2.5/10/30/100 TeV）。
 - Super-K 2.4e34 → M_S ≲ 約 18 TeV。HK（90% 10 年 ≈1e35、3σ 5–8e34）に入るには M_X ≲ 8.5e15 か M_S ≳ 約 6 TeV。M_X×(1/2〜2) で 1.7e34〜4.5e36。
 - Proton.lean：tau_scale、tau_double（16 倍）、tau_mono、reach_iff。一発で通った。次元 5（p→K⁺ν̄）は未計算。
+
+## 56. シーソー（番外㊲、2026-12-30）
+- qg16_seesaw.py：Δm²_atm=2.51e-3 → m₃=50.1 meV、m₂=8.6 meV、和 58.7 meV。M_R=m_D²/m₃：トップ 6.04e14、b 3.52e11、τ 6.32e10、電子 5.21e3 GeV。素朴な固有値の式は倍精度で 0（桁落ち）、有理化で 5.046e-11 GeV。
+- Seesaw.lean：lam_eig、neg_lam、upper（−λ₋ ≤ m²/M）、lower（m²M/(M²+m²) ≤ −λ₋）。一発で通った。
