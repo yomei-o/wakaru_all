@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>重い計算は、更新が遅いか ── 伝わる速さ・反応の速さ・時計の遅れ ｜ 進化は計算機 番外編 53</title>
+<script>
+  window.MathJax = { tex:{inlineMath:[['\\(','\\)']],displayMath:[['$$','$$']]}, svg:{fontCache:'global'} };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" id="MathJax-script"></script>
+<style>
+  :root{
+    --ink:#16211a; --ink-soft:#4a5a4f;
+    --paper:#f1f6ef; --paper-edge:#d6e4d2;   /* 緑の紙：進化・集団 */
+    --side:#2f5a3c; --side-bg:#e5efe2;
+    --warn:#8a4b2f;
+    --calc:#2a6a45; --calc-bg:#e5efe2;
+    --rule:#cfe0ca; --hair:#a9c9a2;
+    --acc:#2f8a55;
+    --grid:#dbe9d6;
+    --c1:#c0603a; --c2:#2f6fb0; --c3:#2f8a55; --c4:#8a5cb0;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0;background:var(--paper-edge);color:var(--ink);
+    font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho",'Noto Serif JP',serif;
+    line-height:1.92;font-size:17px;letter-spacing:.01em;}
+  .sheet{max-width:770px;margin:32px auto;background:var(--paper);
+    padding:64px 70px 90px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 20px 60px rgba(0,0,0,.10);
+    border:1px solid var(--paper-edge);}
+  .sans,.series,.eyebrow,.byline,h2 .n,.aside,.caveat,.calc .tag,.fig .cap,.controls,.readout,.legend,table.dt,.keybox .lbl,.prob .lbl,details,.nav a,.foot,.hint,.btn{
+    font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",'Noto Sans JP',sans-serif;}
+  .series{font-size:12px;letter-spacing:.3em;color:var(--acc);margin:0 0 6px;font-weight:700;
+    display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;}
+  .series .ep{color:var(--ink-soft);letter-spacing:.14em;font-weight:600;font-size:11.5px;}
+  .eyebrow{font-size:12px;letter-spacing:.16em;color:var(--side);margin:0 0 22px;font-weight:600;}
+  h1{font-size:34px;line-height:1.3;margin:0 0 8px;font-weight:600;letter-spacing:.02em;}
+  h1 .sub{display:block;font-size:18px;color:var(--ink-soft);font-weight:400;margin-top:14px;letter-spacing:.05em;line-height:1.7;}
+  .byline{font-size:12.5px;color:var(--ink-soft);letter-spacing:.06em;margin-top:26px;padding-top:18px;
+    border-top:2px solid var(--ink);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+  h2{font-size:23px;font-weight:600;margin:54px 0 4px;letter-spacing:.03em;line-height:1.42;}
+  h2 .n{color:var(--acc);font-size:13.5px;letter-spacing:.12em;display:block;margin-bottom:3px;font-weight:600;}
+  h3{font-size:17px;font-weight:600;margin:28px 0 2px;letter-spacing:.02em;}
+  p{margin:15px 0;}
+  .lead{font-size:19px;line-height:1.85;}
+  em{font-style:normal;background:linear-gradient(transparent 62%, #c5e2bf 62%);padding:0 .05em;}
+  strong{font-weight:600;}
+  .aside{margin:24px 0;background:var(--side-bg);border-left:3px solid var(--side);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#1f3a28;}
+  .aside .tag,.caveat .tag,.calc .tag{display:block;font-size:11px;letter-spacing:.2em;font-weight:700;margin-bottom:7px;}
+  .aside .tag{color:var(--side);}
+  .caveat{margin:24px 0;background:#f6ede4;border-left:3px solid var(--warn);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#3f2a1c;}
+  .caveat .tag{color:var(--warn);}
+  .calc{margin:26px 0;background:var(--calc-bg);border:1px solid #c9dfc3;border-left:3px solid var(--calc);padding:18px 24px 8px;border-radius:2px;}
+  .calc .tag{color:var(--calc);}
+  .fig{margin:26px 0;padding:18px 20px 20px;background:#f8fbf7;border:1px solid var(--rule);border-radius:4px;}
+  .fig .cap{font-size:12.5px;color:var(--ink-soft);margin-bottom:10px;letter-spacing:.03em;}
+  .fig canvas{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--grid);border-radius:2px;touch-action:none;}
+  .controls{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:14px;font-size:13px;color:var(--ink-soft);}
+  .controls label{display:flex;flex-direction:column;gap:4px;min-width:220px;flex:1;}
+  .controls .val{color:var(--acc);font-weight:700;}
+  input[type=range]{width:100%;accent-color:var(--acc);}
+  .btn{font-size:13px;color:var(--acc);background:#eef6eb;border:1px solid var(--rule);border-radius:3px;padding:8px 14px;cursor:pointer;font-weight:600;}
+  .btn:hover{background:#e2efdd;}
+  .readout{font-size:13.5px;margin-top:10px;padding:9px 13px;border-radius:3px;font-weight:600;line-height:1.6;background:#e5efe2;color:#245c3a;}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--ink-soft);margin-top:8px;}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .swatch{width:12px;height:12px;border-radius:50%;display:inline-block;}
+  table.dt{width:100%;border-collapse:collapse;margin:22px 0;font-size:13.5px;}
+  table.dt th,table.dt td{border:1px solid var(--rule);padding:9px 12px;text-align:left;line-height:1.6;vertical-align:top;}
+  table.dt th{background:var(--side-bg);color:var(--side);font-weight:700;letter-spacing:.04em;font-size:12.5px;}
+  table.dt td .g{color:var(--acc);font-weight:700;}
+  .tw{overflow-x:auto;}
+  mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%;}
+  .divider{text-align:center;color:var(--hair);letter-spacing:1em;margin:46px 0;font-size:12px;}
+  .keybox{margin:30px 0;padding:20px 26px;border:1.5px solid var(--ink);background:#fcfefb;border-radius:2px;}
+  .keybox .lbl{font-size:11px;letter-spacing:.2em;color:var(--ink-soft);font-weight:700;margin-bottom:4px;}
+  .prob{margin:30px 0;padding:22px 26px 10px;border:1.5px dashed var(--acc);border-radius:2px;background:#eef6eb;}
+  .prob .lbl{font-size:11px;letter-spacing:.2em;color:var(--acc);font-weight:700;margin-bottom:10px;}
+  .prob ol{margin:0;padding-left:1.3em;} .prob li{margin:10px 0;}
+  details{margin-top:12px;font-size:14px;}
+  summary{cursor:pointer;color:var(--acc);font-weight:600;letter-spacing:.04em;}
+  details[open] summary{margin-bottom:8px;} .ans{color:#1f4f33;line-height:1.75;}
+  .record{margin:52px 0 8px;padding:30px 34px;border:1.5px solid var(--rule);border-radius:2px;background:linear-gradient(180deg,#fcfefb,#e8f1e5);}
+  .record h2{margin-top:0;} .record p:last-child{margin-bottom:0;}
+  .nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 0;}
+  .nav a{font-size:13px;color:var(--acc);text-decoration:none;padding:10px 16px;border:1px solid var(--rule);border-radius:3px;background:#eef6eb;font-weight:600;letter-spacing:.03em;}
+  .nav a:hover{background:#e2efdd;}
+  .foot{margin-top:56px;padding-top:20px;border-top:1px solid var(--rule);font-size:12px;color:var(--ink-soft);line-height:1.7;letter-spacing:.03em;}
+  .hint{max-width:770px;margin:18px auto 0;font-size:12.5px;color:#5a6a5e;text-align:center;letter-spacing:.05em;}
+  .toc a{color:var(--ink);text-decoration:none;display:block;padding:18px 22px;border:1px solid var(--rule);border-radius:3px;background:#fbfdfa;margin:14px 0;}
+  .toc a:hover{background:#eef6eb;}
+  .toc .no{font-size:12px;letter-spacing:.16em;color:var(--acc);font-weight:700;}
+  .toc .tt{font-size:20px;font-weight:600;display:block;margin:2px 0 4px;}
+  .toc .ds{font-size:14px;color:var(--ink-soft);line-height:1.75;display:block;}
+  .toc .hk{font-size:12.5px;color:var(--side);font-weight:700;display:block;margin-top:6px;}
+  @media print{
+    @page{size:A4;margin:18mm 16mm;}
+    body{background:#fff;font-size:11pt;line-height:1.72;}
+    .sheet{box-shadow:none;border:none;margin:0;max-width:none;padding:0;}
+    h1{font-size:24pt;} h1 .sub{font-size:12.5pt;}
+    h2{font-size:15pt;margin-top:24pt;break-after:avoid;}
+    .aside,.caveat,.calc,.keybox,.record,.prob,.fig,table.dt{break-inside:avoid;}
+    .controls,details,.no-print,.nav{display:none;}
+  }
+  @media (max-width:640px){ .sheet{padding:40px 16px 60px;margin:0;} h1{font-size:25px;} body{font-size:16px;} .controls label{min-width:100%;} }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="series"><span>進化は計算機</span><span class="ep">番外編 53 ／ 重力と他の力（25）</span></div>
+  <p class="eyebrow">「計算リソースが一定なので、時間がかかる計算は更新が遅くなり、簡単な計算は更新が短く反応性が高いのでは。重力なんて計算が複雑だから更新速度が遅いはず」から</p>
+  <h1>重い計算は、更新が遅いか
+    <span class="sub">「更新の速さ」を三つに分けて、観測と突き合わせた。① 伝わる速さ：重力は光と 10⁻¹⁵ の精度で同じ速さで、遅くない。② 反応の速さ：重力はずば抜けて遅く、水素原子が重力で光る（重力子を出す）のに 10³¹ 年かかる。強い力との差は 60 桁を超える。③ 時計の進み：質量（負荷）のあるところでは時計が遅れ、その遅れは負荷が周りに広がったときの形 1/r で減っていく。GPS は 1 日 38 μs の補正が要る。予想は ② と ③ では当たり、① では外れた。</span>
+  </h1>
+  <div class="byline">
+    <span>道具：GW170817、崩壊時間、格子のポアソン方程式、GPS、Lean</span>
+    <span>\(|v_g-c|/c\lesssim 10^{-15}\)</span>
+  </div>
+
+  <p class="lead">51 で「宇宙がサボっている」は言い過ぎでした。ご指摘の形に直すと、「計算リソースは一定で、重い計算ほど 1 回の更新に時間がかかる」という仮説になります。ここで「更新が遅い」には、少なくとも三つの意味があります。変化が遠くへ<strong>伝わる速さ</strong>、相互作用で状態が<strong>変わる速さ</strong>、その場所の<strong>時計の進み</strong>です。一つずつ観測と比べます（<code>research/qg29_update.py</code>）。</p>
+
+  <h2><span class="n">01</span>伝わる速さ：重力は遅くない</h2>
+  <p>2017 年 8 月 17 日、約 40 Mpc（1.3 億光年）先で中性子星どうしが合体し、重力波（GW170817）と、ガンマ線（GRB 170817A）がほぼ同時に届きました。到着の差は 1.74 秒で、1.3 億年の旅に比べると</p>
+  $$\frac{|v_{\text{重力}}-c|}{c}\lesssim\frac{1.74\ \text{秒}}{1.3\times10^{8}\ \text{年}}\approx 4\times10^{-16}$$
+  <p>です（<code>speed_bound</code>。放出の時刻の不定性を入れた文献の範囲は −3 × 10⁻¹⁵〜+7 × 10⁻¹⁶）。<strong>重力の変化は、光と 10⁻¹⁵ の精度で同じ速さで伝わります</strong>。「重力は複雑だから伝わるのが遅い」は、この意味では成り立ちません。重さも速さに関係なく、質量のない伝え手（光子、重力子、グルーオン）は、どれも同じ速さ c で伝わります。</p>
+
+  <h2><span class="n">02</span>反応の速さ：重力はずば抜けて遅い</h2>
+  <p>次に、相互作用で状態が変わるまでの時間を、力ごとに並べます。</p>
+  <div class="fig">
+    <div class="cap">図：典型的な反応（崩壊）の時間（秒、対数）。上ほど速い</div>
+    <canvas id="cv" width="680" height="270"></canvas>
+  </div>
+  <div class="tblwrap"><table>
+    <tr><th>力</th><th>例</th><th>時間</th></tr>
+    <tr><td>強い力</td><td>Δ(1232) → 核子 + π</td><td>5.6 × 10⁻²⁴ 秒</td></tr>
+    <tr><td>電磁気</td><td>π⁰ → γγ ／ 水素 2p → 1s</td><td>8.5 × 10⁻¹⁷ 秒 ／ 1.6 × 10⁻⁹ 秒</td></tr>
+    <tr><td>弱い力</td><td>π⁺ → μ⁺ν ／ 中性子の β 崩壊</td><td>2.6 × 10⁻⁸ 秒 ／ 878 秒</td></tr>
+    <tr><td>重力</td><td>水素 3d → 1s（重力子を出す）</td><td>約 10³¹ 年（桁の目安）</td></tr>
+  </table></div>
+  <p>重力による遷移の時間は、四重極放射の公式 Γ ≈ G m_e² a₀⁴ ω⁵/(5ħc⁵) で見積もりました（係数は目安）。宇宙年齢の 10²¹ 倍です。<strong>反応の速さで言えば、重力は一番遅い「更新」です</strong>。この意味では、ご指摘のとおりです。</p>
+  <p>ただし、遅い理由は物理では「計算が複雑だから」ではなく、「結合が弱いから」と説明されます。反応の速さは結合の強さの 2 乗に比例し（<code>rate_sq</code>）、陽子 2 個の重力の結合 (m/M_Pl)² ≈ 6 × 10⁻³⁹ は、電磁気の α ≈ 1/137 より 36 桁小さい（㊾）。一方で重力は、「重力そのものも重力を生む」という非線形さを持ち、方程式としてはいちばん複雑です。複雑さと遅さが同じ源から来ているかどうかは、分かっていません。</p>
+
+  <h2><span class="n">03</span>時計の進み：負荷のあるところでは、時計が遅れる</h2>
+  <p>ご指摘にいちばんよく合うのは、一般相対論の時計の遅れです。<strong>質量とエネルギーがあるところほど、時計がゆっくり進みます</strong>。</p>
+  <ul>
+    <li>GPS 衛星の時計は、重力が弱い高さにいるので 1 日 45.7 μs 速く進み、速く動いている分 7.2 μs 遅れて、差し引き 38.5 μs 速く進みます（<code>gps</code>）。補正しないと、位置が 1 日で約 12 km ずれます。</li>
+    <li>光格子時計は、高さ 1 m の差による 10⁻¹⁶ の違いまで測れます。</li>
+  </ul>
+  <p>面白いのは遅れの形です。遅れは物体の中だけで起きるのではなく、外の空っぽの空間にも 1/r で広がります。そこで、「負荷 ρ が周りに広がった定常状態」を格子の上で計算しました。∇²u = −ρ を中心の点源で解くと、u ≈ A/r（A = 0.083、無限の空間での値 1/4π = 0.080 と、格子の粗さと境界の分を除いて合う）になります。3 次元では、1/r が原点の外でこの方程式を満たす形そのものです（Lean の <code>inv_deriv</code>：r²·(1/r)′ = −1 は一定）。<strong>「負荷が周りに広がり、その分だけ更新が遅れる」と仮定すると、ニュートンのポテンシャルと同じ形の時計の遅れが出ます</strong>。</p>
+
+  <h2><span class="n">04</span>計算機の見方と、外れたところ</h2>
+  <p>一方で、計算の上限の物理（マーゴラス–レヴィティン）は逆向きの関係も言っています。エネルギー E の系が 1 秒にできる演算の回数の上限は 2E/(πħ) で、<strong>エネルギーが大きいほど速く計算できる</strong>（<code>ml_mono</code>。1 kg で 5 × 10⁵⁰ 回/秒）。「重いところほど遅い」（時計の遅れ）と「重いものほど速く計算できる」（上限）は、どちらも成り立っています。前者は外から見た時計の進み、後者はその系自身の内部の演算の数で、見る人が違います。51 の地平線と同じ構図です。</p>
+  <p>まとめると、仮説の三つの読みは次のようになりました。</p>
+  <div class="tblwrap"><table>
+    <tr><th>「更新」の意味</th><th>観測</th><th>仮説</th></tr>
+    <tr><td>伝わる速さ</td><td>重力も光も同じ c（10⁻¹⁵ の精度）</td><td>外れ</td></tr>
+    <tr><td>反応の速さ</td><td>重力は強い力より 60 桁以上遅い</td><td>合う（ただし物理では結合の弱さで説明）</td></tr>
+    <tr><td>時計の進み</td><td>質量の近くで遅れ、1/r で広がる</td><td>合う（「負荷が広がる」と同じ形）</td></tr>
+  </table></div>
+  <p>もし宇宙が「負荷で更新が遅れる」計算機なら、伝わる速さまで遅くなってもよさそうなのに、そうなっていない。逆に言えば、宇宙の計算機は「信号を送る速さはどこでも同じで、各場所の処理の進みだけが負荷で変わる」作りになっている、ということです。これは一般相対論の構造（光の速さは局所的にはいつも c、時計の進みは場所で違う）そのものです。</p>
+
+  <div class="caveat">
+    <span class="tag">正直な線</span>
+    <p style="margin-top:0;">GW170817 の速さの制限、力ごとの崩壊時間、重力による原子の遷移がとても遅いこと、時計の遅れと GPS の補正、マーゴラス–レヴィティンの上限は、どれも<strong>既知</strong>です。新しいのは、いただいた仮説を三つの読みに分けて観測と突き合わせたことだけです。</p>
+    <p><strong>「負荷が広がると 1/r」は、ポアソン方程式という既知の数学で、重力を説明したことにはなりません</strong>。「時計の遅れは何かの負荷だ」という考えは、情報や計算から重力を導く試み（Verlinde のエントロピー的重力、複雑さと時空の関係を調べる Susskind らの研究など）と同じ方向ですが、どれも仮説の段階です。ここでの格子の計算は、点源とディリクレ境界の粗いもので、係数は 4% ずれています。重力による遷移の時間は、係数の決まらない桁の目安です。</p>
+    <p style="margin-bottom:0;">Lean で確かめたのは、r²·(1/r)′ = −1、到着差の割合の式、GPS の足し算、上限の単調性、2 乗の割り算という式の部分だけです。</p>
+  </div>
+
+  <div class="prob">
+    <div class="lbl">練習問題</div>
+    <p>高さ 1 m の差で時計の進みが 1.1 × 10⁻¹⁶ 違うとき、138 億年（4.4 × 10¹⁷ 秒）で何秒の差がつくでしょうか（答え：約 48 秒）。</p>
+  </div>
+
+  <div class="record">
+    <h2 style="border:none;"><span class="n">番外編 53 まとめ</span>伝える速さは同じ、処理の進みだけが負荷で変わる</h2>
+    <p>「重い計算は更新が遅い」を三つの意味に分けた。伝わる速さは、重力も光と 10⁻¹⁵ の精度で同じ c（GW170817）で、外れ。反応の速さは、重力が一番遅く（水素の重力遷移 ~10³¹ 年）合うが、物理では結合の弱さで説明される。時計の進みは、質量の近くで遅れ（GPS 38.5 μs/日）、その形は負荷が広がったときの 1/r と同じで合う。宇宙の計算機は「信号の速さは一定、処理の進みが負荷で変わる」作りに見える。既知の物理。</p>
+  </div>
+
+  <div class="nav">
+    <a href="shinka-bangai-orikaeshi.html">← 番外編 52：巨大と極小は、同じに見える</a>
+    <a href="index.html">目次へ</a>
+  </div>
+  <div class="foot">「進化は計算機」番外編 53。計算は research/qg29_update.py、Lean は research/lean/Update.lean。</div>
+
+
+</div>
+<p class="hint no-print">印刷 / PDF 化：Ctrl+P。図は、力ごとの典型的な反応（崩壊）の時間を対数で並べたもの。強い力 10⁻²⁴ 秒から、重力による遷移 10³⁹ 秒（10³¹ 年）まで 60 桁以上の差がある。一方、伝わる速さは重力も光と同じ c。</p>
+<script>
+/* 共通：HiDPI canvas */
+function setupHiDPI(c){if(!c._w0){c._w0=c.width;c._h0=c.height;}var r=window.devicePixelRatio||1,w=c.clientWidth||c._w0,h=c._h0*w/c._w0;
+  c.width=Math.round(w*r);c.height=Math.round(h*r);var x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);return {ctx:x,w:w,h:h};}
+function randn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+</script>
+
+<script>
+(function(){
+  var D=[['強い力 Δ',5.6e-24,'#7a4fb0'],['電磁気 π⁰',8.5e-17,'#3a6fb0'],['電磁気 水素 2p',1.6e-9,'#3a6fb0'],['弱い力 π⁺',2.6e-8,'#3a9a6a'],['弱い力 中性子',878,'#3a9a6a'],['重力 水素 3d',1.3e39,'#c0603a']];
+  var cv=document.getElementById('cv'),c=cv.getContext('2d');
+  function draw(){
+    var W=cv.clientWidth||680,H=270;cv.width=W;cv.height=H;
+    var L=120,R=W-20,T=14,B=H-36,x0=-25,x1=40,bh=(B-T)/D.length;
+    function X(t){return L+(Math.log10(t)-x0)/(x1-x0)*(R-L);}
+    c.clearRect(0,0,W,H);c.font='12px sans-serif';
+    c.strokeStyle='#ddd';[-20,-10,0,10,20,30,40].forEach(function(k){var x=L+(k-x0)/(x1-x0)*(R-L);c.beginPath();c.moveTo(x,T);c.lineTo(x,B);c.stroke();c.fillStyle='#555';c.textAlign='center';c.fillText('10^'+k,x,B+16);});
+    c.fillText('秒',(L+R)/2,B+31);
+    var xa=L+(17.64-x0)/(x1-x0)*(R-L);c.strokeStyle='#999';c.setLineDash([5,4]);c.beginPath();c.moveTo(xa,T);c.lineTo(xa,B);c.stroke();c.setLineDash([]);
+    D.forEach(function(d,i){var y=T+i*bh+4;c.fillStyle=d[2];c.fillRect(L,y,X(d[1])-L,bh-8);c.fillStyle='#333';c.textAlign='right';c.fillText(d[0],L-6,y+bh/2);});
+    c.fillStyle='#777';c.textAlign='right';c.fillText('宇宙年齢',xa-4,T+10);
+  }
+  window.addEventListener('resize',draw);draw();
+})();
+</script>
+
+</body>
+</html>

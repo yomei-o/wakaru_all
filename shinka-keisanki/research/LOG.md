@@ -536,3 +536,7 @@ L = L0 + aθ²/2、ĝ = (1/Nσ)Σ L(θ+σε_i) ε_i（ベースラインなし�
 ## 71. 巨大と極小は同じに見える（番外 52、2026-12-30）
 - qg28_dual.py：Δx=1/p+p の p↔1/p 対称（最小 2）、大きさ max(ħ/mc, 2Gm/c²) の V 字（1 g の BH 1.5e-30 m）、T 双対 M²=(n/R)²+(wR)² で R=0.25↔4、0.5↔2 の並びが完全一致。
 - Dual.lean：gup_sym、gup_min、gup_eq、crossover、t_duality。sorry 0、標準公理。
+
+## 72. 重い計算は更新が遅いか（番外 53、2026-12-30）
+- qg29_update.py：GW170817 Δt/T=4.2e-16。崩壊時間（強 5.6e-24 〜 重力遷移 ~4e31 年、四重極の目安）。格子ポアソン 65³ で u≈A/r+B、A=0.0828（1/4π=0.0796）。GPS +45.7−7.2=+38.5 μs/日。
+- Update.lean：inv_deriv、speed_bound、gps、ml_mono、rate_sq。sorry 0、標準公理。
