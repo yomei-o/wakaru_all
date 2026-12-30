@@ -598,3 +598,7 @@ L = L0 + aθ²/2、ĝ = (1/Nσ)Σ L(θ+σε_i) ε_i（ベースラインなし�
 ## 85. 重力の場を表に（番外 67、2026-12-30）
 - qg43_tensor.py：97³ 格子ポアソンで U、h = 16πU(T − ½ηT)。止まった質量で h₀₀ = h_ii = 25.133U、光の曲がり 全部/時計だけ = 2.000。ビーム：平行 0、直角 1、反平行 4（(1−n̂·m̂)²）。スカラーは 0。
 - Tensor.lean：trace_reverse、null、beam、parallel、antiparallel、double。sorry 0、標準公理。
+
+## 86. 遅れは掛け算（番外 68、2026-12-31）
+- qg44_beta.py：1PN の運動方程式（β, γ）を RK4 で 6 周、a≈400、e≈0.5。実際の軌道の rmin/rmax で a,e を取り直すと比 1.008/1.015/1.002/0.992（最初は初期値の a,e を使い β の項で 2% ずれた）。水星：β=0,γ=1 で 57.3″、β=γ=1 で 43.0″。シュワルツシルト等方の展開は U² まで e^(−2U)。
+- Beta.lean：compose、additive、multiplicative、second_order、additive_stops、multiplicative_never。sorry 0、標準公理。

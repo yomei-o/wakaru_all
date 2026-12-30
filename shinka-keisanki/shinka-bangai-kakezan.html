@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>遅れは、足し算か掛け算か ── 時計の遅れを掛け算で重ねると、水星の 43 秒角が出る ｜ 進化は計算機 番外編 68</title>
+<script>
+  window.MathJax = { tex:{inlineMath:[['\\(','\\)']],displayMath:[['$$','$$']]}, svg:{fontCache:'global'} };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" id="MathJax-script"></script>
+<style>
+  :root{
+    --ink:#16211a; --ink-soft:#4a5a4f;
+    --paper:#f1f6ef; --paper-edge:#d6e4d2;   /* 緑の紙：進化・集団 */
+    --side:#2f5a3c; --side-bg:#e5efe2;
+    --warn:#8a4b2f;
+    --calc:#2a6a45; --calc-bg:#e5efe2;
+    --rule:#cfe0ca; --hair:#a9c9a2;
+    --acc:#2f8a55;
+    --grid:#dbe9d6;
+    --c1:#c0603a; --c2:#2f6fb0; --c3:#2f8a55; --c4:#8a5cb0;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0;background:var(--paper-edge);color:var(--ink);
+    font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho",'Noto Serif JP',serif;
+    line-height:1.92;font-size:17px;letter-spacing:.01em;}
+  .sheet{max-width:770px;margin:32px auto;background:var(--paper);
+    padding:64px 70px 90px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 20px 60px rgba(0,0,0,.10);
+    border:1px solid var(--paper-edge);}
+  .sans,.series,.eyebrow,.byline,h2 .n,.aside,.caveat,.calc .tag,.fig .cap,.controls,.readout,.legend,table.dt,.keybox .lbl,.prob .lbl,details,.nav a,.foot,.hint,.btn{
+    font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",'Noto Sans JP',sans-serif;}
+  .series{font-size:12px;letter-spacing:.3em;color:var(--acc);margin:0 0 6px;font-weight:700;
+    display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;}
+  .series .ep{color:var(--ink-soft);letter-spacing:.14em;font-weight:600;font-size:11.5px;}
+  .eyebrow{font-size:12px;letter-spacing:.16em;color:var(--side);margin:0 0 22px;font-weight:600;}
+  h1{font-size:34px;line-height:1.3;margin:0 0 8px;font-weight:600;letter-spacing:.02em;}
+  h1 .sub{display:block;font-size:18px;color:var(--ink-soft);font-weight:400;margin-top:14px;letter-spacing:.05em;line-height:1.7;}
+  .byline{font-size:12.5px;color:var(--ink-soft);letter-spacing:.06em;margin-top:26px;padding-top:18px;
+    border-top:2px solid var(--ink);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+  h2{font-size:23px;font-weight:600;margin:54px 0 4px;letter-spacing:.03em;line-height:1.42;}
+  h2 .n{color:var(--acc);font-size:13.5px;letter-spacing:.12em;display:block;margin-bottom:3px;font-weight:600;}
+  h3{font-size:17px;font-weight:600;margin:28px 0 2px;letter-spacing:.02em;}
+  p{margin:15px 0;}
+  .lead{font-size:19px;line-height:1.85;}
+  em{font-style:normal;background:linear-gradient(transparent 62%, #c5e2bf 62%);padding:0 .05em;}
+  strong{font-weight:600;}
+  .aside{margin:24px 0;background:var(--side-bg);border-left:3px solid var(--side);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#1f3a28;}
+  .aside .tag,.caveat .tag,.calc .tag{display:block;font-size:11px;letter-spacing:.2em;font-weight:700;margin-bottom:7px;}
+  .aside .tag{color:var(--side);}
+  .caveat{margin:24px 0;background:#f6ede4;border-left:3px solid var(--warn);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#3f2a1c;}
+  .caveat .tag{color:var(--warn);}
+  .calc{margin:26px 0;background:var(--calc-bg);border:1px solid #c9dfc3;border-left:3px solid var(--calc);padding:18px 24px 8px;border-radius:2px;}
+  .calc .tag{color:var(--calc);}
+  .fig{margin:26px 0;padding:18px 20px 20px;background:#f8fbf7;border:1px solid var(--rule);border-radius:4px;}
+  .fig .cap{font-size:12.5px;color:var(--ink-soft);margin-bottom:10px;letter-spacing:.03em;}
+  .fig canvas{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--grid);border-radius:2px;touch-action:none;}
+  .controls{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:14px;font-size:13px;color:var(--ink-soft);}
+  .controls label{display:flex;flex-direction:column;gap:4px;min-width:220px;flex:1;}
+  .controls .val{color:var(--acc);font-weight:700;}
+  input[type=range]{width:100%;accent-color:var(--acc);}
+  .btn{font-size:13px;color:var(--acc);background:#eef6eb;border:1px solid var(--rule);border-radius:3px;padding:8px 14px;cursor:pointer;font-weight:600;}
+  .btn:hover{background:#e2efdd;}
+  .readout{font-size:13.5px;margin-top:10px;padding:9px 13px;border-radius:3px;font-weight:600;line-height:1.6;background:#e5efe2;color:#245c3a;}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--ink-soft);margin-top:8px;}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .swatch{width:12px;height:12px;border-radius:50%;display:inline-block;}
+  table.dt{width:100%;border-collapse:collapse;margin:22px 0;font-size:13.5px;}
+  table.dt th,table.dt td{border:1px solid var(--rule);padding:9px 12px;text-align:left;line-height:1.6;vertical-align:top;}
+  table.dt th{background:var(--side-bg);color:var(--side);font-weight:700;letter-spacing:.04em;font-size:12.5px;}
+  table.dt td .g{color:var(--acc);font-weight:700;}
+  .tw{overflow-x:auto;}
+  mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%;}
+  .divider{text-align:center;color:var(--hair);letter-spacing:1em;margin:46px 0;font-size:12px;}
+  .keybox{margin:30px 0;padding:20px 26px;border:1.5px solid var(--ink);background:#fcfefb;border-radius:2px;}
+  .keybox .lbl{font-size:11px;letter-spacing:.2em;color:var(--ink-soft);font-weight:700;margin-bottom:4px;}
+  .prob{margin:30px 0;padding:22px 26px 10px;border:1.5px dashed var(--acc);border-radius:2px;background:#eef6eb;}
+  .prob .lbl{font-size:11px;letter-spacing:.2em;color:var(--acc);font-weight:700;margin-bottom:10px;}
+  .prob ol{margin:0;padding-left:1.3em;} .prob li{margin:10px 0;}
+  details{margin-top:12px;font-size:14px;}
+  summary{cursor:pointer;color:var(--acc);font-weight:600;letter-spacing:.04em;}
+  details[open] summary{margin-bottom:8px;} .ans{color:#1f4f33;line-height:1.75;}
+  .record{margin:52px 0 8px;padding:30px 34px;border:1.5px solid var(--rule);border-radius:2px;background:linear-gradient(180deg,#fcfefb,#e8f1e5);}
+  .record h2{margin-top:0;} .record p:last-child{margin-bottom:0;}
+  .nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 0;}
+  .nav a{font-size:13px;color:var(--acc);text-decoration:none;padding:10px 16px;border:1px solid var(--rule);border-radius:3px;background:#eef6eb;font-weight:600;letter-spacing:.03em;}
+  .nav a:hover{background:#e2efdd;}
+  .foot{margin-top:56px;padding-top:20px;border-top:1px solid var(--rule);font-size:12px;color:var(--ink-soft);line-height:1.7;letter-spacing:.03em;}
+  .hint{max-width:770px;margin:18px auto 0;font-size:12.5px;color:#5a6a5e;text-align:center;letter-spacing:.05em;}
+  .toc a{color:var(--ink);text-decoration:none;display:block;padding:18px 22px;border:1px solid var(--rule);border-radius:3px;background:#fbfdfa;margin:14px 0;}
+  .toc a:hover{background:#eef6eb;}
+  .toc .no{font-size:12px;letter-spacing:.16em;color:var(--acc);font-weight:700;}
+  .toc .tt{font-size:20px;font-weight:600;display:block;margin:2px 0 4px;}
+  .toc .ds{font-size:14px;color:var(--ink-soft);line-height:1.75;display:block;}
+  .toc .hk{font-size:12.5px;color:var(--side);font-weight:700;display:block;margin-top:6px;}
+  @media print{
+    @page{size:A4;margin:18mm 16mm;}
+    body{background:#fff;font-size:11pt;line-height:1.72;}
+    .sheet{box-shadow:none;border:none;margin:0;max-width:none;padding:0;}
+    h1{font-size:24pt;} h1 .sub{font-size:12.5pt;}
+    h2{font-size:15pt;margin-top:24pt;break-after:avoid;}
+    .aside,.caveat,.calc,.keybox,.record,.prob,.fig,table.dt{break-inside:avoid;}
+    .controls,details,.no-print,.nav{display:none;}
+  }
+  @media (max-width:640px){ .sheet{padding:40px 16px 60px;margin:0;} h1{font-size:25px;} body{font-size:16px;} .controls label{min-width:100%;} }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="series"><span>進化は計算機</span><span class="ep">番外編 68 ／ 四つの力（7）</span></div>
+  <p class="eyebrow">67 の残り：重力の場自身が、また負荷になる</p>
+  <h1>遅れは、足し算か掛け算か
+    <span class="sub">67 の表の計算機は、負荷による時計の遅れを「足し算」で重ねていた（速さ 1 − U）。すると水星の近日点の移動は 57.3 秒角/世紀になり、観測の 43.0 より 3 分の 1 多い。遅れを「掛け算」で重ねる（負荷の層ごとに、そのときの速さの一定の割合だけ遅れる、速さ e^(−U)）と、2 次の係数 β が 1 になり、43.0 秒角/世紀がちょうど出た。1PN の軌道を数値で積分すると、近日点の進みは公式と 1〜2% 以内で一致した。掛け算の時計は、どんなに負荷がかかっても 0 にならない。足し算の時計は U = 1 で止まってしまう。</span>
+  </h1>
+  <div class="byline">
+    <span>道具：1PN の軌道の数値積分（ルンゲ–クッタ）、PPN の β と γ、Lean</span>
+    <span>\(-g_{00}=1-2U+2\beta U^2,\ \ \delta\varphi=\tfrac{6\pi GM}{c^2a(1-e^2)}\cdot\tfrac{2+2\gamma-\beta}{3}\)</span>
+  </div>
+
+  <p class="lead">67 で、重力の場を表にすると光の曲がりはちょうど 2 倍（γ = 1）になりました。残ったのは、場の 2 次の部分、β です。重力の場そのものもエネルギーをもつので、それがまた負荷になります。計算機の言葉では、<strong>遅れた時計の上に、さらに遅れが積み重なるとき、遅れは足し算か掛け算か</strong>という問いです（<code>research/qg44_beta.py</code>）。</p>
+
+  <h2><span class="n">01</span>二つの重ね方</h2>
+  <ul>
+    <li><strong>足し算</strong>：負荷 a と b が重なると、速さは 1 − a − b。67 の線形の表はこれで、時計の 2 乗 −g₀₀ = 1 − 2U に U² の項がない（β = 0）。</li>
+    <li><strong>掛け算</strong>：負荷の層を一枚ずつ通るたびに、そのときの速さの一定の割合だけ遅れる。速さは e^(−a) × e^(−b) = e^(−(a+b))（Lean の <code>compose</code>）。−g₀₀ = e^(−2U) = 1 − 2U + 2U² − … で、β = 1（<code>second_order</code>）。</li>
+  </ul>
+  <div class="fig">
+    <div class="cap">図：負荷 U と時計の速さ。破線 = 足し算 1 − U、実線 = 掛け算 e^(−U)、点 = シュワルツシルト（等方座標）の √(−g₀₀)</div>
+    <canvas id="cv" width="680" height="240"></canvas>
+  </div>
+  <p>シュワルツシルトの時計を U = M/r で展開すると、U = 0.01 で −g₀₀ = 0.9801985、e^(−2U) = 0.9801987、1 − 2U + 2U² = 0.9802000 で、<strong>U² までは掛け算と同じ</strong>でした。U³ からは掛け算だけでもずれます（2 次の後の補正、2PN）。</p>
+
+  <h2><span class="n">02</span>軌道を回して、近日点の進みを測る</h2>
+  <p>1PN の運動方程式（β と γ を変えられる）で、a ≈ 400 M、e ≈ 0.5 の楕円軌道を 6 周、数値で積分しました。</p>
+  <div class="tblwrap"><table>
+    <tr><th>計算機の規則</th><th>β</th><th>γ</th><th>一周の進み（数値）</th><th>公式</th><th>比</th><th>水星（″/世紀）</th></tr>
+    <tr><td>時計だけ・足し算（56〜59）</td><td>0</td><td>0</td><td>0.04193</td><td>0.04161</td><td>1.008</td><td>28.7</td></tr>
+    <tr><td>表・足し算（67）</td><td>0</td><td>1</td><td>0.08363</td><td>0.08243</td><td>1.015</td><td>57.3</td></tr>
+    <tr><td><strong>表・掛け算</strong></td><td>1</td><td>1</td><td>0.06151</td><td>0.06141</td><td>1.002</td><td><strong>43.0</strong></td></tr>
+    <tr><td>時計だけ・掛け算（スカラー）</td><td>1</td><td>0</td><td>0.02050</td><td>0.02066</td><td>0.992</td><td>14.3</td></tr>
+  </table></div>
+  <p>公式には、実際に回った軌道の近日点と遠日点から求めた a、e を使いました（初めは出発点の値を使ったので、β の項が軌道を少し縮めた分で 2% ずれた）。残る 1〜2% の差は、1/(a(1 − e²)) ≈ 1/300 の 2 次の補正の大きさです。</p>
+  <p>観測は 42.98 ± 0.04 ″/世紀。メッセンジャー探査機と惑星の暦から、β − 1 = (−4.1 ± 7.8) × 10⁻⁵ です。<strong>宇宙の計算機は、遅れを掛け算で重ねている</strong>ことが、10⁻⁴ の精度で選ばれています。</p>
+
+  <h2><span class="n">03</span>掛け算の時計は止まらない</h2>
+  <p>足し算の時計 1 − U は、負荷が U = 1 になると 0 になり、それ以上では負になってしまいます（<code>additive_stops</code>）。掛け算の時計 e^(−U) は、どれだけ負荷がかかっても正で、決して止まりません（<code>multiplicative_never</code>）。</p>
+  <p>計算機として読むと、掛け算の重ね方は「いまの自分の速さを基準に、次の遅れを決める」局所的な規則です。足し算は「宇宙共通の元の速さ」を覚えていないと計算できず、共通の時計をもたない分散計算機（62）には合いません。67 の「トレースの反転」に、この「遅れは自分の速さに比例する」を足すと、1PN の一般相対論（γ = β = 1）がそろいます。</p>
+  <p>ただし、本物のブラックホールの地平線では時計は（遠くから見て）止まります（51）。それは U³ 以上の項から来ていて、掛け算だけの規則には入っていません。</p>
+
+  <div class="caveat">
+    <span class="tag">正直な線</span>
+    <p style="margin-top:0;">PPN の β と γ、近日点の移動の公式 (2 + 2γ − β)/3、シュワルツシルトの展開で β = 1、指数の計量（ユルマズの理論など、1PN で一般相対論と一致し 2PN で外れる）は、どれも<strong>既知</strong>です。新しいのは、67 の宿題を「遅れの重ね方」として言い直し、軌道の数値積分で四つの規則を並べたことだけです。</p>
+    <p><strong>掛け算の規則は 1PN までの近似です</strong>。e^(−2U) は U³ でシュワルツシルトから外れ、連星パルサーや重力波の波形（2PN 以上）では一般相対論と違う予言になります。本物の一般相対論は、場自身のエネルギーがまた源になる方程式（非線形のアインシュタイン方程式）で、掛け算はその最初の一歩だけを表しています。軌道の積分は、1PN の式を打ち切ったもので、比の 1〜2% のずれはその打ち切りの大きさです。</p>
+    <p style="margin-bottom:0;">Lean で確かめたのは、指数の掛け算の法則、近日点の係数 4/3 と 1、2 次の係数、足し算の時計が U = 1 で 0 になり掛け算の時計は正であることだけです。</p>
+  </div>
+
+  <div class="prob">
+    <div class="lbl">練習問題</div>
+    <p>負荷 0.1 の層を 10 枚重ねたとき、足し算の時計と掛け算の時計の速さはそれぞれいくつでしょうか（答え：足し算 1 − 1 = 0 で止まる。掛け算 e^(−1) ≈ 0.37 で動き続ける）。</p>
+  </div>
+
+  <div class="record">
+    <h2 style="border:none;"><span class="n">番外編 68 まとめ</span>遅れを掛け算で重ねると、β = 1 で水星の 43″ が出る</h2>
+    <p>67 の表の計算機は遅れを足し算で重ねていて（β = 0）、水星の近日点は 57.3″/世紀。遅れを「いまの速さに比例」の掛け算で重ねる（e^(−U)）と β = 1 で 43.0″/世紀、観測 42.98 ± 0.04。1PN の軌道の数値積分は公式と 1〜2% で一致。掛け算の時計は止まらず、共通の時計を要しない。U³ から先（2PN）は掛け算だけでは足りない。既知の物理の言い直し。</p>
+  </div>
+
+  <div class="nav">
+    <a href="shinka-bangai-hyou.html">← 番外編 67：重力の場を「表」にすると、半分が直る</a>
+    <a href="index.html">目次へ</a>
+  </div>
+  <div class="foot">「進化は計算機」番外編 68。計算は research/qg44_beta.py、Lean は research/lean/Beta.lean。</div>
+
+
+</div>
+<p class="hint no-print">印刷 / PDF 化：Ctrl+P。図は、太陽からの負荷 U に対する時計の速さ。足し算の遅れ 1 − U（破線）と掛け算の遅れ e^(−U)（実線）、本物のシュワルツシルトの時計（点）。U が小さいところでは三つとも重なり、U² の項で足し算だけがずれる。</p>
+<script>
+/* 共通：HiDPI canvas */
+function setupHiDPI(c){if(!c._w0){c._w0=c.width;c._h0=c.height;}var r=window.devicePixelRatio||1,w=c.clientWidth||c._w0,h=c._h0*w/c._w0;
+  c.width=Math.round(w*r);c.height=Math.round(h*r);var x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);return {ctx:x,w:w,h:h};}
+function randn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+</script>
+
+<script>
+(function(){
+  var cv=document.getElementById('cv'),c=cv.getContext('2d');
+  function draw(){
+    var W=cv.clientWidth||680,H=240;cv.width=W;cv.height=H;
+    var L=56,R=W-20,T=14,B=H-40,xm=1.2;
+    function X(u){return L+u/xm*(R-L);} function Y(v){return B-v/1.05*(B-T);}
+    c.clearRect(0,0,W,H);c.font='12px sans-serif';c.strokeStyle='#888';c.beginPath();c.moveTo(L,T);c.lineTo(L,B);c.lineTo(R,B);c.stroke();
+    c.fillStyle='#555';c.textAlign='center';[0,0.2,0.4,0.6,0.8,1.0,1.2].forEach(function(u){c.fillText(u.toFixed(1),X(u),B+16);});c.fillText('負荷 U = GM/(rc²)',(L+R)/2,B+32);
+    c.textAlign='right';[0,0.5,1].forEach(function(v){c.fillText(v.toFixed(1),L-6,Y(v)+4);});
+    c.strokeStyle='#c0603a';c.lineWidth=2;c.setLineDash([6,4]);c.beginPath();c.moveTo(X(0),Y(1));c.lineTo(X(1),Y(0));c.stroke();c.setLineDash([]);
+    c.strokeStyle='#3a6fb0';c.beginPath();for(var i=0;i<=120;i++){var u=xm*i/120;if(i)c.lineTo(X(u),Y(Math.exp(-u)));else c.moveTo(X(u),Y(1));}c.stroke();
+    c.fillStyle='#555';for(var u=0.05;u<1.99;u+=0.1){if(u>xm)break;var s=(1-u/2)/(1+u/2);c.beginPath();c.arc(X(u),Y(Math.abs(s)),3,0,7);c.fill();}
+    c.textAlign='left';c.fillStyle='#c0603a';c.fillText('足し算 1 − U（U = 1 で止まる）',X(0.64),Y(0.2));
+    c.fillStyle='#3a6fb0';c.fillText('掛け算 e^(−U)',X(0.95),Y(0.42)-12);
+    c.fillStyle='#555';c.fillText('● シュワルツシルト（U = 2 で地平線）',X(0.25),Y(0.12));
+  }
+  window.addEventListener('resize',draw);draw();
+})();
+</script>
+
+</body>
+</html>
