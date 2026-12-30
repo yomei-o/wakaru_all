@@ -130,4 +130,47 @@ theorem gaussian_speed_limit_of_le_smul (μ : Measure ℝ) [IsProbabilityMeasure
       _ = K := ENNReal.toReal_ofReal (by linarith)
   exact gaussian_speed_limit μ v hv K hK hac h_int hx hdom
 
+/-- 0 ≤ x ≤ K（K ≥ 1）なら |x log x| ≤ K² + 1。 -/
+lemma abs_mul_log_le (x K : ℝ) (hx0 : 0 ≤ x) (hxK : x ≤ K) (hK : 1 ≤ K) :
+    |x * Real.log x| ≤ K ^ 2 + 1 := by
+  rcases hx0.lt_or_eq with hx | hx
+  · have h1 := Real.log_le_sub_one_of_pos hx
+    have h2 := Real.one_sub_inv_le_log_of_pos hx
+    have hlo : x - 1 ≤ x * Real.log x := by
+      have := mul_le_mul_of_nonneg_left h2 hx.le
+      rw [mul_sub, mul_one, mul_inv_cancel₀ hx.ne'] at this; linarith
+    have hhi : x * Real.log x ≤ x * (x - 1) := mul_le_mul_of_nonneg_left h1 hx.le
+    rw [abs_le]; constructor <;> nlinarith
+  · subst hx; simp; positivity
+
+/-- (主定理・仮定なし版) μ ≤ K·N(0,v) だけから、積分可能性も自動で出る。 -/
+theorem gaussian_speed_limit_sel (μ : Measure ℝ) [IsProbabilityMeasure μ] (v : ℝ≥0)
+    (hv : 0 < v) (K : ℝ) (hK : 1 ≤ K)
+    (hle : μ ≤ ENNReal.ofReal K • gaussianReal 0 v) :
+    ∫ x, x ∂μ ≤ Real.sqrt (2 * v * Real.log K) := by
+  have hac : μ ≪ gaussianReal 0 v := by
+    intro s hs
+    have := hle s
+    rw [Measure.smul_apply, hs, smul_eq_mul, mul_zero] at this
+    exact le_antisymm this (zero_le)
+  -- x は N(0,v) で可積分、μ ≤ K•N なので μ でも可積分
+  have hx : Integrable (fun x ↦ x) μ := by
+    have hg : Integrable (fun x : ℝ ↦ x) (gaussianReal 0 v) :=
+      (memLp_id_gaussianReal (μ := 0) (v := v) 1).integrable le_rfl
+    exact (hg.smul_measure ENNReal.ofReal_ne_top).mono_measure hle
+  -- llr：密度 f ∈ [0, K] なので f log f は有界、よって可積分
+  have hd := rnDeriv_le_of_le_smul _ hle
+  have h_int : Integrable (llr μ (gaussianReal 0 v)) μ := by
+    rw [← integrable_rnDeriv_mul_log_iff hac]
+    refine Integrable.of_bound ?_ (K ^ 2 + 1) ?_
+    · exact ((μ.measurable_rnDeriv _).ennreal_toReal.mul
+        (μ.measurable_rnDeriv _).ennreal_toReal.log).aestronglyMeasurable
+    · filter_upwards [hd] with x hx
+      rw [Real.norm_eq_abs]
+      apply abs_mul_log_le _ K ENNReal.toReal_nonneg _ hK
+      calc (μ.rnDeriv (gaussianReal 0 v) x).toReal ≤ (ENNReal.ofReal K).toReal :=
+            ENNReal.toReal_mono ENNReal.ofReal_ne_top hx
+        _ = K := ENNReal.toReal_ofReal (by linarith)
+  exact gaussian_speed_limit_of_le_smul μ v hv K hK hle h_int hx
+
 end SpeedLimitGauss

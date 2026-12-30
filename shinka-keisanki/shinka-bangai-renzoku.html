@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>連続の極限で残るもの ── 細かく刻むと、エントロピーは発散し、相対エントロピーは残る ｜ 進化は計算機 番外編㉑</title>
+<script>
+  window.MathJax = { tex:{inlineMath:[['\\(','\\)']],displayMath:[['$$','$$']]}, svg:{fontCache:'global'} };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" id="MathJax-script"></script>
+<style>
+  :root{
+    --ink:#16211a; --ink-soft:#4a5a4f;
+    --paper:#f1f6ef; --paper-edge:#d6e4d2;   /* 緑の紙：進化・集団 */
+    --side:#2f5a3c; --side-bg:#e5efe2;
+    --warn:#8a4b2f;
+    --calc:#2a6a45; --calc-bg:#e5efe2;
+    --rule:#cfe0ca; --hair:#a9c9a2;
+    --acc:#2f8a55;
+    --grid:#dbe9d6;
+    --c1:#c0603a; --c2:#2f6fb0; --c3:#2f8a55; --c4:#8a5cb0;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0;background:var(--paper-edge);color:var(--ink);
+    font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho",'Noto Serif JP',serif;
+    line-height:1.92;font-size:17px;letter-spacing:.01em;}
+  .sheet{max-width:770px;margin:32px auto;background:var(--paper);
+    padding:64px 70px 90px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 20px 60px rgba(0,0,0,.10);
+    border:1px solid var(--paper-edge);}
+  .sans,.series,.eyebrow,.byline,h2 .n,.aside,.caveat,.calc .tag,.fig .cap,.controls,.readout,.legend,table.dt,.keybox .lbl,.prob .lbl,details,.nav a,.foot,.hint,.btn{
+    font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",'Noto Sans JP',sans-serif;}
+  .series{font-size:12px;letter-spacing:.3em;color:var(--acc);margin:0 0 6px;font-weight:700;
+    display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;}
+  .series .ep{color:var(--ink-soft);letter-spacing:.14em;font-weight:600;font-size:11.5px;}
+  .eyebrow{font-size:12px;letter-spacing:.16em;color:var(--side);margin:0 0 22px;font-weight:600;}
+  h1{font-size:34px;line-height:1.3;margin:0 0 8px;font-weight:600;letter-spacing:.02em;}
+  h1 .sub{display:block;font-size:18px;color:var(--ink-soft);font-weight:400;margin-top:14px;letter-spacing:.05em;line-height:1.7;}
+  .byline{font-size:12.5px;color:var(--ink-soft);letter-spacing:.06em;margin-top:26px;padding-top:18px;
+    border-top:2px solid var(--ink);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+  h2{font-size:23px;font-weight:600;margin:54px 0 4px;letter-spacing:.03em;line-height:1.42;}
+  h2 .n{color:var(--acc);font-size:13.5px;letter-spacing:.12em;display:block;margin-bottom:3px;font-weight:600;}
+  h3{font-size:17px;font-weight:600;margin:28px 0 2px;letter-spacing:.02em;}
+  p{margin:15px 0;}
+  .lead{font-size:19px;line-height:1.85;}
+  em{font-style:normal;background:linear-gradient(transparent 62%, #c5e2bf 62%);padding:0 .05em;}
+  strong{font-weight:600;}
+  .aside{margin:24px 0;background:var(--side-bg);border-left:3px solid var(--side);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#1f3a28;}
+  .aside .tag,.caveat .tag,.calc .tag{display:block;font-size:11px;letter-spacing:.2em;font-weight:700;margin-bottom:7px;}
+  .aside .tag{color:var(--side);}
+  .caveat{margin:24px 0;background:#f6ede4;border-left:3px solid var(--warn);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#3f2a1c;}
+  .caveat .tag{color:var(--warn);}
+  .calc{margin:26px 0;background:var(--calc-bg);border:1px solid #c9dfc3;border-left:3px solid var(--calc);padding:18px 24px 8px;border-radius:2px;}
+  .calc .tag{color:var(--calc);}
+  .fig{margin:26px 0;padding:18px 20px 20px;background:#f8fbf7;border:1px solid var(--rule);border-radius:4px;}
+  .fig .cap{font-size:12.5px;color:var(--ink-soft);margin-bottom:10px;letter-spacing:.03em;}
+  .fig canvas{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--grid);border-radius:2px;touch-action:none;}
+  .controls{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:14px;font-size:13px;color:var(--ink-soft);}
+  .controls label{display:flex;flex-direction:column;gap:4px;min-width:220px;flex:1;}
+  .controls .val{color:var(--acc);font-weight:700;}
+  input[type=range]{width:100%;accent-color:var(--acc);}
+  .btn{font-size:13px;color:var(--acc);background:#eef6eb;border:1px solid var(--rule);border-radius:3px;padding:8px 14px;cursor:pointer;font-weight:600;}
+  .btn:hover{background:#e2efdd;}
+  .readout{font-size:13.5px;margin-top:10px;padding:9px 13px;border-radius:3px;font-weight:600;line-height:1.6;background:#e5efe2;color:#245c3a;}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--ink-soft);margin-top:8px;}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .swatch{width:12px;height:12px;border-radius:50%;display:inline-block;}
+  table.dt{width:100%;border-collapse:collapse;margin:22px 0;font-size:13.5px;}
+  table.dt th,table.dt td{border:1px solid var(--rule);padding:9px 12px;text-align:left;line-height:1.6;vertical-align:top;}
+  table.dt th{background:var(--side-bg);color:var(--side);font-weight:700;letter-spacing:.04em;font-size:12.5px;}
+  table.dt td .g{color:var(--acc);font-weight:700;}
+  .tw{overflow-x:auto;}
+  mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%;}
+  .divider{text-align:center;color:var(--hair);letter-spacing:1em;margin:46px 0;font-size:12px;}
+  .keybox{margin:30px 0;padding:20px 26px;border:1.5px solid var(--ink);background:#fcfefb;border-radius:2px;}
+  .keybox .lbl{font-size:11px;letter-spacing:.2em;color:var(--ink-soft);font-weight:700;margin-bottom:4px;}
+  .prob{margin:30px 0;padding:22px 26px 10px;border:1.5px dashed var(--acc);border-radius:2px;background:#eef6eb;}
+  .prob .lbl{font-size:11px;letter-spacing:.2em;color:var(--acc);font-weight:700;margin-bottom:10px;}
+  .prob ol{margin:0;padding-left:1.3em;} .prob li{margin:10px 0;}
+  details{margin-top:12px;font-size:14px;}
+  summary{cursor:pointer;color:var(--acc);font-weight:600;letter-spacing:.04em;}
+  details[open] summary{margin-bottom:8px;} .ans{color:#1f4f33;line-height:1.75;}
+  .record{margin:52px 0 8px;padding:30px 34px;border:1.5px solid var(--rule);border-radius:2px;background:linear-gradient(180deg,#fcfefb,#e8f1e5);}
+  .record h2{margin-top:0;} .record p:last-child{margin-bottom:0;}
+  .nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 0;}
+  .nav a{font-size:13px;color:var(--acc);text-decoration:none;padding:10px 16px;border:1px solid var(--rule);border-radius:3px;background:#eef6eb;font-weight:600;letter-spacing:.03em;}
+  .nav a:hover{background:#e2efdd;}
+  .foot{margin-top:56px;padding-top:20px;border-top:1px solid var(--rule);font-size:12px;color:var(--ink-soft);line-height:1.7;letter-spacing:.03em;}
+  .hint{max-width:770px;margin:18px auto 0;font-size:12.5px;color:#5a6a5e;text-align:center;letter-spacing:.05em;}
+  .toc a{color:var(--ink);text-decoration:none;display:block;padding:18px 22px;border:1px solid var(--rule);border-radius:3px;background:#fbfdfa;margin:14px 0;}
+  .toc a:hover{background:#eef6eb;}
+  .toc .no{font-size:12px;letter-spacing:.16em;color:var(--acc);font-weight:700;}
+  .toc .tt{font-size:20px;font-weight:600;display:block;margin:2px 0 4px;}
+  .toc .ds{font-size:14px;color:var(--ink-soft);line-height:1.75;display:block;}
+  .toc .hk{font-size:12.5px;color:var(--side);font-weight:700;display:block;margin-top:6px;}
+  @media print{
+    @page{size:A4;margin:18mm 16mm;}
+    body{background:#fff;font-size:11pt;line-height:1.72;}
+    .sheet{box-shadow:none;border:none;margin:0;max-width:none;padding:0;}
+    h1{font-size:24pt;} h1 .sub{font-size:12.5pt;}
+    h2{font-size:15pt;margin-top:24pt;break-after:avoid;}
+    .aside,.caveat,.calc,.keybox,.record,.prob,.fig,table.dt{break-inside:avoid;}
+    .controls,details,.no-print,.nav{display:none;}
+  }
+  @media (max-width:640px){ .sheet{padding:40px 16px 60px;margin:0;} h1{font-size:25px;} body{font-size:16px;} .controls label{min-width:100%;} }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="series"><span>進化は計算機</span><span class="ep">番外編 ㉑ ／ 予言を証明する（4）</span></div>
+  <p class="eyebrow">「わかる質量」補遺⑧の型の梯子を、手元で一段ずつ見る</p>
+  <h1>連続の極限で残るもの
+    <span class="sub">これまでの Lean の定理は、すべて有限の世界で証明してきた。世界を細かく刻んで連続に近づけると、何が壊れて何が残るのか。<br>エントロピーは刻むほど際限なく増える。相対エントロピーは増えはするが、選択で作った状態なら log K で頭打ちになり、収束する。これを Lean で形式証明し、古典の分布と場の格子で確かめた。</span>
+  </h1>
+  <div class="byline">
+    <span>道具：番外編⑰の KL と速度制限、番外編⑳の格子の場</span>
+    <span>フック式：\(\displaystyle D(\text{粗}) \le D(\text{細}) \le \log K\)</span>
+  </div>
+
+  <p class="lead">姉妹編<a href="../wakaru_shitsuryo/wakaru-shitsuryo-hoi8.html">「わかる質量」補遺⑧</a>は、フォン・ノイマン代数の型を「離散さの梯子」として並べました。有限の世界は I 型でエントロピーは普通に有限、半古典の重力は II 型でくりこめば有限、場の理論の領域は III 型で、エントロピーそのものは存在せず、<strong>有限なのは相対エントロピーだけ</strong>。この回は、その梯子を有限の側から登ってみます。</p>
+
+  <h2><span class="n">01</span>粗くすると、相対エントロピーは減る</h2>
+  <p>世界 Ω を、写像 f で粗い世界 Ω′ にまとめます（いくつかの点を一つの箱に入れる）。分布は箱ごとに足し合わせます（押し出し）。このとき</p>
+  <div class="calc">
+    <span class="tag">Lean で形式証明（Coarse.lean、sorry 0・標準の公理のみ）</span>
+    <table class="dt" style="margin:0;">
+      <tr><th>定理</th><th>内容</th></tr>
+      <tr><td><code>kl_push_le</code></td><td>データ処理不等式：粗くすると KL は増えない。\(D(f_*q\|f_*p)\le D(q\|p)\)</td></tr>
+      <tr><td><code>log_sum</code></td><td>その中身の log-sum 不等式：\(Q\log(Q/P)\le\sum q\log(q/p)\)</td></tr>
+      <tr><td><code>ent_push_le</code></td><td>粗くするとエントロピーも増えない（逆に言えば、細かくすると増える）</td></tr>
+      <tr><td><code>ent_uniform</code></td><td>一様分布のエントロピーは log m。\(2^n\) 個に刻めば \(n\log2\) で限りなく増える</td></tr>
+      <tr><td><code>push_dom</code></td><td>選択の条件 Q ≤ K·P は、粗くしても保たれる</td></tr>
+      <tr><td><code>kl_refine_tendsto</code></td><td>細かくしていく列で KL は単調に増え、どの段でも Q ≤ K·P なら log K 以下。よって上限に収束する</td></tr>
+    </table>
+  </div>
+  <p>最後の定理が、この回の芯です。細かくしていく列で、エントロピーはいくらでも増えられるのに、相対エントロピーは単調に増えながら log K の天井で止まります。だから「連続の極限での相対エントロピー」を、有限の段の上限として定義できます。これは荒木の相対エントロピーの古典版で、場の理論では「有限の部分代数での相対エントロピーの上限」として定義する公式（Kosaki など）が知られています。</p>
+
+  <h2><span class="n">02</span>古典の分布で見る：三つの量の運命</h2>
+  <p>標準正規分布から 8 個引いて最大を選ぶ分布 \(q(x)=8\varphi(x)\Phi(x)^7\) を考えます（\(q\le8\varphi\) なので K = 8 の選択）。区間 [−8, 8] を \(2^n\) 個の箱に刻み、刻んだ分布どうしで三つの量を測りました（qg3_refine.py）。</p>
+  <div class="tw"><table class="dt">
+    <tr><th>箱の数</th><th>KL</th><th>エントロピー H</th><th>H + log Δ（くりこんだ値）</th></tr>
+    <tr><td>2</td><td>0.6676</td><td>0.026</td><td>2.105</td></tr>
+    <tr><td>16</td><td>1.0827</td><td>1.024</td><td>1.024</td></tr>
+    <tr><td>256</td><td>1.2039</td><td>3.687</td><td>0.9147</td></tr>
+    <tr><td>4096</td><td>1.20444</td><td>6.459</td><td>0.91427</td></tr>
+    <tr><td>1048576</td><td>1.204442</td><td>12.005</td><td>0.91426</td></tr>
+    <tr><td>（連続）</td><td>1.204442（数値積分）</td><td>∞</td><td>0.91426</td></tr>
+  </table></div>
+  <div class="fig">
+    <div class="cap">図：箱の数（対数）に対する KL（緑）、エントロピー H（橙）、くりこんだ H + log Δ（青）。灰色の線は天井 log 8 = 2.079</div>
+    <canvas id="cv" width="680" height="280"></canvas>
+  </div>
+  <p>三つの量が、型の梯子の三段にそのまま並びました。</p>
+  <ul>
+    <li><strong>H（I 型の量）</strong>：有限の段では普通に有限。刻むと \(\log(1/\Delta)\) で発散する。</li>
+    <li><strong>H + log Δ（II 型の量）</strong>：発散する分を手で引けば（くりこめば）有限の値（微分エントロピー 0.914）に収束する。ただし引く量 log Δ は刻み方の規約で、値には意味のない定数のずれがある。</li>
+    <li><strong>KL（III 型でも残る量）</strong>：何も引かずに、そのまま収束する。値は単調に増え、天井 log 8 = 2.079 のずっと下の 1.2044 で止まった。</li>
+  </ul>
+
+  <h2><span class="n">03</span>場の格子で見る：エントロピーは対数で発散、相対エントロピーは収束</h2>
+  <p>番外編⑳の調和振動子の鎖を、今度は「連続の箱 [0, 1] を N 点で刻んだもの」として扱います（格子間隔 1/(N+1)、両端固定）。領域 A は左半分 [0, ½]。基準の状態 σ は質量 1 の真空、比べる状態 ρ は、A の中の x = 0.3 に質量のこぶ（高さ 200、幅 0.06）を足したハミルトニアンの真空です。N を倍々にしました（qg2_continuum.py、mpmath 300〜700 桁）。</p>
+  <div class="tw"><table class="dt">
+    <tr><th>N</th><th>S_A(σ)</th><th>倍にしたときの増え</th><th>ΔS</th><th>D(ρ_A‖σ_A) = ΔK − ΔS</th></tr>
+    <tr><td>8</td><td>0.2495</td><td>—</td><td>−0.0800</td><td>0.8698</td></tr>
+    <tr><td>16</td><td>0.3534</td><td>0.104</td><td>−0.0828</td><td>0.9724</td></tr>
+    <tr><td>32</td><td>0.4633</td><td>0.110</td><td>−0.0843</td><td>0.9476</td></tr>
+    <tr><td>64</td><td>0.5761</td><td>0.113</td><td>−0.0847</td><td>0.9361</td></tr>
+    <!--N128-->
+  </table></div>
+  <p>真空のエントロピー S_A は、N を倍にするたびに増え続けます。増える量は \(\tfrac16\ln2=0.1155\) に近づいていて、これは 1+1 次元の場で境界点が一つのときの \(S=\tfrac{c}{6}\ln(\ell/a)\)（c = 1、Calabrese–Cardy）の形です。一方、ΔS と相対エントロピー D は N を増やすと落ち着きます。連続の極限で意味を持つのは、エントロピーそのものではなく、その差と相対エントロピーのほうです。</p>
+  <p>ただし、この表の D は N について単調ではありません（0.97 → 0.95 → 0.94）。N の違う格子は、互いに「粗くしたもの」になっていない（ハミルトニアンごと違う）ので、01 の単調性の定理はそのままでは当てはまりません。当てはまるのは、02 のように同じ分布を刻み直す場合だけです。</p>
+
+  <h2><span class="n">04</span>ついでに：ガウス版の速度制限から仮定を外した</h2>
+  <p>番外編⑲で Lean 証明したガウス測度の上の速度制限には、「llr と x が積分可能」という二つの仮定が残っていました。選択の条件 μ ≤ K·N(0, v) だけからこの二つが出ることを示し、仮定を消しました（<code>gaussian_speed_limit_sel</code>）。</p>
+  <ul>
+    <li>x の積分可能性：x は N(0, v) で積分可能で、μ ≤ K·N(0, v) なので μ でも積分可能。</li>
+    <li>llr の積分可能性：密度 f = dμ/dN は 0 以上 K 以下なので \(|f\log f|\le K^2+1\) と有界で、確率測度の上の有界関数は積分可能。</li>
+  </ul>
+  <p>これで連続版の主張は「ガウスの試しを K 倍した測度で抑えられる選び方なら、平均の移動は \(\sqrt{2v\log K}\) 以下」と、仮定なしで言えるようになりました。</p>
+
+  <div class="caveat">
+    <span class="tag">正直な線</span>
+    <p style="margin-top:0;">データ処理不等式、log-sum 不等式、荒木の相対エントロピーとその単調性（Uhlmann）、有限部分代数の上限としての定義、1+1 次元のエンタングルメント・エントロピーの対数発散（Holzhey–Larsen–Wilczek、Calabrese–Cardy）は、どれも<strong>既知</strong>です。新しいのは、それを選択の天井 log K と組み合わせて Lean に入れたことと、数値で並べたことだけです。</p>
+    <p>Lean で証明したのは<strong>可換な（古典の）場合だけ</strong>です。可換なフォン・ノイマン代数はどれも I 型なので、「H は I 型、H + log Δ は II 型、KL は III 型」という 02 の対応は、<strong>量のふるまいの類比</strong>で、型そのものを作ったわけではありません。本物の III 型（非可換で、トレースのない代数）での荒木の相対エントロピーは、Mathlib にまだ道具がなく、手をつけていません。</p>
+    <p style="margin-bottom:0;">ガウス版の Lean の主張は μ ≤ K·N(0, v) を仮定しています。「K 個の独立なガウスの試しから選ぶと μ ≤ K·N(0, v) になる」ことは、有限版（<code>sel_dom</code>）では証明済みですが、連続版ではまだ形式化していません。03 の格子の結果は 4 つの N での数値で、収束を証明したものではありません。</p>
+  </div>
+
+  <div class="prob">
+    <div class="lbl">練習問題</div>
+    <ol>
+      <li>q, p が二点 {a, b} の上の分布で、q = (1, 0)、p = (½, ½) のとき KL を求めよ。次に a, b を一つの箱にまとめた粗い分布どうしの KL を求め、データ処理不等式を確かめよ。
+        <details><summary>答えを見る</summary><div class="ans">細かい側：\(1\cdot\log(1/\tfrac12)=\log2\)。粗い側：どちらも (1) なので 0。\(0\le\log2\)。粗くすると、区別できたものが区別できなくなるので、相対エントロピーは減る。</div></details></li>
+      <li>密度 q(x) の連続分布を幅 Δ の箱で刻むと、エントロピーは \(H_\Delta\approx h-\log\Delta\)（h は微分エントロピー）になることを、\(Q_i\approx q(x_i)\Delta\) から示せ。KL では log Δ が消えることも確かめよ。
+        <details><summary>答えを見る</summary><div class="ans">\(H_\Delta=-\sum q_i\Delta\log(q_i\Delta)=-\sum q_i\Delta\log q_i-\log\Delta\sum q_i\Delta\approx h-\log\Delta\)。KL は \(\sum Q_i\log(Q_i/P_i)\approx\sum q_i\Delta\log(q_i\Delta/p_i\Delta)\) で、Δ が分子と分母で打ち消し合う。</div></details></li>
+    </ol>
+  </div>
+
+  <div class="record">
+    <h2 style="border:none;"><span class="n">番外編㉑まとめ</span>刻んでも残るのは、比べた量だけ</h2>
+    <p>有限の世界で証明した定理を連続に持っていくと、エントロピーは刻むほど発散し、くりこめば有限になるが規約が残る。相対エントロピーは何も引かずに収束し、選択で作った状態なら log K で頭打ちになる ── これを Lean で形式証明し、古典の分布（6 桁で連続値に一致）と場の格子（S は \(\tfrac16\ln2\) ずつ増え、D は落ち着く）で確かめた。「わかる質量」補遺⑧の「III 型で唯一有限なのは相対エントロピー」の、可換な世界での手触りである。ついでにガウス版の速度制限から積分可能性の仮定を消した。</p>
+  </div>
+
+  <div class="nav">
+    <a href="shinka-bangai-juryoku.html">← 番外編⑳：重力の手前で</a>
+    <a href="index.html">目次へ</a>
+  </div>
+  <div class="foot">「進化は計算機」番外編㉑。形式証明は research/lean/Coarse.lean と research/lean/SpeedLimitGauss.lean の gaussian_speed_limit_sel。数値は research/qg3_refine.py、research/qg2_continuum.py。</div>
+
+
+</div>
+<p class="hint no-print">印刷 / PDF 化：Ctrl+P。図はガウスから 8 回に 1 回選んだ分布を、だんだん細かく刻んだときの KL（緑）とエントロピー（橙）です。</p>
+<script>
+/* 共通：HiDPI canvas */
+function setupHiDPI(c){if(!c._w0){c._w0=c.width;c._h0=c.height;}var r=window.devicePixelRatio||1,w=c.clientWidth||c._w0,h=c._h0*w/c._w0;
+  c.width=Math.round(w*r);c.height=Math.round(h*r);var x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);return {ctx:x,w:w,h:h};}
+function randn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+</script>
+
+<script>
+(function(){
+  var cv=document.getElementById('cv'),c=cv.getContext('2d');
+  var n=[1,2,3,4,6,8,10,12,14,16,18,20];
+  var kl=[0.667588,0.667750,0.773696,1.082655,1.196010,1.203910,1.204408,1.204439,1.204441,1.204442,1.204442,1.204442];
+  var H=[0.02556,0.02791,0.47968,1.02368,2.30796,3.68732,5.07318,6.45944,7.84574,9.23203,10.61833,12.00462];
+  var R=[2.10500,1.41420,1.17283,1.02368,0.92167,0.91473,0.91429,0.91427,0.91426,0.91426,0.91426,0.91426];
+  function draw(){
+    var W=cv.clientWidth||680,Hh=280;cv.width=W;cv.height=Hh;var L=44,Rr=W-150,T=14,B=Hh-34;
+    function X(v){return L+v/20*(Rr-L);}function Y(v){return B-v/12.5*(B-T);}
+    c.clearRect(0,0,W,Hh);c.font='12px sans-serif';c.strokeStyle='#dde5df';c.fillStyle='#6a7a6e';
+    for(var v=0;v<=12;v+=3){c.beginPath();c.moveTo(L,Y(v));c.lineTo(Rr,Y(v));c.stroke();c.fillText(v,L-18,Y(v)+4);}
+    for(var u=0;u<=20;u+=4){c.fillText('2^'+u,X(u)-8,B+16);}c.fillText('箱の数',L+(Rr-L)/2-20,B+30);
+    c.strokeStyle='#9aa59d';c.setLineDash([5,4]);c.beginPath();c.moveTo(L,Y(Math.log(8)));c.lineTo(Rr,Y(Math.log(8)));c.stroke();c.setLineDash([]);
+    var sets=[[kl,'#2f8a55','KL'],[H,'#c0603a','エントロピー H'],[R,'#3a6ea5','H + log Δ']];
+    for(var s=0;s<3;s++){var d=sets[s][0];c.strokeStyle=sets[s][1];c.fillStyle=sets[s][1];c.lineWidth=2;c.beginPath();
+      for(var i=0;i<n.length;i++){if(i==0)c.moveTo(X(n[i]),Y(d[i]));else c.lineTo(X(n[i]),Y(d[i]));}c.stroke();
+      for(var i=0;i<n.length;i++){c.beginPath();c.arc(X(n[i]),Y(d[i]),3,0,7);c.fill();}
+      c.fillText(sets[s][2],Rr+14,T+16+s*20);}
+    c.fillStyle='#6a7a6e';c.fillText('破線：log 8',Rr+14,T+16+3*20);
+  }
+  window.addEventListener('resize',draw);draw();
+})();
+</script>
+
+</body>
+</html>
