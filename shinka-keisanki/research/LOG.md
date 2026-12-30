@@ -512,3 +512,9 @@ L = L0 + aθ²/2、ĝ = (1/Nσ)Σ L(θ+σε_i) ε_i（ベースラインなし�
 - ディッケ（スカラー有効ハミルトニアン、一直線）：最遅 ∝ N^-3（傾き −2.9〜−3.0）、最速は 1/(2d) で頭打ち。最初は Γ 行列の固有値だけで誤り→相互作用込みに修正。
 - 陽子：ゼノン時間 7e-25 s、e⁺ 459 MeV vs フェルミ 38 MeV、間隔 0.3 nm vs 波長 2.7e-6 nm → 集団効果なし。
 - Collective.lean：pauli_le、pauli_zero、zeno（ベルヌーイ）、dicke_sum。sorry 0、標準公理。
+
+## 68. 重いと自分の重力で崩壊しなくなるか（番外㊾、2026-12-30）
+- qg25_gravity_decay.py：(m/M_Pl)² 陽子 5.9e-39、X 6.7e-7、単極子 1.7e-3。赤方偏移 中性子星 1.29 倍、r=1.01r_s で 10 倍（局所は不変）。
+- BH 蒸発寿命 5120πG²M³/ħc⁴：M_Pl で 8.7e-40 s、1e12 kg で 2.7e12 年、太陽 2.1e67 年。RN 温度 Q/M=0.99 で 0.43 倍、1 で 0。
+- 読み：重力最強点と寿命最短点がプランク質量で一致。極限 BH の永久安定を禁じるのが WGC（㉙）、情報の上限（㉚）。
+- GravDecay.lean：T_nonneg、T_zero_iff、T_schwarzschild、evap_double/mono、redshift、selfgrav_one。sorry 0、標準公理。
