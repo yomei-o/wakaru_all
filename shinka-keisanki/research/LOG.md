@@ -532,3 +532,7 @@ L = L0 + aθ²/2、ĝ = (1/Nσ)Σ L(θ+σε_i) ε_i（ベースラインなし�
 - 地平線：4GM/c³（太陽 2e-5 s）、S=1e77（最初 cm/m 取り違えで 1e81 → 修正）、かき混ぜ 3.5 ms、ML 1e81 回/秒。
 - GRB 090510（Fermi 2009）E_QG,1 > 1.2 E_Pl を Web で確認。
 - Light.lean：proper_photon、proper_le、survive、freeze、fewer_than_one。sorry 0、標準公理。
+
+## 71. 巨大と極小は同じに見える（番外 52、2026-12-30）
+- qg28_dual.py：Δx=1/p+p の p↔1/p 対称（最小 2）、大きさ max(ħ/mc, 2Gm/c²) の V 字（1 g の BH 1.5e-30 m）、T 双対 M²=(n/R)²+(wR)² で R=0.25↔4、0.5↔2 の並びが完全一致。
+- Dual.lean：gup_sym、gup_min、gup_eq、crossover、t_duality。sorry 0、標準公理。
