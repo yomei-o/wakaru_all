@@ -70,4 +70,23 @@ theorem monopole_not_bh (MX α Mpl : ℝ) (hX : 0 < MX) (hα : 0 < α) (hP : 0 <
       rw [show 2 * (MX / α) * MX = 2 * MX ^ 2 / α by ring, div_le_iff₀ hα]; nlinarith
     linarith
 
+/-! ### 超対称のしきい値（番外編㉞） -/
+
+/-- 1 ループ、しきい値 s = ln(M_S/M_Z)/2π までは標準模型の傾き bS、上は MSSM の傾き bM。
+    上の区間で一点に交わる条件を α₃⁻¹(M_Z) について解くと
+    a₃ = a₂ + B_M (a₂ − a₁) + s · [(bS₃ − bS₂) − B_M (bS₂ − bS₁)]、B_M = 5/7。
+    その s の係数は 19/14 > 0：超対称が重いほど α₃⁻¹ の予言は上がり、α_s は下がる。 -/
+theorem threshold_slope :
+    ((-7 : ℚ) - (-19/6)) - 5/7 * ((-19/6) - 41/10) = 19 / 14 := by norm_num
+
+theorem threshold_prediction (a₁ a₂ s : ℝ) :
+    let bS₁ : ℝ := 41/10; let bS₂ : ℝ := -19/6; let bS₃ : ℝ := -7
+    let bM₁ : ℝ := 33/5; let bM₂ : ℝ := 1; let bM₃ : ℝ := -3
+    let a₃ := a₂ + 5/7 * (a₂ - a₁) + s * 19/14
+    -- しきい値での値
+    let d₁ := a₁ - bS₁ * s; let d₂ := a₂ - bS₂ * s; let d₃ := a₃ - bS₃ * s
+    (d₃ - d₂) * (bM₂ - bM₁) = (d₂ - d₁) * (bM₃ - bM₂) := by
+  intro bS₁ bS₂ bS₃ bM₁ bM₂ bM₃ a₃ d₁ d₂ d₃
+  simp only [d₁, d₂, d₃, a₃, bS₁, bS₂, bS₃, bM₁, bM₂, bM₃]; ring
+
 end Unify
