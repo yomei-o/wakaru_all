@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>決まりを仮定せずに、計算機から作り直す ── 局所的な更新と一定の予算から、光速と時間の遅れが出る ｜ 進化は計算機 番外編 56</title>
+<script>
+  window.MathJax = { tex:{inlineMath:[['\\(','\\)']],displayMath:[['$$','$$']]}, svg:{fontCache:'global'} };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" id="MathJax-script"></script>
+<style>
+  :root{
+    --ink:#16211a; --ink-soft:#4a5a4f;
+    --paper:#f1f6ef; --paper-edge:#d6e4d2;   /* 緑の紙：進化・集団 */
+    --side:#2f5a3c; --side-bg:#e5efe2;
+    --warn:#8a4b2f;
+    --calc:#2a6a45; --calc-bg:#e5efe2;
+    --rule:#cfe0ca; --hair:#a9c9a2;
+    --acc:#2f8a55;
+    --grid:#dbe9d6;
+    --c1:#c0603a; --c2:#2f6fb0; --c3:#2f8a55; --c4:#8a5cb0;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0;background:var(--paper-edge);color:var(--ink);
+    font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho",'Noto Serif JP',serif;
+    line-height:1.92;font-size:17px;letter-spacing:.01em;}
+  .sheet{max-width:770px;margin:32px auto;background:var(--paper);
+    padding:64px 70px 90px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 20px 60px rgba(0,0,0,.10);
+    border:1px solid var(--paper-edge);}
+  .sans,.series,.eyebrow,.byline,h2 .n,.aside,.caveat,.calc .tag,.fig .cap,.controls,.readout,.legend,table.dt,.keybox .lbl,.prob .lbl,details,.nav a,.foot,.hint,.btn{
+    font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",'Noto Sans JP',sans-serif;}
+  .series{font-size:12px;letter-spacing:.3em;color:var(--acc);margin:0 0 6px;font-weight:700;
+    display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;}
+  .series .ep{color:var(--ink-soft);letter-spacing:.14em;font-weight:600;font-size:11.5px;}
+  .eyebrow{font-size:12px;letter-spacing:.16em;color:var(--side);margin:0 0 22px;font-weight:600;}
+  h1{font-size:34px;line-height:1.3;margin:0 0 8px;font-weight:600;letter-spacing:.02em;}
+  h1 .sub{display:block;font-size:18px;color:var(--ink-soft);font-weight:400;margin-top:14px;letter-spacing:.05em;line-height:1.7;}
+  .byline{font-size:12.5px;color:var(--ink-soft);letter-spacing:.06em;margin-top:26px;padding-top:18px;
+    border-top:2px solid var(--ink);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+  h2{font-size:23px;font-weight:600;margin:54px 0 4px;letter-spacing:.03em;line-height:1.42;}
+  h2 .n{color:var(--acc);font-size:13.5px;letter-spacing:.12em;display:block;margin-bottom:3px;font-weight:600;}
+  h3{font-size:17px;font-weight:600;margin:28px 0 2px;letter-spacing:.02em;}
+  p{margin:15px 0;}
+  .lead{font-size:19px;line-height:1.85;}
+  em{font-style:normal;background:linear-gradient(transparent 62%, #c5e2bf 62%);padding:0 .05em;}
+  strong{font-weight:600;}
+  .aside{margin:24px 0;background:var(--side-bg);border-left:3px solid var(--side);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#1f3a28;}
+  .aside .tag,.caveat .tag,.calc .tag{display:block;font-size:11px;letter-spacing:.2em;font-weight:700;margin-bottom:7px;}
+  .aside .tag{color:var(--side);}
+  .caveat{margin:24px 0;background:#f6ede4;border-left:3px solid var(--warn);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#3f2a1c;}
+  .caveat .tag{color:var(--warn);}
+  .calc{margin:26px 0;background:var(--calc-bg);border:1px solid #c9dfc3;border-left:3px solid var(--calc);padding:18px 24px 8px;border-radius:2px;}
+  .calc .tag{color:var(--calc);}
+  .fig{margin:26px 0;padding:18px 20px 20px;background:#f8fbf7;border:1px solid var(--rule);border-radius:4px;}
+  .fig .cap{font-size:12.5px;color:var(--ink-soft);margin-bottom:10px;letter-spacing:.03em;}
+  .fig canvas{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--grid);border-radius:2px;touch-action:none;}
+  .controls{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:14px;font-size:13px;color:var(--ink-soft);}
+  .controls label{display:flex;flex-direction:column;gap:4px;min-width:220px;flex:1;}
+  .controls .val{color:var(--acc);font-weight:700;}
+  input[type=range]{width:100%;accent-color:var(--acc);}
+  .btn{font-size:13px;color:var(--acc);background:#eef6eb;border:1px solid var(--rule);border-radius:3px;padding:8px 14px;cursor:pointer;font-weight:600;}
+  .btn:hover{background:#e2efdd;}
+  .readout{font-size:13.5px;margin-top:10px;padding:9px 13px;border-radius:3px;font-weight:600;line-height:1.6;background:#e5efe2;color:#245c3a;}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--ink-soft);margin-top:8px;}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .swatch{width:12px;height:12px;border-radius:50%;display:inline-block;}
+  table.dt{width:100%;border-collapse:collapse;margin:22px 0;font-size:13.5px;}
+  table.dt th,table.dt td{border:1px solid var(--rule);padding:9px 12px;text-align:left;line-height:1.6;vertical-align:top;}
+  table.dt th{background:var(--side-bg);color:var(--side);font-weight:700;letter-spacing:.04em;font-size:12.5px;}
+  table.dt td .g{color:var(--acc);font-weight:700;}
+  .tw{overflow-x:auto;}
+  mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%;}
+  .divider{text-align:center;color:var(--hair);letter-spacing:1em;margin:46px 0;font-size:12px;}
+  .keybox{margin:30px 0;padding:20px 26px;border:1.5px solid var(--ink);background:#fcfefb;border-radius:2px;}
+  .keybox .lbl{font-size:11px;letter-spacing:.2em;color:var(--ink-soft);font-weight:700;margin-bottom:4px;}
+  .prob{margin:30px 0;padding:22px 26px 10px;border:1.5px dashed var(--acc);border-radius:2px;background:#eef6eb;}
+  .prob .lbl{font-size:11px;letter-spacing:.2em;color:var(--acc);font-weight:700;margin-bottom:10px;}
+  .prob ol{margin:0;padding-left:1.3em;} .prob li{margin:10px 0;}
+  details{margin-top:12px;font-size:14px;}
+  summary{cursor:pointer;color:var(--acc);font-weight:600;letter-spacing:.04em;}
+  details[open] summary{margin-bottom:8px;} .ans{color:#1f4f33;line-height:1.75;}
+  .record{margin:52px 0 8px;padding:30px 34px;border:1.5px solid var(--rule);border-radius:2px;background:linear-gradient(180deg,#fcfefb,#e8f1e5);}
+  .record h2{margin-top:0;} .record p:last-child{margin-bottom:0;}
+  .nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 0;}
+  .nav a{font-size:13px;color:var(--acc);text-decoration:none;padding:10px 16px;border:1px solid var(--rule);border-radius:3px;background:#eef6eb;font-weight:600;letter-spacing:.03em;}
+  .nav a:hover{background:#e2efdd;}
+  .foot{margin-top:56px;padding-top:20px;border-top:1px solid var(--rule);font-size:12px;color:var(--ink-soft);line-height:1.7;letter-spacing:.03em;}
+  .hint{max-width:770px;margin:18px auto 0;font-size:12.5px;color:#5a6a5e;text-align:center;letter-spacing:.05em;}
+  .toc a{color:var(--ink);text-decoration:none;display:block;padding:18px 22px;border:1px solid var(--rule);border-radius:3px;background:#fbfdfa;margin:14px 0;}
+  .toc a:hover{background:#eef6eb;}
+  .toc .no{font-size:12px;letter-spacing:.16em;color:var(--acc);font-weight:700;}
+  .toc .tt{font-size:20px;font-weight:600;display:block;margin:2px 0 4px;}
+  .toc .ds{font-size:14px;color:var(--ink-soft);line-height:1.75;display:block;}
+  .toc .hk{font-size:12.5px;color:var(--side);font-weight:700;display:block;margin-top:6px;}
+  @media print{
+    @page{size:A4;margin:18mm 16mm;}
+    body{background:#fff;font-size:11pt;line-height:1.72;}
+    .sheet{box-shadow:none;border:none;margin:0;max-width:none;padding:0;}
+    h1{font-size:24pt;} h1 .sub{font-size:12.5pt;}
+    h2{font-size:15pt;margin-top:24pt;break-after:avoid;}
+    .aside,.caveat,.calc,.keybox,.record,.prob,.fig,table.dt{break-inside:avoid;}
+    .controls,details,.no-print,.nav{display:none;}
+  }
+  @media (max-width:640px){ .sheet{padding:40px 16px 60px;margin:0;} h1{font-size:25px;} body{font-size:16px;} .controls label{min-width:100%;} }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="series"><span>進化は計算機</span><span class="ep">番外編 56 ／ 重力と他の力（28）</span></div>
+  <p class="eyebrow">「既存の物理学の制限や枠組みを超えて考えよう」「物理には根拠のない勝手な決まりがたくさんある」から</p>
+  <h1>決まりを仮定せずに、計算機から作り直す
+    <span class="sub">「光速は一定」「動くと時間が遅れる」を前提にせず、宇宙を「隣のマスとしかやりとりしない、一定の予算で更新する計算機」とだけ仮定して作り直した。すると、最高速度（1 マス/ステップ）は局所性から自動的に決まり、点から出た情報は 100 ステップ後に 100 マスの外で厳密に 0 だった。時間の遅れは「動きと内部の時計で予算を分ける」ことから出るが、分け方が足し算だとミューオンの寿命が 3778 μs になり、測定値 64.42 μs と合わない。2 乗の和で分ければ 64.43 μs で合う。2 乗の和は、量子の確率の保存（ユニタリティ）そのものだった。</span>
+  </h1>
+  <div class="byline">
+    <span>道具：1 次元ディラック量子ウォーク、CERN のミューオン寿命、Lean</span>
+    <span>\(\cos\omega=\cos m\cos k\)</span>
+  </div>
+
+  <p class="lead">ご指摘のとおり、物理の教科書には「なぜそうなのか」を問わずに置かれている決まりがたくさんあります。光速が一定であること、相対性原理、ローレンツ変換、エネルギーと運動量の関係 E² = m² + p²、そして標準模型の 19 個以上の勝手な数。この回では、そのうち時空の決まりを捨てて、計算機としての最小の仮定から作り直せるかを試します（<code>research/qg32_budget.py</code>）。</p>
+
+  <h2><span class="n">01</span>仮定は二つだけ</h2>
+  <ol>
+    <li><strong>局所性</strong>：空間はマスに分かれ、1 ステップで各マスは隣のマスとしかやりとりしない。</li>
+    <li><strong>一定の予算</strong>：1 ステップの更新は、情報（確率の合計）を失わない（量子力学のユニタリティ）。</li>
+  </ol>
+  <p>具体的には、各マスに「右向き」と「左向き」の二つの成分を置き、1 ステップごとに (a) 二つを角度 m だけ混ぜ、(b) 右向きは右へ、左向きは左へ 1 マス動かす、という規則を繰り返します（1 次元ディラックの量子ウォーク）。光速も、相対性も、質量とエネルギーの関係も入れていません。</p>
+
+  <h2><span class="n">02</span>最高速度は、仮定しなくても出てくる</h2>
+  <p>1 点から出発させて 100 ステップ進めると、|x| &gt; 100 にある確率は<strong>厳密に 0</strong> でした。1 ステップに 1 マスしか動けないので、当たり前ですが、これが「光速」の正体です。光速は定義でも勝手な決まりでもなく、<strong>局所的な更新しかしない計算機の、伝達の上限</strong>として現れます。</p>
+  <p>さらに、波の群速度（情報の速さ）は、どんな波長でも 1 を超えないことが証明できます（Lean の <code>group_le_one</code>：cos²m·sin²k ≤ sin²ω）。</p>
+
+  <h2><span class="n">03</span>E² = m² + p² も出てくる</h2>
+  <p>この規則の振動数 ω と波数 k の関係（分散関係）は、cos ω = cos m · cos k です。波長が格子より十分長い（k、m が小さい）ところでは、</p>
+  $$\omega^2\approx m^2+k^2$$
+  <p>となり、特殊相対論のエネルギーと運動量の関係そのものになります。混ぜる角度 m が質量の役を果たします。</p>
+  <div class="fig">
+    <div class="cap">図：量子ウォークの分散関係（m = 0.3）。青＝格子の ω(k)、点線＝√(m² + k²)、灰色＝質量 0 の ω = k</div>
+    <canvas id="cv" width="680" height="270"></canvas>
+  </div>
+  <div class="tblwrap"><table>
+    <tr><th>波数 k（m = 0.1）</th><th>群速度（数値）</th><th>群速度（格子の理論）</th><th>特殊相対論 p/E</th></tr>
+    <tr><td>0.10</td><td>0.700</td><td>0.705</td><td>0.707</td></tr>
+    <tr><td>0.30</td><td>0.947</td><td>0.947</td><td>0.949</td></tr>
+    <tr><td>1.00</td><td>0.993</td><td>0.993</td><td>0.995</td></tr>
+  </table></div>
+  <p>格子の目盛り（k ~ 1）に近づくと、特殊相対論から少しずれます。これは<strong>計算機としての宇宙の予言</strong>になります。ただし、質量 0 の粒子（光）では cos ω = cos k、つまり ω = k が厳密に成り立ち（<code>massless</code>）、どんなに短い波長でも速さは同じです。51・55 の GRB 090510（光の速さはプランクエネルギーの 1.2 倍まで変わらない）と矛盾しません。ずれは質量のある粒子にだけ、格子の目盛りで現れます。</p>
+
+  <h2><span class="n">04</span>時間の遅れは、予算の分け方で決まる</h2>
+  <p>止まった粒子は、予算をすべて内部の振動（時計）に使います。動き出すと、予算の一部を「動き」に回すので、内部の時計は遅くなります。これはご指摘の「計算リソースが一定」そのものです。問題は、<strong>どう分けるか</strong>です。</p>
+  <ul>
+    <li>足し算の予算：内部の進み r と速さ v で r + v = 1</li>
+    <li>2 乗の和の予算：r² + v² = 1（このとき r = √(1 − v²)、<code>quad_budget</code>）</li>
+  </ul>
+  <p>二つは、0 &lt; v &lt; 1 なら必ず違う値を出します（<code>linear_lt_quad</code>）。CERN の蓄積リングで、光速の 99.94% で回るミューオンの寿命が測られています（Bailey ら 1977）。</p>
+  <div class="tblwrap"><table>
+    <tr><th>予算の分け方</th><th>予言される寿命</th></tr>
+    <tr><td>足し算 r = 1 − v</td><td>3778 μs</td></tr>
+    <tr><td>2 乗の和 r = √(1 − v²)</td><td>64.43 μs</td></tr>
+    <tr><td>測定値</td><td>64.419 ± 0.058 μs</td></tr>
+  </table></div>
+  <p><strong>2 乗の和だけが合います</strong>。量子ウォークの中でも、内部の振動数の進み ∂ω/∂m は、連続の極限で m/ω = √(1 − v²) になり（k = 0.05 で 0.894 と 0.895）、2 乗の和の予算が自動的に出てきます。2 乗の和になる理由は、更新が確率の合計（振幅の 2 乗の和）を保つ、という 2 番目の仮定にあります。「一定の予算」を「確率を失わない」と読むと、ローレンツの時間の遅れが出てくるわけです。</p>
+
+  <h2><span class="n">05</span>勝手な決まりの棚卸し</h2>
+  <p>このシリーズで、どの決まりを「計算機の仮定」や「矛盾のなさ」から導けたかをまとめます。</p>
+  <div class="tblwrap"><table>
+    <tr><th>教科書の決まり</th><th>このシリーズでの扱い</th></tr>
+    <tr><td>光速は一定（最高速度がある）</td><td>局所的な更新から出る（この回）</td></tr>
+    <tr><td>時間の遅れ √(1 − v²)、E² = m² + p²</td><td>確率を保つ局所的な更新から、長波長の極限で出る（この回）</td></tr>
+    <tr><td>電荷は 1/3 の倍数</td><td>量子異常の打ち消しから出る（㊳）</td></tr>
+    <tr><td>世代ごとに電荷が同じ</td><td>世代をまたぐ混合から出る（㊴）</td></tr>
+    <tr><td>一世代の粒子の並び</td><td>矛盾のない最小の組として一つに決まる（㊹）</td></tr>
+    <tr><td>世代は三つ</td><td>331 模型なら量子異常から出る（㊵、仮説）</td></tr>
+    <tr><td>重力は弱い</td><td>理由は不明。弱い重力予想は「他の力より弱くなければならない」と言う（㉙）</td></tr>
+    <tr><td>3 次元の空間、量子力学そのもの、19 個の数の値</td><td>まだ導けていない</td></tr>
+  </table></div>
+
+  <div class="caveat">
+    <span class="tag">正直な線</span>
+    <p style="margin-top:0;">量子ウォーク（量子セル・オートマトン）からディラック方程式と特殊相対論を導く研究は<strong>既知</strong>です（ファインマンのチェッカーボード、Bialynicki-Birula 1994、Meyer 1996、D'Ariano・Perinotti 2014 など）。「止まった物体は時間方向に、動く物体は空間方向にも予算を使う」という見方も、相対論の解説として知られています。ミューオンの寿命は Bailey ら（1977）の測定値です。新しいのは、いただいた「有限の計算資源」の見方を、足し算か 2 乗の和かという実験で決着のつく形にしたことだけです。</p>
+    <p><strong>決まりが消えたわけではありません</strong>。「光速一定」「ローレンツ変換」の代わりに、「局所性」と「ユニタリティ」という二つの仮定を置き直しました。数は減り、計算機としては自然な形になりましたが、ユニタリティ（量子力学）がなぜ成り立つのかは、ここでも説明していません。また、ここは 1 次元の最も簡単な模型で、3 次元で回転の対称性まで回復するか、重力が入るかは扱っていません。小さい k での群速度のずれ（0.437 対 0.446）は、波束の幅による数値の誤差です。</p>
+    <p style="margin-bottom:0;">Lean で確かめたのは、2 乗の和の予算から √(1 − v²) が出ること、足し算の予算が必ずそれより小さいこと、群速度が 1 を超えないこと、質量 0 で分散関係が cos ω = cos k になることだけです。</p>
+  </div>
+
+  <div class="prob">
+    <div class="lbl">練習問題</div>
+    <p>v = 0.6 のとき、足し算の予算と 2 乗の和の予算では、内部の時計の進みはそれぞれいくつでしょうか（答え：0.4 と 0.8）。</p>
+  </div>
+
+  <div class="record">
+    <h2 style="border:none;"><span class="n">番外編 56 まとめ</span>光速は局所性から、時間の遅れはユニタリティから</h2>
+    <p>「隣とだけやりとりする」「確率を失わない」という二つの仮定だけの量子ウォークから、最高速度（100 ステップで外側は厳密に 0）、E² ≈ m² + p²（群速度は数値と理論が一致）、時間の遅れ √(1 − v²) が出る。予算を足し算で分けるとミューオンの寿命は 3778 μs、2 乗の和なら 64.43 μs で、測定値 64.42 μs は 2 乗の和を選ぶ。光は格子の上でも厳密に一定の速さで、ずれは質量のある粒子に格子の目盛りで現れる。既知の研究の再現。</p>
+  </div>
+
+  <div class="nav">
+    <a href="shinka-bangai-kousoku.html">← 番外編 55：光速は「定義」か</a>
+    <a href="index.html">目次へ</a>
+  </div>
+  <div class="foot">「進化は計算機」番外編 56。計算は research/qg32_budget.py、Lean は research/lean/Budget.lean。</div>
+
+
+</div>
+<p class="hint no-print">印刷 / PDF 化：Ctrl+P。図は、1 次元の量子セル・オートマトン（量子ウォーク）の分散関係。青い実線が格子の上の ω(k)（質量 m = 0.3）、点線が特殊相対論の √(m² + k²)、灰色の線が質量 0 の ω = k。波長が格子に比べて長いところでは一致し、格子の目盛りでずれる。</p>
+<script>
+/* 共通：HiDPI canvas */
+function setupHiDPI(c){if(!c._w0){c._w0=c.width;c._h0=c.height;}var r=window.devicePixelRatio||1,w=c.clientWidth||c._w0,h=c._h0*w/c._w0;
+  c.width=Math.round(w*r);c.height=Math.round(h*r);var x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);return {ctx:x,w:w,h:h};}
+function randn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+</script>
+
+<script>
+(function(){
+  var m=0.3;
+  var cv=document.getElementById('cv'),c=cv.getContext('2d');
+  function draw(){
+    var W=cv.clientWidth||680,H=270;cv.width=W;cv.height=H;
+    var L=56,R=W-20,T=14,B=H-40,k1=Math.PI,w1=Math.PI;
+    function X(k){return L+k/k1*(R-L);} function Y(w){return B-w/w1*(B-T);}
+    c.clearRect(0,0,W,H);c.font='12px sans-serif';c.strokeStyle='#888';c.beginPath();c.moveTo(L,T);c.lineTo(L,B);c.lineTo(R,B);c.stroke();
+    c.fillStyle='#555';c.textAlign='center';[0,1,2,3].forEach(function(k){c.fillText(k,X(k),B+16);});c.fillText('波数 k（格子の目盛り）',(L+R)/2,B+32);
+    c.textAlign='right';[0,1,2,3].forEach(function(w){c.fillText(w,L-6,Y(w)+4);});c.save();c.translate(16,(T+B)/2);c.rotate(-Math.PI/2);c.textAlign='center';c.fillText('振動数 ω',0,0);c.restore();
+    function curve(f,col,dash){c.strokeStyle=col;c.lineWidth=2;c.setLineDash(dash);c.beginPath();for(var i=0;i<=300;i++){var k=k1*i/300,w=f(k);if(w>w1)break;if(i)c.lineTo(X(k),Y(w));else c.moveTo(X(k),Y(w));}c.stroke();c.setLineDash([]);}
+    curve(function(k){return k;},'#bbb',[]);
+    curve(function(k){return Math.sqrt(m*m+k*k);},'#c0603a',[6,4]);
+    curve(function(k){return Math.acos(Math.cos(m)*Math.cos(k));},'#3a6fb0',[]);
+    c.textAlign='left';c.fillStyle='#3a6fb0';c.fillText('格子 cos ω = cos m cos k',X(1.9),Y(1.75));
+    c.fillStyle='#c0603a';c.fillText('相対論 √(m² + k²)',X(1.2),Y(2.2));
+    c.fillStyle='#999';c.fillText('灰色の直線：質量 0 の ω = k',X(1.9),Y(1.2));
+  }
+  window.addEventListener('resize',draw);draw();
+})();
+</script>
+
+</body>
+</html>
