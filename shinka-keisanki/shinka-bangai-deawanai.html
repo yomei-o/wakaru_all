@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>重い粒子どうしは、出会えない ── 凍結・ユニタリティの上限・単極子問題 ｜ 進化は計算機 番外編㊿</title>
+<script>
+  window.MathJax = { tex:{inlineMath:[['\\(','\\)']],displayMath:[['$$','$$']]}, svg:{fontCache:'global'} };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" id="MathJax-script"></script>
+<style>
+  :root{
+    --ink:#16211a; --ink-soft:#4a5a4f;
+    --paper:#f1f6ef; --paper-edge:#d6e4d2;   /* 緑の紙：進化・集団 */
+    --side:#2f5a3c; --side-bg:#e5efe2;
+    --warn:#8a4b2f;
+    --calc:#2a6a45; --calc-bg:#e5efe2;
+    --rule:#cfe0ca; --hair:#a9c9a2;
+    --acc:#2f8a55;
+    --grid:#dbe9d6;
+    --c1:#c0603a; --c2:#2f6fb0; --c3:#2f8a55; --c4:#8a5cb0;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0;background:var(--paper-edge);color:var(--ink);
+    font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho",'Noto Serif JP',serif;
+    line-height:1.92;font-size:17px;letter-spacing:.01em;}
+  .sheet{max-width:770px;margin:32px auto;background:var(--paper);
+    padding:64px 70px 90px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 20px 60px rgba(0,0,0,.10);
+    border:1px solid var(--paper-edge);}
+  .sans,.series,.eyebrow,.byline,h2 .n,.aside,.caveat,.calc .tag,.fig .cap,.controls,.readout,.legend,table.dt,.keybox .lbl,.prob .lbl,details,.nav a,.foot,.hint,.btn{
+    font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",'Noto Sans JP',sans-serif;}
+  .series{font-size:12px;letter-spacing:.3em;color:var(--acc);margin:0 0 6px;font-weight:700;
+    display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;}
+  .series .ep{color:var(--ink-soft);letter-spacing:.14em;font-weight:600;font-size:11.5px;}
+  .eyebrow{font-size:12px;letter-spacing:.16em;color:var(--side);margin:0 0 22px;font-weight:600;}
+  h1{font-size:34px;line-height:1.3;margin:0 0 8px;font-weight:600;letter-spacing:.02em;}
+  h1 .sub{display:block;font-size:18px;color:var(--ink-soft);font-weight:400;margin-top:14px;letter-spacing:.05em;line-height:1.7;}
+  .byline{font-size:12.5px;color:var(--ink-soft);letter-spacing:.06em;margin-top:26px;padding-top:18px;
+    border-top:2px solid var(--ink);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+  h2{font-size:23px;font-weight:600;margin:54px 0 4px;letter-spacing:.03em;line-height:1.42;}
+  h2 .n{color:var(--acc);font-size:13.5px;letter-spacing:.12em;display:block;margin-bottom:3px;font-weight:600;}
+  h3{font-size:17px;font-weight:600;margin:28px 0 2px;letter-spacing:.02em;}
+  p{margin:15px 0;}
+  .lead{font-size:19px;line-height:1.85;}
+  em{font-style:normal;background:linear-gradient(transparent 62%, #c5e2bf 62%);padding:0 .05em;}
+  strong{font-weight:600;}
+  .aside{margin:24px 0;background:var(--side-bg);border-left:3px solid var(--side);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#1f3a28;}
+  .aside .tag,.caveat .tag,.calc .tag{display:block;font-size:11px;letter-spacing:.2em;font-weight:700;margin-bottom:7px;}
+  .aside .tag{color:var(--side);}
+  .caveat{margin:24px 0;background:#f6ede4;border-left:3px solid var(--warn);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#3f2a1c;}
+  .caveat .tag{color:var(--warn);}
+  .calc{margin:26px 0;background:var(--calc-bg);border:1px solid #c9dfc3;border-left:3px solid var(--calc);padding:18px 24px 8px;border-radius:2px;}
+  .calc .tag{color:var(--calc);}
+  .fig{margin:26px 0;padding:18px 20px 20px;background:#f8fbf7;border:1px solid var(--rule);border-radius:4px;}
+  .fig .cap{font-size:12.5px;color:var(--ink-soft);margin-bottom:10px;letter-spacing:.03em;}
+  .fig canvas{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--grid);border-radius:2px;touch-action:none;}
+  .controls{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:14px;font-size:13px;color:var(--ink-soft);}
+  .controls label{display:flex;flex-direction:column;gap:4px;min-width:220px;flex:1;}
+  .controls .val{color:var(--acc);font-weight:700;}
+  input[type=range]{width:100%;accent-color:var(--acc);}
+  .btn{font-size:13px;color:var(--acc);background:#eef6eb;border:1px solid var(--rule);border-radius:3px;padding:8px 14px;cursor:pointer;font-weight:600;}
+  .btn:hover{background:#e2efdd;}
+  .readout{font-size:13.5px;margin-top:10px;padding:9px 13px;border-radius:3px;font-weight:600;line-height:1.6;background:#e5efe2;color:#245c3a;}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--ink-soft);margin-top:8px;}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .swatch{width:12px;height:12px;border-radius:50%;display:inline-block;}
+  table.dt{width:100%;border-collapse:collapse;margin:22px 0;font-size:13.5px;}
+  table.dt th,table.dt td{border:1px solid var(--rule);padding:9px 12px;text-align:left;line-height:1.6;vertical-align:top;}
+  table.dt th{background:var(--side-bg);color:var(--side);font-weight:700;letter-spacing:.04em;font-size:12.5px;}
+  table.dt td .g{color:var(--acc);font-weight:700;}
+  .tw{overflow-x:auto;}
+  mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%;}
+  .divider{text-align:center;color:var(--hair);letter-spacing:1em;margin:46px 0;font-size:12px;}
+  .keybox{margin:30px 0;padding:20px 26px;border:1.5px solid var(--ink);background:#fcfefb;border-radius:2px;}
+  .keybox .lbl{font-size:11px;letter-spacing:.2em;color:var(--ink-soft);font-weight:700;margin-bottom:4px;}
+  .prob{margin:30px 0;padding:22px 26px 10px;border:1.5px dashed var(--acc);border-radius:2px;background:#eef6eb;}
+  .prob .lbl{font-size:11px;letter-spacing:.2em;color:var(--acc);font-weight:700;margin-bottom:10px;}
+  .prob ol{margin:0;padding-left:1.3em;} .prob li{margin:10px 0;}
+  details{margin-top:12px;font-size:14px;}
+  summary{cursor:pointer;color:var(--acc);font-weight:600;letter-spacing:.04em;}
+  details[open] summary{margin-bottom:8px;} .ans{color:#1f4f33;line-height:1.75;}
+  .record{margin:52px 0 8px;padding:30px 34px;border:1.5px solid var(--rule);border-radius:2px;background:linear-gradient(180deg,#fcfefb,#e8f1e5);}
+  .record h2{margin-top:0;} .record p:last-child{margin-bottom:0;}
+  .nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 0;}
+  .nav a{font-size:13px;color:var(--acc);text-decoration:none;padding:10px 16px;border:1px solid var(--rule);border-radius:3px;background:#eef6eb;font-weight:600;letter-spacing:.03em;}
+  .nav a:hover{background:#e2efdd;}
+  .foot{margin-top:56px;padding-top:20px;border-top:1px solid var(--rule);font-size:12px;color:var(--ink-soft);line-height:1.7;letter-spacing:.03em;}
+  .hint{max-width:770px;margin:18px auto 0;font-size:12.5px;color:#5a6a5e;text-align:center;letter-spacing:.05em;}
+  .toc a{color:var(--ink);text-decoration:none;display:block;padding:18px 22px;border:1px solid var(--rule);border-radius:3px;background:#fbfdfa;margin:14px 0;}
+  .toc a:hover{background:#eef6eb;}
+  .toc .no{font-size:12px;letter-spacing:.16em;color:var(--acc);font-weight:700;}
+  .toc .tt{font-size:20px;font-weight:600;display:block;margin:2px 0 4px;}
+  .toc .ds{font-size:14px;color:var(--ink-soft);line-height:1.75;display:block;}
+  .toc .hk{font-size:12.5px;color:var(--side);font-weight:700;display:block;margin-top:6px;}
+  @media print{
+    @page{size:A4;margin:18mm 16mm;}
+    body{background:#fff;font-size:11pt;line-height:1.72;}
+    .sheet{box-shadow:none;border:none;margin:0;max-width:none;padding:0;}
+    h1{font-size:24pt;} h1 .sub{font-size:12.5pt;}
+    h2{font-size:15pt;margin-top:24pt;break-after:avoid;}
+    .aside,.caveat,.calc,.keybox,.record,.prob,.fig,table.dt{break-inside:avoid;}
+    .controls,details,.no-print,.nav{display:none;}
+  }
+  @media (max-width:640px){ .sheet{padding:40px 16px 60px;margin:0;} h1{font-size:25px;} body{font-size:16px;} .controls label{min-width:100%;} }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="series"><span>進化は計算機</span><span class="ep">番外編 ㊿ ／ 重力と他の力（22）</span></div>
+  <p class="eyebrow">「軽い粒子は動き回るからぶつかりやすいけど、重い粒子どうしはぶつかりにくいよね」から</p>
+  <h1>重い粒子どうしは、出会えない
+    <span class="sub">そのとおりで、宇宙論の中心にある話になる。初期宇宙で粒子どうしが出会って消える頻度が、宇宙の膨張に追いつけなくなった瞬間に、消滅は止まる（凍結）。残った数が今の暗黒物質の量を決める。重すぎる粒子は、量子力学が許す最大の強さで消滅しても消えきれず、約 140 TeV より重い暗黒物質は宇宙に多すぎる。GUT 単極子（㉝）は何十桁も多すぎ、これがインフレーションが考えられた理由の一つになった。</span>
+  </h1>
+  <div class="byline">
+    <span>道具：ボルツマン方程式（陰的に数値で解く）、ユニタリティ、Lean</span>
+    <span>反応が止まる条件 \(n\sigma v<H\)</span>
+  </div>
+
+  <p class="lead">衝突の頻度は Γ = nσv（数密度 × 断面積 × 速さ）です。同じ温度なら速さは v = √(3T/m) で、重い粒子ほど遅く、同じ断面積なら出会う頻度も m^(−1/2) で下がります（Lean の <code>slower</code>）。温度 1 GeV で、質量 100 GeV の粒子は光速の 17%、10¹⁶ GeV の粒子は光速の 10⁻⁸ 倍でしか動けません。</p>
+
+  <h2><span class="n">01</span>凍結：出会う頻度が膨張に負けると、消滅は止まる</h2>
+  <p>初期宇宙では、粒子と反粒子は生まれたり消えたりして熱平衡にあります。温度が粒子の質量より下がると、生まれる側が止まり、消える側だけが残ります。ところが宇宙は膨張して薄まっていくので、やがて相手に出会う頻度 nσv が膨張の速さ H を下回り、消滅は止まります。そのとき残った数が、今まで残ります。</p>
+  <p>ボルツマン方程式 dY/dx = −(λ/x²)(Y² − Y_eq²)（Y は数 / エントロピー、x = m/T）を、硬い方程式なので陰的な方法で数値的に解きました（<code>research/qg26_freezeout.py</code>）。</p>
+  <div class="tblwrap"><table>
+    <tr><th>⟨σv⟩</th><th>m = 100 GeV</th><th>1 TeV</th><th>10 TeV</th></tr>
+    <tr><td>1.0 × 10⁻²⁶ cm³/s</td><td>0.220</td><td>0.245</td><td>0.269</td></tr>
+    <tr><td>2.2 × 10⁻²⁶ cm³/s</td><td>0.104</td><td>0.115</td><td>0.126</td></tr>
+    <tr><td>1.0 × 10⁻²⁵ cm³/s</td><td>0.024</td><td>0.027</td><td>0.029</td></tr>
+  </table></div>
+  <p>残る量 Ω h² は質量にほとんどよらず、消滅の強さ ⟨σv⟩ に反比例します。残る数は 1/(m⟨σv⟩) に比例し、量はそれに m を掛けたものなので、質量が打ち消し合うからです（Lean の <code>omega_sv</code>）。観測値 Ω h² ≈ 0.12 は ⟨σv⟩ ≈ 2.2 × 10⁻²⁶ cm³/s で出て、これは弱い相互作用くらいの強さです（「WIMP の奇跡」と呼ばれる偶然）。<strong>消えにくい粒子ほど、多く残る</strong>。</p>
+
+  <h2><span class="n">02</span>重すぎると、消えきれない</h2>
+  <p>消滅の強さには、量子力学（確率の保存、ユニタリティ）が決める上限があります。重い粒子の断面積は、波長の 2 乗程度、つまり ⟨σv⟩ ≲ 4π/(m²v) より大きくなれません。上限が 1/m² で下がるので、残る量は少なくとも m² に比例して増えます（<code>unitarity</code>）。</p>
+  <div class="fig">
+    <div class="cap">図：消滅の強さをユニタリティの上限まで上げても残る量 Ω h²（下限）。灰色の線は観測値 0.12</div>
+    <canvas id="cv" width="680" height="280"></canvas>
+  </div>
+  <p>観測値 0.12 を超えないためには、質量が約 1.4 × 10⁵ GeV（140 TeV）以下でなければなりません（<code>mass_bound</code>）。熱平衡から凍結して生まれた暗黒物質は、これより重くなれないということで、Griest・Kamionkowski（1990）の上限として知られています。<strong>重い粒子どうしは、量子力学が許す限り強く引き合っても、宇宙の膨張の中で出会いきれない</strong>。</p>
+
+  <h2><span class="n">03</span>単極子問題</h2>
+  <p>㉝で、統一理論には必ず磁気単極子（約 5 × 10¹⁷ GeV）が現れることを見ました。統一の対称性が破れるとき、因果的につながった領域（地平線）ごとに向きがばらばらに決まり、その境目に単極子が約 1 個ずつできます（キッブル機構）。その数は n/s ~ (T_c/M_Pl)³ ≈ 5 × 10⁻¹⁰ で、そのまま残ると</p>
+  $$\Omega_M h^2\approx 10^{17}$$
+  <p>になります。観測（Ω h² &lt; 0.12）が許すのは n/s &lt; 9 × 10⁻²⁸ で、26 桁以上多すぎます。重すぎて動きが遅く、互いに出会って消えることもできません（Preskill 1979 が計算したように、消滅を入れてもほとんど減らない）。これが<strong>単極子問題</strong>です。</p>
+  <p>解決として提案されたのが、宇宙のインフレーションでした（Guth 1981）。単極子ができたあとで宇宙が急激に何十桁も膨張すれば、単極子は観測できる宇宙の中に 1 個もないほど薄まります。「重いものは出会えない」が、宇宙の始まりの理論を変えたわけです。</p>
+
+  <div class="caveat">
+    <span class="tag">正直な線</span>
+    <p style="margin-top:0;">凍結の計算、WIMP の ⟨σv⟩ ≈ 2 × 10⁻²⁶ cm³/s、ユニタリティの上限、単極子問題とインフレーションは、どれも<strong>既知</strong>です（Lee・Weinberg 1977、Griest・Kamionkowski 1990、Preskill 1979、Guth 1981）。新しいのは、自分で解き直して「重いと出会えない」という一本の筋に並べたことだけです。</p>
+    <p><strong>計算は簡単にしてあります。</strong>自由度 g* = 100 で一定、s 波の消滅だけ、ユニタリティの上限は v ≈ 0.3 と置いた目安です。上限の質量は、仮定（粒子の種類、部分波の数）で 100〜300 TeV くらい動きます。単極子の数はキッブル機構の桁の目安で、消滅の効果（Preskill の計算）は自分では計算していません。</p>
+    <p style="margin-bottom:0;">Lean で確かめたのは、重いほど遅いこと、Ω が質量に打ち消されて 1/⟨σv⟩ になる代数、ユニタリティの上限から Ω ≥ m² に比例する下限と質量の上限が出ること、という式の部分だけです。ボルツマン方程式そのものは数値で解きました。</p>
+  </div>
+
+  <div class="prob">
+    <div class="lbl">練習問題</div>
+    <p>Ω ∝ m² を使って、質量 140 TeV で Ω h² = 0.12 なら、質量 1 PeV（1000 TeV）の熱的な暗黒物質の Ω h² の下限を見積もってください（答え：0.12 × (1000/140)² ≈ 6、表の 5.85 と合う）。</p>
+  </div>
+
+  <div class="record">
+    <h2 style="border:none;"><span class="n">番外編㊿まとめ</span>重いと出会えず、消えきれずに残る</h2>
+    <p>同じ温度なら重いほど遅く（v ∝ m^(−1/2)）、出会う頻度が膨張に負けると消滅は止まる（凍結）。残る量は 1/⟨σv⟩ に比例し、観測値は ⟨σv⟩ ≈ 2.2 × 10⁻²⁶ cm³/s。ユニタリティの上限で ⟨σv⟩ ≲ 1/m² なので、Ω ≳ m² に比例し、熱的な暗黒物質は約 140 TeV 以下。GUT 単極子は 26 桁以上多すぎ（単極子問題）、インフレーションで薄めるしかない。代数を Lean で確認。既知の物理。</p>
+  </div>
+
+  <div class="nav">
+    <a href="shinka-bangai-omoi.html">← 番外編㊾：重いと、自分の重力で崩壊しなくなるか</a>
+    <a href="index.html">目次へ</a>
+  </div>
+  <div class="foot">「進化は計算機」番外編㊿。計算は research/qg26_freezeout.py、Lean は research/lean/Freeze.lean。</div>
+
+
+</div>
+<p class="hint no-print">印刷 / PDF 化：Ctrl+P。図は、粒子の質量ごとに、消滅の強さを量子力学の上限（ユニタリティ）まで上げたときに残る量 Ω h²。重いほど消えきれずに多く残り、約 140 TeV で観測値 0.12 を超える。</p>
+<script>
+/* 共通：HiDPI canvas */
+function setupHiDPI(c){if(!c._w0){c._w0=c.width;c._h0=c.height;}var r=window.devicePixelRatio||1,w=c.clientWidth||c._w0,h=c._h0*w/c._w0;
+  c.width=Math.round(w*r);c.height=Math.round(h*r);var x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);return {ctx:x,w:w,h:h};}
+function randn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+</script>
+
+<script>
+(function(){
+  var D=[[1e3,7.38e-6],[1e4,6.87e-4],[1e5,0.0636],[3e5,0.55],[1e6,5.85],[1e7,535]];
+  var cv=document.getElementById('cv'),c=cv.getContext('2d');
+  function draw(){
+    var W=cv.clientWidth||680,H=280;cv.width=W;cv.height=H;
+    var L=60,R=W-20,T=16,B=H-44,x0=3,x1=7,y0=-6,y1=3;
+    function X(m){return L+(Math.log10(m)-x0)/(x1-x0)*(R-L);} function Y(v){return B-(Math.log10(v)-y0)/(y1-y0)*(B-T);}
+    c.clearRect(0,0,W,H);c.font='12px sans-serif';c.strokeStyle='#888';c.beginPath();c.moveTo(L,T);c.lineTo(L,B);c.lineTo(R,B);c.stroke();
+    c.fillStyle='#555';c.textAlign='center';['1 TeV','10 TeV','100 TeV','1 PeV','10 PeV'].forEach(function(s,i){c.fillText(s,X(Math.pow(10,3+i)),B+16);});c.fillText('暗黒物質の質量',(L+R)/2,B+34);
+    c.textAlign='right';for(var k=-6;k<=3;k+=3)c.fillText('10^'+k,L-6,Y(Math.pow(10,k))+4);
+    c.fillStyle='rgba(192,96,58,0.12)';c.fillRect(X(1.38e5),T,R-X(1.38e5),B-T);
+    c.strokeStyle='#999';c.setLineDash([5,4]);c.beginPath();c.moveTo(L,Y(0.12));c.lineTo(R,Y(0.12));c.stroke();c.setLineDash([]);
+    c.strokeStyle='#3a6fb0';c.lineWidth=2;c.beginPath();D.forEach(function(d,i){var p=[X(d[0]),Y(d[1])];if(i)c.lineTo(p[0],p[1]);else c.moveTo(p[0],p[1]);});c.stroke();
+    c.fillStyle='#3a6fb0';D.forEach(function(d){c.beginPath();c.arc(X(d[0]),Y(d[1]),3.5,0,7);c.fill();});
+    c.fillStyle='#777';c.textAlign='left';c.fillText('観測 Ω h² = 0.12',L+8,Y(0.12)-6);
+    c.fillStyle='#c0603a';c.fillText('多すぎ（約 140 TeV 以上）',X(1.6e5)+4,T+14);
+    c.fillStyle='#3a6fb0';c.fillText('Ω h² の下限 ∝ m²',X(2e3),Y(1e-3)-8);
+  }
+  window.addEventListener('resize',draw);draw();
+})();
+</script>
+
+</body>
+</html>

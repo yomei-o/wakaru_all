@@ -518,3 +518,9 @@ L = L0 + aθ²/2、ĝ = (1/Nσ)Σ L(θ+σε_i) ε_i（ベースラインなし�
 - BH 蒸発寿命 5120πG²M³/ħc⁴：M_Pl で 8.7e-40 s、1e12 kg で 2.7e12 年、太陽 2.1e67 年。RN 温度 Q/M=0.99 で 0.43 倍、1 で 0。
 - 読み：重力最強点と寿命最短点がプランク質量で一致。極限 BH の永久安定を禁じるのが WGC（㉙）、情報の上限（㉚）。
 - GravDecay.lean：T_nonneg、T_zero_iff、T_schwarzschild、evap_double/mono、redshift、selfgrav_one。sorry 0、標準公理。
+
+## 69. 重い粒子どうしは出会えない（番外㊿、2026-12-30）
+- qg26_freezeout.py：ボルツマン（陰的オイラー）。⟨σv⟩=2.2e-26 で Ωh²≈0.10〜0.13（m=0.1〜10 TeV）。
+- ユニタリティ ⟨σv⟩≤4π/(m²v)、v=0.3：Ωh²=0.12 の上限 m≈1.4e5 GeV。
+- 単極子：キッブル n/s~(T_c/M_Pl)³≈5.5e-10 → Ωh²~1e17。観測から n/s<8.7e-28。記憶による「Preskill の目安」は初期値より大きく矛盾したので削除。
+- Freeze.lean：slower、omega_sv、unitarity、mass_bound。sorry 0、標準公理。
