@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>アインシュタイン 1911 の「半分」を直す ── 負荷は計算の量だけでなく、データの流れでも数える ｜ 進化は計算機 番外編 60</title>
+<script>
+  window.MathJax = { tex:{inlineMath:[['\\(','\\)']],displayMath:[['$$','$$']]}, svg:{fontCache:'global'} };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" id="MathJax-script"></script>
+<style>
+  :root{
+    --ink:#16211a; --ink-soft:#4a5a4f;
+    --paper:#f1f6ef; --paper-edge:#d6e4d2;   /* 緑の紙：進化・集団 */
+    --side:#2f5a3c; --side-bg:#e5efe2;
+    --warn:#8a4b2f;
+    --calc:#2a6a45; --calc-bg:#e5efe2;
+    --rule:#cfe0ca; --hair:#a9c9a2;
+    --acc:#2f8a55;
+    --grid:#dbe9d6;
+    --c1:#c0603a; --c2:#2f6fb0; --c3:#2f8a55; --c4:#8a5cb0;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0;background:var(--paper-edge);color:var(--ink);
+    font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho",'Noto Serif JP',serif;
+    line-height:1.92;font-size:17px;letter-spacing:.01em;}
+  .sheet{max-width:770px;margin:32px auto;background:var(--paper);
+    padding:64px 70px 90px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 20px 60px rgba(0,0,0,.10);
+    border:1px solid var(--paper-edge);}
+  .sans,.series,.eyebrow,.byline,h2 .n,.aside,.caveat,.calc .tag,.fig .cap,.controls,.readout,.legend,table.dt,.keybox .lbl,.prob .lbl,details,.nav a,.foot,.hint,.btn{
+    font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",'Noto Sans JP',sans-serif;}
+  .series{font-size:12px;letter-spacing:.3em;color:var(--acc);margin:0 0 6px;font-weight:700;
+    display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;}
+  .series .ep{color:var(--ink-soft);letter-spacing:.14em;font-weight:600;font-size:11.5px;}
+  .eyebrow{font-size:12px;letter-spacing:.16em;color:var(--side);margin:0 0 22px;font-weight:600;}
+  h1{font-size:34px;line-height:1.3;margin:0 0 8px;font-weight:600;letter-spacing:.02em;}
+  h1 .sub{display:block;font-size:18px;color:var(--ink-soft);font-weight:400;margin-top:14px;letter-spacing:.05em;line-height:1.7;}
+  .byline{font-size:12.5px;color:var(--ink-soft);letter-spacing:.06em;margin-top:26px;padding-top:18px;
+    border-top:2px solid var(--ink);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+  h2{font-size:23px;font-weight:600;margin:54px 0 4px;letter-spacing:.03em;line-height:1.42;}
+  h2 .n{color:var(--acc);font-size:13.5px;letter-spacing:.12em;display:block;margin-bottom:3px;font-weight:600;}
+  h3{font-size:17px;font-weight:600;margin:28px 0 2px;letter-spacing:.02em;}
+  p{margin:15px 0;}
+  .lead{font-size:19px;line-height:1.85;}
+  em{font-style:normal;background:linear-gradient(transparent 62%, #c5e2bf 62%);padding:0 .05em;}
+  strong{font-weight:600;}
+  .aside{margin:24px 0;background:var(--side-bg);border-left:3px solid var(--side);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#1f3a28;}
+  .aside .tag,.caveat .tag,.calc .tag{display:block;font-size:11px;letter-spacing:.2em;font-weight:700;margin-bottom:7px;}
+  .aside .tag{color:var(--side);}
+  .caveat{margin:24px 0;background:#f6ede4;border-left:3px solid var(--warn);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#3f2a1c;}
+  .caveat .tag{color:var(--warn);}
+  .calc{margin:26px 0;background:var(--calc-bg);border:1px solid #c9dfc3;border-left:3px solid var(--calc);padding:18px 24px 8px;border-radius:2px;}
+  .calc .tag{color:var(--calc);}
+  .fig{margin:26px 0;padding:18px 20px 20px;background:#f8fbf7;border:1px solid var(--rule);border-radius:4px;}
+  .fig .cap{font-size:12.5px;color:var(--ink-soft);margin-bottom:10px;letter-spacing:.03em;}
+  .fig canvas{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--grid);border-radius:2px;touch-action:none;}
+  .controls{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:14px;font-size:13px;color:var(--ink-soft);}
+  .controls label{display:flex;flex-direction:column;gap:4px;min-width:220px;flex:1;}
+  .controls .val{color:var(--acc);font-weight:700;}
+  input[type=range]{width:100%;accent-color:var(--acc);}
+  .btn{font-size:13px;color:var(--acc);background:#eef6eb;border:1px solid var(--rule);border-radius:3px;padding:8px 14px;cursor:pointer;font-weight:600;}
+  .btn:hover{background:#e2efdd;}
+  .readout{font-size:13.5px;margin-top:10px;padding:9px 13px;border-radius:3px;font-weight:600;line-height:1.6;background:#e5efe2;color:#245c3a;}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--ink-soft);margin-top:8px;}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .swatch{width:12px;height:12px;border-radius:50%;display:inline-block;}
+  table.dt{width:100%;border-collapse:collapse;margin:22px 0;font-size:13.5px;}
+  table.dt th,table.dt td{border:1px solid var(--rule);padding:9px 12px;text-align:left;line-height:1.6;vertical-align:top;}
+  table.dt th{background:var(--side-bg);color:var(--side);font-weight:700;letter-spacing:.04em;font-size:12.5px;}
+  table.dt td .g{color:var(--acc);font-weight:700;}
+  .tw{overflow-x:auto;}
+  mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%;}
+  .divider{text-align:center;color:var(--hair);letter-spacing:1em;margin:46px 0;font-size:12px;}
+  .keybox{margin:30px 0;padding:20px 26px;border:1.5px solid var(--ink);background:#fcfefb;border-radius:2px;}
+  .keybox .lbl{font-size:11px;letter-spacing:.2em;color:var(--ink-soft);font-weight:700;margin-bottom:4px;}
+  .prob{margin:30px 0;padding:22px 26px 10px;border:1.5px dashed var(--acc);border-radius:2px;background:#eef6eb;}
+  .prob .lbl{font-size:11px;letter-spacing:.2em;color:var(--acc);font-weight:700;margin-bottom:10px;}
+  .prob ol{margin:0;padding-left:1.3em;} .prob li{margin:10px 0;}
+  details{margin-top:12px;font-size:14px;}
+  summary{cursor:pointer;color:var(--acc);font-weight:600;letter-spacing:.04em;}
+  details[open] summary{margin-bottom:8px;} .ans{color:#1f4f33;line-height:1.75;}
+  .record{margin:52px 0 8px;padding:30px 34px;border:1.5px solid var(--rule);border-radius:2px;background:linear-gradient(180deg,#fcfefb,#e8f1e5);}
+  .record h2{margin-top:0;} .record p:last-child{margin-bottom:0;}
+  .nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 0;}
+  .nav a{font-size:13px;color:var(--acc);text-decoration:none;padding:10px 16px;border:1px solid var(--rule);border-radius:3px;background:#eef6eb;font-weight:600;letter-spacing:.03em;}
+  .nav a:hover{background:#e2efdd;}
+  .foot{margin-top:56px;padding-top:20px;border-top:1px solid var(--rule);font-size:12px;color:var(--ink-soft);line-height:1.7;letter-spacing:.03em;}
+  .hint{max-width:770px;margin:18px auto 0;font-size:12.5px;color:#5a6a5e;text-align:center;letter-spacing:.05em;}
+  .toc a{color:var(--ink);text-decoration:none;display:block;padding:18px 22px;border:1px solid var(--rule);border-radius:3px;background:#fbfdfa;margin:14px 0;}
+  .toc a:hover{background:#eef6eb;}
+  .toc .no{font-size:12px;letter-spacing:.16em;color:var(--acc);font-weight:700;}
+  .toc .tt{font-size:20px;font-weight:600;display:block;margin:2px 0 4px;}
+  .toc .ds{font-size:14px;color:var(--ink-soft);line-height:1.75;display:block;}
+  .toc .hk{font-size:12.5px;color:var(--side);font-weight:700;display:block;margin-top:6px;}
+  @media print{
+    @page{size:A4;margin:18mm 16mm;}
+    body{background:#fff;font-size:11pt;line-height:1.72;}
+    .sheet{box-shadow:none;border:none;margin:0;max-width:none;padding:0;}
+    h1{font-size:24pt;} h1 .sub{font-size:12.5pt;}
+    h2{font-size:15pt;margin-top:24pt;break-after:avoid;}
+    .aside,.caveat,.calc,.keybox,.record,.prob,.fig,table.dt{break-inside:avoid;}
+    .controls,details,.no-print,.nav{display:none;}
+  }
+  @media (max-width:640px){ .sheet{padding:40px 16px 60px;margin:0;} h1{font-size:25px;} body{font-size:16px;} .controls label{min-width:100%;} }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="series"><span>進化は計算機</span><span class="ep">番外編 60 ／ 重力と他の力（32）</span></div>
+  <p class="eyebrow">「半分しか曲がらないなんて、昔のアインシュタインと同じミスをしてるよね」から</p>
+  <h1>アインシュタイン 1911 の「半分」を直す
+    <span class="sub">そのとおりで、57・59 の計算機は、アインシュタインが 1911 年に出した「時計だけの重力」と同じものだった。直し方は二つの言い方ができる。① 負荷は時計を N = 1 + φ だけ遅らせると同時に、物差しを 1 − γφ だけ伸ばす。γ = 0 だと光の曲がりは半分、水星の近日点は 3 分の 1 になり、γ = 1 で両方とも観測に合う（観測は γ = 1 を 10⁻⁵ の精度で選ぶ）。② 負荷を「計算の量（エネルギー）」だけで数えるのをやめて、「データの流れ（運動量の流れ）」でも数える。止まった物には流れがないので落下は変わらず、光は全部が流れなので、ちょうど 2 倍曲がる。</span>
+  </h1>
+  <div class="byline">
+    <span>道具：光線の追跡、PPN パラメータ γ・β、エネルギー運動量テンソル、Lean</span>
+    <span>曲がり \(\propto(1+\gamma)\)、結合 \(\propto 1+\gamma v^2\)</span>
+  </div>
+
+  <p class="lead">アインシュタインは 1911 年、「重力の中では時計が遅れる」ことだけから、太陽をかすめる光の曲がりを 0.83 秒角（いまの値で 0.875 秒角）と予言しました。1915 年に一般相対論を完成させて、その 2 倍の 1.75 秒角に直し、1919 年の日食がそちらを選びました。57 の「時計だけ」と 59 のスカラーの場は、この 1911 年の段階にいます。何を足せば 1915 年になるのかを、計算機の言葉で確かめます（<code>research/qg36_gamma.py</code>）。</p>
+
+  <h2><span class="n">01</span>物差しをどれだけ伸ばすか：γ</h2>
+  <p>負荷（φ = −GM/r）が、時計を N = 1 + φ だけ遅らせ、物差しを A = 1 − γφ だけ伸ばすとします。遠くの目盛りでの光の速さは N/A で、1 次までは 1 + (1 + γ)φ です（Lean の <code>first_order</code>：差は φ² の大きさ）。同じ光線の追跡で曲がりを測りました。</p>
+  <div class="tblwrap"><table>
+    <tr><th>γ</th><th>光の曲がり（格子の単位）</th><th>γ = 0 との比</th><th>弱い場の予言 1 + γ</th></tr>
+    <tr><td>0（時計だけ）</td><td>0.0643</td><td>1.000</td><td>1</td></tr>
+    <tr><td>0.5</td><td>0.0978</td><td>1.520</td><td>1.5</td></tr>
+    <tr><td>1（一般相対論）</td><td>0.1322</td><td>2.054</td><td>2</td></tr>
+  </table></div>
+  <p>ゆっくり動く物の落下は時計 N の傾きだけで決まるので（58）、γ によらず同じです。<strong>γ は「光にだけ効く」部分</strong>です。</p>
+
+  <h2><span class="n">02</span>太陽系で γ を測る</h2>
+  <div class="fig">
+    <div class="cap">図：γ を変えたときの光の曲がり（青、秒角）と水星の近日点の移動（橙、秒角/世紀）。縦線が観測</div>
+    <canvas id="cv" width="680" height="260"></canvas>
+  </div>
+  <div class="tblwrap"><table>
+    <tr><th></th><th>時計だけ（γ = 0）</th><th>一般相対論（γ = 1）</th><th>観測</th></tr>
+    <tr><td>光の曲がり (1 + γ)/2 × 1.751″</td><td>0.875″</td><td>1.751″</td><td>1.75″（VLBI で γ − 1 ~ 10⁻⁴）</td></tr>
+    <tr><td>シャピロの遅れ ∝ (1 + γ)/2</td><td>半分</td><td>240 μs（55）</td><td>カッシーニ γ − 1 = (2.1 ± 2.3) × 10⁻⁵</td></tr>
+    <tr><td>水星の近日点 (2 + 2γ − β)/3 × 42.98″</td><td>14.3″/世紀</td><td>42.98″/世紀</td><td>42.98″/世紀</td></tr>
+  </table></div>
+  <p>水星の式には、重力の非線形さ（重力自身が重力を作る度合い）を表すもう一つの数 β も入ります。ここでは β = 1 としました（<code>mercury_gr</code>、<code>mercury_clock</code>）。時計だけの重力は、光の曲がりでも水星でも観測に合いません。<strong>負荷は、時間と空間の目盛りを同じだけ変える（γ = 1）</strong>。これが観測の答えです。</p>
+
+  <h2><span class="n">03</span>なぜ同じだけか：負荷を「流れ」でも数える</h2>
+  <p>γ = 1 を計算機の言葉で言い直すと、次のようになります。59 では、負荷を「その場所にある質量（計算の量）」だけで数えました。一般相対論では、重力の源は 1 つの数ではなく、<strong>エネルギーとその流れ（運動量の流れ、圧力）をまとめた表（エネルギー運動量テンソル）</strong>です。そして重力の場も、時計の成分と物差しの成分をもつ表になります。</p>
+  <p>粒子がこの場から受ける効果は、「時計の成分 × エネルギー」＋「物差しの成分 × 流れ」の和です。速さ v の粒子では流れはエネルギーの v² 倍なので、</p>
+  $$\text{効果}\propto 2\phi E\,(1+\gamma v^2)$$
+  <p>となります（<code>coupling</code>）。</p>
+  <ul>
+    <li><strong>止まった物</strong>（v ≈ 0）：流れがないので、時計の部分だけ。落下は 58 のとおり。</li>
+    <li><strong>光</strong>（v = 1）：全部が流れなので、物差しの部分が同じだけ加わって、ちょうど 2 倍（<code>light_double</code>）。</li>
+    <li>参考：<strong>エネルギーと流れの差（トレース）だけ</strong>で数えるスカラーの重力（ノルドシュトローム 1913）では、光はエネルギーと流れが打ち消してトレースが 0 なので、<strong>まったく曲がりません</strong>。</li>
+  </ul>
+  <p>計算機として読むと、<strong>負荷は「どれだけ計算しているか」だけでなく、「どれだけのデータが流れているか」でも数えなければならない</strong>、ということです。光は止まった中身（静止質量）をもたない純粋なデータの流れで、だから時計の効果だけでは半分しか曲がらなかった。1911 年のアインシュタインと 57 の計算機は、負荷を中身の量だけで数えていたのです。</p>
+
+  <h2><span class="n">04</span>計算機をどう直すか</h2>
+  <p>59 の規則を 1915 年版にするには、場 φ を 1 つの数から、時間と空間の成分をもつ表（2 階の対称テンソル、4 次元で 10 成分）に広げ、源も「質量 × 存在確率」から「エネルギーと運動量の流れ」に広げる必要があります。さらに、その表の場が自分自身の流れも源にする（β = 1 の非線形さ）と、アインシュタイン方程式になることが知られています（Feynman、Deser らの「スピン 2 の場から一般相対論へ」）。格子の上でこれを局所的な規則として作るのは、数値相対論や量子重力の格子の研究（CDT など、qg4 の回）の領域で、このシリーズではまだ手を付けていません。</p>
+
+  <div class="caveat">
+    <span class="tag">正直な線</span>
+    <p style="margin-top:0;">アインシュタインの 1911 年と 1915 年の予言の違い、PPN パラメータ γ・β とその観測値、ノルドシュトロームのスカラー重力が光を曲げないこと、テンソルの結合で光が 2 倍曲がること、スピン 2 の場から一般相対論を導く議論は、どれも<strong>既知</strong>です。新しいのは、ご指摘を受けて、57・59 の計算機が 1911 年の段階にあることを認め、直し方を「データの流れも負荷に数える」と読み替えたことだけです。</p>
+    <p><strong>γ = 1 を計算機の原理から導けたわけではありません</strong>。「流れも数える」は一般相対論の構造の言い換えで、なぜ宇宙がそうなっているのかの説明ではありません。光線の追跡は屈折率を手で与えたもので、場の方程式は解いていません。水星の式は β = 1 と置いた弱い場の公式です。</p>
+    <p style="margin-bottom:0;">Lean で確かめたのは、光の速さの 1 次の係数が 1 + γ になること、結合の式 2φE(1 + γv²)、光で 2 倍になること、水星の係数の 2 つの値だけです。</p>
+  </div>
+
+  <div class="prob">
+    <div class="lbl">練習問題</div>
+    <p>光速の半分（v = 0.5）で太陽をかすめる粒子は、時計だけの場合に比べて何倍曲がる効果を受けるでしょうか（答え：1 + 0.25 = 1.25 倍。ただし遅い粒子は運動量も小さいので、曲がる角度そのものはもっと大きい）。</p>
+  </div>
+
+  <div class="record">
+    <h2 style="border:none;"><span class="n">番外編 60 まとめ</span>負荷は、計算の量と、データの流れで数える</h2>
+    <p>57・59 の計算機は、時計だけの 1911 年のアインシュタインと同じだった。負荷が物差しを 1 − γφ だけ伸ばすとすると、光の曲がりは (1 + γ) 倍（光線で 1.52、2.05 倍）、水星は (2 + 2γ − β)/3。観測は γ = 1（10⁻⁵）。同じことは、負荷をエネルギーだけでなく運動量の流れでも数えると出て、効果は 2φE(1 + γv²)：止まった物は時計だけ、光は 2 倍。トレースだけのスカラーでは光は曲がらない。直すには場をテンソルに広げる必要がある。既知の物理。</p>
+  </div>
+
+  <div class="nav">
+    <a href="shinka-bangai-hikiau.html">← 番外編 59：物質が自分でクロックを遅らせ、引き合う</a>
+    <a href="index.html">目次へ</a>
+  </div>
+  <div class="foot">「進化は計算機」番外編 60。計算は research/qg36_gamma.py、Lean は research/lean/Gamma.lean。</div>
+
+
+</div>
+<p class="hint no-print">印刷 / PDF 化：Ctrl+P。図は、太陽をかすめる光の曲がりと水星の近日点の移動を、負荷が物差しを変える割合 γ の関数として描いたもの。γ = 0（時計だけ、1911 年のアインシュタイン）では曲がり 0.875″・水星 14.3″、γ = 1（一般相対論）で 1.751″・43.0″。観測は γ = 1 を 10⁻⁵ の精度で選ぶ。</p>
+<script>
+/* 共通：HiDPI canvas */
+function setupHiDPI(c){if(!c._w0){c._w0=c.width;c._h0=c.height;}var r=window.devicePixelRatio||1,w=c.clientWidth||c._w0,h=c._h0*w/c._w0;
+  c.width=Math.round(w*r);c.height=Math.round(h*r);var x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);return {ctx:x,w:w,h:h};}
+function randn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+</script>
+
+<script>
+(function(){
+  var cv=document.getElementById('cv'),c=cv.getContext('2d');
+  function draw(){
+    var W=cv.clientWidth||680,H=260;cv.width=W;cv.height=H;
+    var L=60,R=W-60,T=14,B=H-40;
+    function X(g){return L+g/1.2*(R-L);} function Y1(v){return B-v/2.2*(B-T);} function Y2(v){return B-v/55*(B-T);}
+    c.clearRect(0,0,W,H);c.font='12px sans-serif';c.strokeStyle='#888';c.beginPath();c.moveTo(L,T);c.lineTo(L,B);c.lineTo(R,B);c.lineTo(R,T);c.stroke();
+    c.fillStyle='#555';c.textAlign='center';[0,0.2,0.4,0.6,0.8,1.0,1.2].forEach(function(g){c.fillText(g.toFixed(1),X(g),B+16);});c.fillText('γ（負荷が物差しを伸ばす割合）',(L+R)/2,B+32);
+    c.textAlign='right';c.fillStyle='#3a6fb0';[0,0.5,1,1.5,2].forEach(function(v){c.fillText(v+'″',L-6,Y1(v)+4);});
+    c.textAlign='left';c.fillStyle='#c0603a';[0,10,20,30,40,50].forEach(function(v){c.fillText(v+'″',R+6,Y2(v)+4);});
+    c.strokeStyle='#3a6fb0';c.lineWidth=2;c.beginPath();c.moveTo(X(0),Y1(0.8755));c.lineTo(X(1.2),Y1(2.2*1.751/2));c.stroke();
+    c.strokeStyle='#c0603a';c.beginPath();c.moveTo(X(0),Y2(42.98/3));c.lineTo(X(1.2),Y2((1+2.4)/3*42.98));c.stroke();
+    c.strokeStyle='#999';c.setLineDash([5,4]);c.beginPath();c.moveTo(X(1),T);c.lineTo(X(1),B);c.stroke();c.setLineDash([]);
+    c.fillStyle='#777';c.textAlign='left';c.fillText('観測 γ = 1',X(1)+4,T+12);
+    c.fillStyle='#3a6fb0';c.fillText('光の曲がり',X(0.05),Y1(1.05));
+    c.fillStyle='#c0603a';c.fillText('水星の近日点',X(0.45),Y2(19));
+  }
+  window.addEventListener('resize',draw);draw();
+})();
+</script>
+
+</body>
+</html>
