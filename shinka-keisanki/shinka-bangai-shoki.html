@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>宇宙の計算機の初期値 ── インフレーションのゆらぎを、モード方程式から解く ｜ 進化は計算機 番外編 83</title>
+<script>
+  window.MathJax = { tex:{inlineMath:[['\\(','\\)']],displayMath:[['$$','$$']]}, svg:{fontCache:'global'} };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" id="MathJax-script"></script>
+<style>
+  :root{
+    --ink:#16211a; --ink-soft:#4a5a4f;
+    --paper:#f1f6ef; --paper-edge:#d6e4d2;   /* 緑の紙：進化・集団 */
+    --side:#2f5a3c; --side-bg:#e5efe2;
+    --warn:#8a4b2f;
+    --calc:#2a6a45; --calc-bg:#e5efe2;
+    --rule:#cfe0ca; --hair:#a9c9a2;
+    --acc:#2f8a55;
+    --grid:#dbe9d6;
+    --c1:#c0603a; --c2:#2f6fb0; --c3:#2f8a55; --c4:#8a5cb0;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0;background:var(--paper-edge);color:var(--ink);
+    font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho",'Noto Serif JP',serif;
+    line-height:1.92;font-size:17px;letter-spacing:.01em;}
+  .sheet{max-width:770px;margin:32px auto;background:var(--paper);
+    padding:64px 70px 90px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 20px 60px rgba(0,0,0,.10);
+    border:1px solid var(--paper-edge);}
+  .sans,.series,.eyebrow,.byline,h2 .n,.aside,.caveat,.calc .tag,.fig .cap,.controls,.readout,.legend,table.dt,.keybox .lbl,.prob .lbl,details,.nav a,.foot,.hint,.btn{
+    font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",'Noto Sans JP',sans-serif;}
+  .series{font-size:12px;letter-spacing:.3em;color:var(--acc);margin:0 0 6px;font-weight:700;
+    display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;}
+  .series .ep{color:var(--ink-soft);letter-spacing:.14em;font-weight:600;font-size:11.5px;}
+  .eyebrow{font-size:12px;letter-spacing:.16em;color:var(--side);margin:0 0 22px;font-weight:600;}
+  h1{font-size:34px;line-height:1.3;margin:0 0 8px;font-weight:600;letter-spacing:.02em;}
+  h1 .sub{display:block;font-size:18px;color:var(--ink-soft);font-weight:400;margin-top:14px;letter-spacing:.05em;line-height:1.7;}
+  .byline{font-size:12.5px;color:var(--ink-soft);letter-spacing:.06em;margin-top:26px;padding-top:18px;
+    border-top:2px solid var(--ink);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+  h2{font-size:23px;font-weight:600;margin:54px 0 4px;letter-spacing:.03em;line-height:1.42;}
+  h2 .n{color:var(--acc);font-size:13.5px;letter-spacing:.12em;display:block;margin-bottom:3px;font-weight:600;}
+  h3{font-size:17px;font-weight:600;margin:28px 0 2px;letter-spacing:.02em;}
+  p{margin:15px 0;}
+  .lead{font-size:19px;line-height:1.85;}
+  em{font-style:normal;background:linear-gradient(transparent 62%, #c5e2bf 62%);padding:0 .05em;}
+  strong{font-weight:600;}
+  .aside{margin:24px 0;background:var(--side-bg);border-left:3px solid var(--side);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#1f3a28;}
+  .aside .tag,.caveat .tag,.calc .tag{display:block;font-size:11px;letter-spacing:.2em;font-weight:700;margin-bottom:7px;}
+  .aside .tag{color:var(--side);}
+  .caveat{margin:24px 0;background:#f6ede4;border-left:3px solid var(--warn);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#3f2a1c;}
+  .caveat .tag{color:var(--warn);}
+  .calc{margin:26px 0;background:var(--calc-bg);border:1px solid #c9dfc3;border-left:3px solid var(--calc);padding:18px 24px 8px;border-radius:2px;}
+  .calc .tag{color:var(--calc);}
+  .fig{margin:26px 0;padding:18px 20px 20px;background:#f8fbf7;border:1px solid var(--rule);border-radius:4px;}
+  .fig .cap{font-size:12.5px;color:var(--ink-soft);margin-bottom:10px;letter-spacing:.03em;}
+  .fig canvas{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--grid);border-radius:2px;touch-action:none;}
+  .controls{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:14px;font-size:13px;color:var(--ink-soft);}
+  .controls label{display:flex;flex-direction:column;gap:4px;min-width:220px;flex:1;}
+  .controls .val{color:var(--acc);font-weight:700;}
+  input[type=range]{width:100%;accent-color:var(--acc);}
+  .btn{font-size:13px;color:var(--acc);background:#eef6eb;border:1px solid var(--rule);border-radius:3px;padding:8px 14px;cursor:pointer;font-weight:600;}
+  .btn:hover{background:#e2efdd;}
+  .readout{font-size:13.5px;margin-top:10px;padding:9px 13px;border-radius:3px;font-weight:600;line-height:1.6;background:#e5efe2;color:#245c3a;}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--ink-soft);margin-top:8px;}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .swatch{width:12px;height:12px;border-radius:50%;display:inline-block;}
+  table.dt{width:100%;border-collapse:collapse;margin:22px 0;font-size:13.5px;}
+  table.dt th,table.dt td{border:1px solid var(--rule);padding:9px 12px;text-align:left;line-height:1.6;vertical-align:top;}
+  table.dt th{background:var(--side-bg);color:var(--side);font-weight:700;letter-spacing:.04em;font-size:12.5px;}
+  table.dt td .g{color:var(--acc);font-weight:700;}
+  .tw{overflow-x:auto;}
+  mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%;}
+  .divider{text-align:center;color:var(--hair);letter-spacing:1em;margin:46px 0;font-size:12px;}
+  .keybox{margin:30px 0;padding:20px 26px;border:1.5px solid var(--ink);background:#fcfefb;border-radius:2px;}
+  .keybox .lbl{font-size:11px;letter-spacing:.2em;color:var(--ink-soft);font-weight:700;margin-bottom:4px;}
+  .prob{margin:30px 0;padding:22px 26px 10px;border:1.5px dashed var(--acc);border-radius:2px;background:#eef6eb;}
+  .prob .lbl{font-size:11px;letter-spacing:.2em;color:var(--acc);font-weight:700;margin-bottom:10px;}
+  .prob ol{margin:0;padding-left:1.3em;} .prob li{margin:10px 0;}
+  details{margin-top:12px;font-size:14px;}
+  summary{cursor:pointer;color:var(--acc);font-weight:600;letter-spacing:.04em;}
+  details[open] summary{margin-bottom:8px;} .ans{color:#1f4f33;line-height:1.75;}
+  .record{margin:52px 0 8px;padding:30px 34px;border:1.5px solid var(--rule);border-radius:2px;background:linear-gradient(180deg,#fcfefb,#e8f1e5);}
+  .record h2{margin-top:0;} .record p:last-child{margin-bottom:0;}
+  .nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 0;}
+  .nav a{font-size:13px;color:var(--acc);text-decoration:none;padding:10px 16px;border:1px solid var(--rule);border-radius:3px;background:#eef6eb;font-weight:600;letter-spacing:.03em;}
+  .nav a:hover{background:#e2efdd;}
+  .foot{margin-top:56px;padding-top:20px;border-top:1px solid var(--rule);font-size:12px;color:var(--ink-soft);line-height:1.7;letter-spacing:.03em;}
+  .hint{max-width:770px;margin:18px auto 0;font-size:12.5px;color:#5a6a5e;text-align:center;letter-spacing:.05em;}
+  .toc a{color:var(--ink);text-decoration:none;display:block;padding:18px 22px;border:1px solid var(--rule);border-radius:3px;background:#fbfdfa;margin:14px 0;}
+  .toc a:hover{background:#eef6eb;}
+  .toc .no{font-size:12px;letter-spacing:.16em;color:var(--acc);font-weight:700;}
+  .toc .tt{font-size:20px;font-weight:600;display:block;margin:2px 0 4px;}
+  .toc .ds{font-size:14px;color:var(--ink-soft);line-height:1.75;display:block;}
+  .toc .hk{font-size:12.5px;color:var(--side);font-weight:700;display:block;margin-top:6px;}
+  @media print{
+    @page{size:A4;margin:18mm 16mm;}
+    body{background:#fff;font-size:11pt;line-height:1.72;}
+    .sheet{box-shadow:none;border:none;margin:0;max-width:none;padding:0;}
+    h1{font-size:24pt;} h1 .sub{font-size:12.5pt;}
+    h2{font-size:15pt;margin-top:24pt;break-after:avoid;}
+    .aside,.caveat,.calc,.keybox,.record,.prob,.fig,table.dt{break-inside:avoid;}
+    .controls,details,.no-print,.nav{display:none;}
+  }
+  @media (max-width:640px){ .sheet{padding:40px 16px 60px;margin:0;} h1{font-size:25px;} body{font-size:16px;} .controls label{min-width:100%;} }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="series"><span>進化は計算機</span><span class="ep">番外編 83 ／ 定数を縛る（11）</span></div>
+  <p class="eyebrow">82 の「最初の 3 分」より前、宇宙の計算機はどんな初期値で始まったか</p>
+  <h1>宇宙の計算機の初期値
+    <span class="sub">インフレーションを起こす場の運動方程式と、量子ゆらぎのモード方程式（ムハノフ–佐々木）を、e-fold 数を時間にして数値で解いた。ゆらぎの傾き n_s と重力波の割合 r は、スローロールの式と 0.002 以内で一致。観測（n_s = 0.9649 ± 0.0042、r < 0.036）に当てると、いちばん簡単な m²φ²（r ≈ 0.13〜0.16）と λφ⁴（r ≈ 0.26〜0.32）は外れ、スタロビンスキー型（r ≈ 0.003〜0.004、n_s ≈ 0.962〜0.968）だけが残った。ゆらぎの大きさ 2.1 × 10⁻⁹ から、エネルギーの規模は約 8 × 10¹⁵ GeV、場の質量は約 3 × 10¹³ GeV と決まる。初期値として必要な情報は、統計を決める 2 つの数（A_s、n_s）だけ。</span>
+  </h1>
+  <div class="byline">
+    <span>道具：背景の方程式（RK4）、モード方程式（リープフロッグ）、スローロール、Lean</span>
+    <span>\(v_k''+\big(k^2-\tfrac{z''}{z}\big)v_k=0,\quad n_s-1=\tfrac{d\ln P}{d\ln k}\)</span>
+  </div>
+
+  <p class="lead">82 では、宇宙が 10 MeV まで冷えたところから計算を始めました。でも、その時点の宇宙は驚くほど一様で、わずか 10 万分の 1 のゆらぎしかありませんでした。このゆらぎが、のちに銀河になります。計算機の初期値は誰が書き込んだのか。いちばん有力な答え、インフレーションを自分で解きます（<code>research/qg57_inflation.py</code>）。</p>
+
+  <h2><span class="n">01</span>引き伸ばされる量子ゆらぎ</h2>
+  <p>場 φ が坂 V(φ) をゆっくり転がるあいだ、宇宙は指数関数的に膨らみます（50〜60 e-fold、つまり 10²² 倍以上）。どの波長のゆらぎも、はじめは地平線のずっと内側で量子の零点振動をしていて、引き伸ばされて地平線の外に出たところで凍結します。凍結した振幅が、のちの温度のむらです。</p>
+  <p>各モードを地平線の 400 倍内側の零点振動から出発させ、地平線の外まで運動方程式を解きました。最初は 1 次の簡単な解き方を使ったため、内側の速い振動で振幅が約 8% ずれ、n_s が ±0.01 ぶれました。2 次のリープフロッグに替えると、スローロールの式と 0.002 以内で一致しました。</p>
+
+  <h2><span class="n">02</span>観測が坂の形を選ぶ</h2>
+  <div class="fig">
+    <div class="cap">図：n_s と r。緑 = 観測が許す範囲。○ N* = 50、● N* = 60（どれもモード方程式の数値解）</div>
+    <canvas id="cv" width="680" height="260"></canvas>
+  </div>
+  <div class="tblwrap"><table>
+    <tr><th>坂の形</th><th>N*</th><th>n_s（数値／式）</th><th>r（数値／式）</th><th>判定</th></tr>
+    <tr><td>m²φ²</td><td>50 / 60</td><td>0.9597 / 0.9604、0.9664 / 0.9669</td><td>0.160 / 0.158、0.133 / 0.132</td><td>外れる（r）</td></tr>
+    <tr><td>λφ⁴</td><td>50 / 60</td><td>0.9400 / 0.9412、0.9488 / 0.9508</td><td>0.317 / 0.314、0.265 / 0.262</td><td>外れる</td></tr>
+    <tr><td><strong>スタロビンスキー</strong></td><td>50 / 60</td><td>0.9616 / 0.9600、0.9678 / 0.9667</td><td>0.0043 / 0.0048、0.0030 / 0.0033</td><td><strong>残る</strong></td></tr>
+  </table></div>
+  <p>m²φ² では、スローロールで r = 4(1 − n_s) という直線に乗るので、n_s ≈ 0.965 なら r ≈ 0.14 になり、上限 0.036 を超えます（Lean の <code>quad_ns</code>、<code>quad_r</code>、<code>quad_line</code>）。スタロビンスキー型は r = 3(1 − n_s)² なので、n_s ≥ 0.95 なら r ≤ 0.0075 と小さく済みます（<code>staro</code>、<code>staro_small</code>）。スタロビンスキー型は、重力の式に曲率の 2 乗の項 R² を足すだけで出てくる、いちばん「部品の少ない」坂です。</p>
+  <p>規格化（A_s = 2.1 × 10⁻⁹）から、坂の高さは V^(1/4) ≈ 8 × 10¹⁵ GeV、場の質量は 2.75 × 10¹³ GeV。66 の大統一の点（2 × 10¹⁶ GeV）の少し下です。</p>
+
+  <h2><span class="n">03</span>初期値は何ビットか</h2>
+  <ul>
+    <li><strong>統計を決める数</strong>：A_s と n_s の 2 つだけ（ゆらぎのガウス性、断熱性、平坦さは、どれも観測と矛盾しない「既定値」）。</li>
+    <li><strong>ゆらぎの具体的な値</strong>：CMB で読める独立なモードは ℓ_max² ≈ 6 × 10⁶ 個、一つあたり数ビットで、合計 ~2 × 10⁷ ビット。量子の測定のようにでたらめに決まった値で、規則からは出ません。</li>
+    <li><strong>始まりの箱の大きさ</strong>：インフレーション中の地平線のエントロピーは、r = 0.01 の例で S = 8π²M²/H² ≈ 8 × 10¹¹。今の宇宙の熱のエントロピー（約 10⁹⁰、超大質量ブラックホールを入れると約 10¹⁰⁴）に比べてとても小さく、そこから計算（膨張と熱化）で増えました。</li>
+    <li><strong>ペンローズの疑問</strong>：ホログラフィーの上限 10¹²³ と比べると、始まりの低いエントロピーは偶然なら確率 10^(−10¹²³)。インフレーションは「なぜ低いエントロピーから始まったか」を、インフレーション自身の始まりへ先送りしているだけだ、という批判は残ります。</li>
+  </ul>
+  <p>計算機として読むと、規則（6 つ）＋ 2 つの数 ＋ 量子のでたらめな値で、銀河の分布まで決まります。76 の「宇宙定数はビット数で割ると桁が合う」と同じく、初期値の小ささも地平線のビット数で測れます。</p>
+
+  <div class="caveat">
+    <span class="tag">正直な線</span>
+    <p style="margin-top:0;">インフレーション（Guth 1981、Linde、Albrecht–Steinhardt、スタロビンスキー 1980、佐藤 1981）と、量子ゆらぎの計算（Mukhanov–Chibisov 1981、ほか）は<strong>既知</strong>です。観測で m²φ² が外れスタロビンスキー型が残ることも、Planck と BICEP/Keck がすでに示しています。新しいのは、モード方程式を自分で解き直したことだけです。</p>
+    <p><strong>限界</strong>：N* を 50〜60 と幅で置きました（本当は再加熱の詳細で決まる）。スタロビンスキーの r が式より約 10% 小さいのは、式が主要項だけだからです。インフレーション自体が起きた証拠はまだ間接的で（原始重力波 r が見つかれば直接）、多宇宙や初期条件の問題は扱っていません。</p>
+    <p style="margin-bottom:0;">Lean で確かめたのは、スローロールの代数（n_s と r の式、m²φ² の r = 4(1 − n_s) が上限を超えること、r = 3(1 − n_s)² の上限）だけです。</p>
+  </div>
+
+  <div class="prob">
+    <div class="lbl">練習問題</div>
+    <p>LiteBIRD などの次の観測で r ≈ 0.003 が見つかったら、坂の高さ V^(1/4) はおよそいくつでしょうか（答え：V = (3π²/2) A_s r M⁴ から、約 7.5 × 10¹⁵ GeV。スタロビンスキー型のど真ん中）。</p>
+  </div>
+
+  <div class="record">
+    <h2 style="border:none;"><span class="n">番外編 83 まとめ</span>初期値は「2 つの数とでたらめな値」</h2>
+    <p>背景とモード方程式を数値で解き、n_s と r はスローロールと 0.002 以内で一致。観測で m²φ²（r ≈ 0.13〜0.16）と λφ⁴ は外れ、スタロビンスキー型（r ≈ 0.003〜0.004）が残る。規格化で V^(1/4) ≈ 8 × 10¹⁵ GeV、質量 2.75 × 10¹³ GeV。初期値の統計は A_s と n_s の 2 数、地平線のエントロピーは ~10¹²。既知の物理の再計算。</p>
+  </div>
+
+  <div class="nav">
+    <a href="shinka-bangai-hatsu3pun.html">← 番外編 82：最初の 3 分の計算</a>
+    <a href="index.html">目次へ</a>
+  </div>
+  <div class="foot">「進化は計算機」番外編 83。計算は research/qg57_inflation.py、Lean は research/lean/Inflation.lean。</div>
+
+
+</div>
+<p class="hint no-print">印刷 / PDF 化：Ctrl+P。図は n_s（横）と r（縦、対数）の平面。緑の帯は観測（n_s の 2σ と r < 0.036）。点は自分でモード方程式を解いた結果（○ N* = 50、● N* = 60）。m²φ² と λφ⁴ は r が大きすぎて外れ、スタロビンスキーだけが残る。</p>
+<script>
+/* 共通：HiDPI canvas */
+function setupHiDPI(c){if(!c._w0){c._w0=c.width;c._h0=c.height;}var r=window.devicePixelRatio||1,w=c.clientWidth||c._w0,h=c._h0*w/c._w0;
+  c.width=Math.round(w*r);c.height=Math.round(h*r);var x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);return {ctx:x,w:w,h:h};}
+function randn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+</script>
+
+<script>
+(function(){
+  var P=[['m²φ²',0.9597,0.1595,0],['m²φ²',0.9664,0.1328,1],['λφ⁴',0.9400,0.3171,0],['λφ⁴',0.9488,0.2647,1],['スタロビンスキー',0.9616,0.0043,0],['スタロビンスキー',0.9678,0.0030,1]];
+  var cv=document.getElementById('cv'),c=cv.getContext('2d');
+  function draw(){
+    var W=cv.clientWidth||680,H=260;cv.width=W;cv.height=H;
+    var L=56,R=W-20,T=14,B=H-40;
+    function X(n){return L+(n-0.935)/(0.98-0.935)*(R-L);} function Y(r){return B-(Math.log10(r)+3)/(Math.log10(0.5)+3)*(B-T);}
+    c.clearRect(0,0,W,H);c.fillStyle='rgba(80,160,90,0.18)';c.fillRect(X(0.9565),Y(0.036),X(0.9733)-X(0.9565),B-Y(0.036));
+    c.font='12px sans-serif';c.strokeStyle='#888';c.beginPath();c.moveTo(L,T);c.lineTo(L,B);c.lineTo(R,B);c.stroke();
+    c.fillStyle='#555';c.textAlign='center';[0.94,0.95,0.96,0.97,0.98].forEach(function(n){c.fillText(n.toFixed(2),X(n),B+16);});c.fillText('n_s',(L+R)/2,B+32);
+    c.textAlign='right';[0.001,0.01,0.1].forEach(function(r){c.fillText(r,L-6,Y(r)+4);});
+    c.strokeStyle='#c0603a';c.setLineDash([4,3]);c.beginPath();c.moveTo(L,Y(0.036));c.lineTo(R,Y(0.036));c.stroke();c.setLineDash([]);
+    c.fillStyle='#c0603a';c.textAlign='left';c.fillText('r < 0.036（BICEP/Keck）',X(0.936),Y(0.036)-6);
+    var col={'m²φ²':'#3a6fb0','λφ⁴':'#8a5bb0','スタロビンスキー':'#2f8a4a'};
+    P.forEach(function(p){c.strokeStyle=col[p[0]];c.fillStyle=col[p[0]];c.lineWidth=2;c.beginPath();c.arc(X(p[1]),Y(p[2]),5,0,7);if(p[3])c.fill();else c.stroke();});
+    c.lineWidth=1;c.textAlign='left';c.fillStyle=col['m²φ²'];c.fillText('m²φ²',X(0.9675),Y(0.15));c.fillStyle=col['λφ⁴'];c.fillText('λφ⁴',X(0.951),Y(0.29));c.fillStyle=col['スタロビンスキー'];c.fillText('スタロビンスキー',X(0.969),Y(0.0036));
+  }
+  window.addEventListener('resize',draw);draw();
+})();
+</script>
+
+</body>
+</html>
