@@ -39,4 +39,40 @@ theorem lepton_odd (nl : ℕ) : Even (doublets 1 nl) ↔ Odd nl := by
   · intro h hl; exact absurd ((Nat.even_add.mp h).mpr hl) (by decide)
   · intro h; exact Nat.even_add.mpr ⟨fun h3 => absurd h3 (by decide), fun hl => absurd hl h⟩
 
+/-! ### 成分 16 個：一重項 (1,1) を二つにした解と、湯川の条件 -/
+
+/-- 進化が見つけた 16 成分の解（符号反転した形）：(3,2)₁ (3̄,1)₋₁ (3̄,1)₋₁ (1,2)₋₃ (1,1)₃ (1,1)₃ -/
+theorem sixteen_ok :
+    su3sq 1 (-1) (-1) = 0 ∧ su2sq 1 (-3) = 0 ∧
+      6 * 1 + 3 * (-1) + 3 * (-1) + 2 * (-3) + 3 + (3 : ℚ) = 0 ∧
+        6 * 1 ^ 3 + 3 * (-1) ^ 3 + 3 * (-1) ^ 3 + 2 * (-3) ^ 3 + 3 ^ 3 + (3 : ℚ) ^ 3 = 0 := by
+  unfold su3sq su2sq; norm_num
+
+/-- 16 成分の解の族（q = 1 に規格化）：u は自由、d = −2 − u、L = −3、一重項 2 − u と 4 + u。
+  四つの量子異常の条件は u によらず恒等的に成り立つ（㊳の Y + ε(B − L) の族、ν_R が電荷 4 + u を持つ） -/
+theorem family16 (u : ℚ) :
+    su3sq 1 u (-2 - u) = 0 ∧ su2sq 1 (-3) = 0 ∧
+      6 * 1 + 3 * u + 3 * (-2 - u) + 2 * (-3) + (2 - u) + (4 + u) = 0 ∧
+        6 * 1 ^ 3 + 3 * u ^ 3 + 3 * (-2 - u) ^ 3 + 2 * (-3) ^ 3 + (2 - u) ^ 3 + (4 + u) ^ 3 = 0 := by
+  unfold su3sq su2sq; refine ⟨by ring, by ring, by ring, by ring⟩
+
+/-- この族では、一つのヒッグス（6Y = H = −1 − u）でクォークとレプトンの湯川がすべて書ける：
+  Q u H、Q d H*、L e₁ H* の電荷の和が 0 -/
+theorem family_yukawa (u : ℚ) :
+    1 + u + (-1 - u) = 0 ∧ 1 + (-2 - u) - (-1 - u) = 0 ∧ -3 + (2 - u) - (-1 - u) = 0 := by
+  refine ⟨by ring, by ring, by ring⟩
+
+/-- 光子の電荷 Q_em = T₃ + 6Y/(2H)（ヒッグスの中性成分が 0 になる規格化）。
+  中性子 udd の電荷は −1/2 + 3/(2H)。中性子が中性 ⇔ H = 3 ⇔ u = −4（標準模型）、
+  そのとき二つ目の一重項の電荷 4 + u は 0（右巻きニュートリノ） -/
+theorem neutron_neutral (u : ℚ) (hH : -1 - u ≠ 0) :
+    -1 / 2 + 3 / (2 * (-1 - u)) = 0 ↔ u = -4 := by
+  constructor
+  · intro h
+    field_simp at h
+    linarith
+  · intro h; subst h; norm_num
+
+theorem nu_R_neutral : (4 : ℚ) + (-4) = 0 := by norm_num
+
 end Minimal
