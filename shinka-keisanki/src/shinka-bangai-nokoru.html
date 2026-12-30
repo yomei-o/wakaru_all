@@ -1,0 +1,89 @@
+<!--title:物質は、なぜ残ったか ── 重いニュートリノの崩壊を、ボルツマン方程式で追う ｜ 進化は計算機 番外編 81|hint:印刷 / PDF 化：Ctrl+P。図は、洗い流しの強さ K に対する効率 κ（作られた非対称のうち、洗い流されずに残る割合）。点は自分の数値解、線は文献の当てはめ式。測定のニュートリノの質量から K ≈ 8 で κ ≈ 0.043。-->
+  <div class="series"><span>進化は計算機</span><span class="ep">番外編 81 ／ 定数を縛る（9）</span></div>
+  <p class="eyebrow">75 の宿題：3 世代のクォークの CP の破れでは、物質の残りに 10 桁足りない</p>
+  <h1>物質は、なぜ残ったか
+    <span class="sub">宇宙の物質と反物質の差は、光子 10 億個あたり陽子 0.6 個（η_B = 6.1 × 10⁻¹⁰）。75 で、クォークの混合の CP の破れでは 10 桁足りないことを見た。候補は、75 のシーソーの重いニュートリノ N₁ が崩壊するときの小さな非対称 ε。作られた非対称の多くは、逆の反応で洗い流される。その割合を、N₁ の数と B−L の数のボルツマン方程式で数値的に解いた。効率 κ は文献の当てはめ式と 1〜7% で一致し、測定のニュートリノの質量から決まる洗い流しの強さ K ≈ 8 では κ = 0.043。観測の η_B を出すには ε ≈ 2 × 10⁻⁶ が要り、ニュートリノの質量で決まる ε の上限（デビッドソン–イバラ）から、最も軽い重いニュートリノは M₁ ≥ 2 × 10¹⁰ GeV（いちばん効率のよい場合でも 9 × 10⁸ GeV）。</span>
+  </h1>
+  <div class="byline">
+    <span>道具：ボルツマン方程式（陰的オイラー）、ベッセル関数の数値積分、Lean</span>
+    <span>\(\tfrac{dN_{BL}}{dz}=-\varepsilon D(N-N^{\rm eq})-W N_{BL}\)</span>
+  </div>
+
+  <p class="lead">私たちが存在するのは、宇宙のはじめに物質が反物質よりほんの少し多かったからです。その差を作る仕組みは、サハロフの三条件（バリオン数が破れる、CP が破れる、平衡から外れる）を満たす必要があります。75 の重いニュートリノが、三つを同時に満たす候補です（<code>research/qg55_lepto.py</code>）。</p>
+
+  <h2><span class="n">01</span>作る・洗い流す・残る</h2>
+  <ol>
+    <li><strong>作る</strong>：重いニュートリノ N₁ がヒッグスとレプトンに崩壊するとき、CP の破れで、レプトンが反レプトンより ε だけ多くできます。</li>
+    <li><strong>洗い流す</strong>：逆の反応（レプトン + ヒッグス → N₁）が、作った非対称を消していきます。強さは K = m̃₁ / 1.08 meV。</li>
+    <li><strong>残る</strong>：宇宙が冷えて逆の反応が止まると、非対称が凍結します。その後、スファレロン（電弱の効果）がレプトンの非対称の一部をバリオン（陽子・中性子）の非対称に変えます。</li>
+  </ol>
+  <p>温度の逆数 z = M₁/T を時計にして、N₁ の数と B−L の数のボルツマン方程式を、硬い方程式に強い陰的な方法で解きました。崩壊と逆崩壊の割合にはベッセル関数 K₁、K₂ が入るので、それも数値積分で作りました。洗い流しは、時間とともに指数関数的に効きます（Lean の <code>washout</code>）。</p>
+
+  <h2><span class="n">02</span>効率</h2>
+  <div class="fig">
+    <div class="cap">図：洗い流しの強さ K と効率 κ（対数）。点 = 自分の数値解、線 = 文献の当てはめ式</div>
+    <canvas id="cv" width="680" height="220"></canvas>
+  </div>
+  <div class="tblwrap"><table>
+    <tr><th>K</th><th>κ（数値解）</th><th>当てはめ式</th></tr>
+    <tr><td>0.1</td><td>0.975</td><td>0.952</td></tr>
+    <tr><td>1</td><td>0.552</td><td>0.591</td></tr>
+    <tr><td>3</td><td>0.174</td><td>0.166</td></tr>
+    <tr><td><strong>8</strong></td><td><strong>0.0425</strong></td><td>0.0428</td></tr>
+    <tr><td>30</td><td>0.0083</td><td>0.0086</td></tr>
+    <tr><td>100</td><td>0.0021</td><td>0.0022</td></tr>
+  </table></div>
+  <p>洗い流しが弱い（K ≪ 1）と作ったものはほぼ全部残り、強いと 1/K くらいしか残りません。測定の太陽ニュートリノの質量差 √Δm²_sol = 8.6 meV を m̃₁ と置くと K ≈ 8 で、<strong>作った非対称の 4% が残ります</strong>。</p>
+
+  <h2><span class="n">03</span>重いニュートリノの重さの下限</h2>
+  <ul>
+    <li>観測の η_B = 6.1 × 10⁻¹⁰ = 0.0096 × 0.75 × κ × ε から、<strong>ε ≈ 2.0 × 10⁻⁶</strong>（<code>need</code>）。</li>
+    <li>デビッドソン–イバラの上限 ε ≤ (3/16π) M₁ m_atm / v²（m_atm = 0.05 eV、v = 174 GeV）から、<strong>M₁ ≥ 2 × 10¹⁰ GeV</strong>（<code>di_bound</code>）。</li>
+    <li>いちばん効率のよい場合（κ ≈ 1）でも M₁ ≥ 9 × 10⁸ GeV（文献の下限 約 4 × 10⁸〜10⁹ GeV）。</li>
+  </ul>
+  <p>75 のシーソーは、y ≈ 1 なら M ~ 10¹⁵ GeV を指しました。最も軽い N₁ が 10¹⁰ GeV 以上なら、両方と矛盾しません。<strong>軽いニュートリノの質量（75）、物質が残ったこと（81）、大統一のスケール（66）が、10⁹〜10¹⁵ GeV の同じ区間を指しています</strong>。</p>
+  <p>計算機として読むと、宇宙のはじめの計算は、物質と反物質を<strong>ほとんど対称に、ただし 10 億分の 1 だけ偏って</strong>扱いました。その偏りは、重い粒子の崩壊という「平衡から外れた一瞬」にだけ書き込まれ、あとは洗い流しで 96% が消され、残った 4% が私たちです。</p>
+
+  <div class="caveat">
+    <span class="tag">正直な線</span>
+    <p style="margin-top:0;">サハロフの三条件（1967）、レプトジェネシス（福来–柳田 1986）、ボルツマン方程式と効率の当てはめ式（Buchmüller–Di Bari–Plümacher 2005）、デビッドソン–イバラの上限（2002）は、どれも<strong>既知</strong>です。新しいのは、自分の数値解で効率を確かめ、75 と 80 とつないだことだけです。</p>
+    <p><strong>限界</strong>：N₁ だけの、フレーバーを区別しない、熱的な初期値の最も簡単な計算です。散乱（ΔL = 1、ΔL = 2）、フレーバーの効果、N₂・N₃ の寄与、スピンの数の細かい扱いは入れていません。m̃₁ = √Δm²_sol は一つの選び方で、m̃₁ は軽いニュートリノの質量の組み合わせで実際には決まっていません。M₁ がこれほど重いと、超対称があればグラビティーノが作られすぎる問題（10⁹ GeV 前後）とぶつかります。</p>
+    <p style="margin-bottom:0;">レプトジェネシスは、まだ実験で確かめられていません（重いニュートリノは直接作れない）。Lean で確かめたのは、洗い流しで数が減ること、上限から M₁ の下限への言い換え、必要な ε の式だけです。</p>
+  </div>
+
+  <div class="prob">
+    <div class="lbl">練習問題</div>
+    <p>K = 100 だと κ ≈ 0.002。同じ η_B を出すには ε は K = 8 の場合の何倍必要でしょうか（答え：0.0425/0.0021 ≈ 20 倍。M₁ の下限も 20 倍の約 4 × 10¹¹ GeV）。</p>
+  </div>
+
+  <div class="record">
+    <h2 style="border:none;"><span class="n">番外編 81 まとめ</span>重いニュートリノの崩壊の 4% が残り、それが物質になる</h2>
+    <p>N₁ と B−L のボルツマン方程式を解き、効率 κ が文献の当てはめと 1〜7% で一致。K ≈ 8（√Δm²_sol）で κ = 0.043、観測 η_B = 6.1 × 10⁻¹⁰ に ε ≈ 2 × 10⁻⁶、デビッドソン–イバラで M₁ ≥ 2 × 10¹⁰ GeV（最良でも 9 × 10⁸）。軽いニュートリノ・物質の残り・大統一が同じ区間を指す。既知の機構の数値での再現。</p>
+  </div>
+
+  <div class="nav">
+    <a href="shinka-bangai-axion.html">← 番外編 80：θ を自分で 0 に戻す場</a>
+    <a href="index.html">目次へ</a>
+  </div>
+  <div class="foot">「進化は計算機」番外編 81。計算は research/qg55_lepto.py、Lean は research/lean/Lepto.lean。</div>
+
+<!--SCRIPT-->
+<script>
+(function(){
+  var D=[[0.1,0.9749],[1,0.5523],[3,0.1739],[8,0.0425],[10,0.0317],[30,0.0083],[100,0.0021]];
+  function fit(K){var zb=2+4*Math.pow(K,0.13)*Math.exp(-2.5/K);return 2/(zb*K)*(1-Math.exp(-zb*K/2));}
+  var cv=document.getElementById('cv'),c=cv.getContext('2d');
+  function draw(){
+    var W=cv.clientWidth||680,H=220;cv.width=W;cv.height=H;
+    var L=60,R=W-20,T=14,B=H-40;
+    function X(K){return L+(Math.log10(K)+1.2)/(2.2+1.2)*(R-L);} function Y(k){return B-(Math.log10(k)+3)/3.1*(B-T);}
+    c.clearRect(0,0,W,H);c.font='12px sans-serif';c.strokeStyle='#888';c.beginPath();c.moveTo(L,T);c.lineTo(L,B);c.lineTo(R,B);c.stroke();
+    c.fillStyle='#555';c.textAlign='center';[0.1,1,10,100].forEach(function(K){c.fillText(K,X(K),B+16);});c.fillText('洗い流しの強さ K',(L+R)/2,B+32);
+    c.textAlign='right';[0.001,0.01,0.1,1].forEach(function(k){c.fillText(k,L-6,Y(k)+4);});
+    c.strokeStyle='#8a8a8a';c.lineWidth=2;c.beginPath();for(var i=0;i<=200;i++){var K=Math.pow(10,-1.2+3.4*i/200);if(i)c.lineTo(X(K),Y(fit(K)));else c.moveTo(X(K),Y(fit(K)));}c.stroke();
+    D.forEach(function(d){c.fillStyle=d[0]==8?'#c0603a':'#3a6fb0';c.beginPath();c.arc(X(d[0]),Y(d[1]),d[0]==8?6:4.5,0,7);c.fill();});
+    c.fillStyle='#c0603a';c.textAlign='left';c.fillText('測定の ν から K ≈ 8、κ ≈ 0.043',X(8)+10,Y(0.0425)-6);
+  }
+  window.addEventListener('resize',draw);draw();
+})();
+</script>
