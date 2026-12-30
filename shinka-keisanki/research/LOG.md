@@ -405,3 +405,8 @@ L = L0 + aθ²/2、ĝ = (1/Nσ)Σ L(θ+σε_i) ε_i（ベースラインなし�
 - qg8_wgc.py：f=1−2M/r+P²/r²−2γP⁴/r⁶（P=1）。M_ext 0.998987/0.996878/0.988260（γ=0.001/0.003/0.01）、P/M_ext 1.00101/1.00313/1.01188。包絡線 dM_ext/dγ=−P⁴/r_ext⁵ と数値微分が一致。Goon–Penco：−T∂S/∂γ → −1.0840（M−M_ext=1e-8）vs −1.0848、∂S/∂γ>0。局所の谷底は γ/P²<2/135 のみ。
 - WGC.lean：horizon_at_P、outside_positive、slope_at_P（10γ/P³）、charge_exceeds_mass、integrate_out_le、min_decreases。sorry 0、標準公理。
 - 電子：e²/(Gm_e²)=4.17e42、q/m は下限の 2.0e21 倍。
+
+## 49. 種の上限（番外㉚、2026-12-30）
+- qg9_species.py：3D 格子スカラー、球面調和で動径鎖（N=60、l≤6000）。S/R² 0.2936→0.2952（R=5.5→25.5）、フィット κ=0.2952、b=0.002、c=−0.061（Srednicki 0.30）。
+- Species.lean：ent_prod（H(p⊗q)=H(p)+H(q)）、ent_species（N 倍）、species_bound（NκR²Λ² ≤ πR²M² ⇒ Λ² ≤ πM²/(κN)）。sorry 0、標準公理。
+- Λ ≤ 3.26 M_Pl/√N。1 TeV なら N≈1.6e33。κ は格子依存、ゲージ場は境界項あり。
