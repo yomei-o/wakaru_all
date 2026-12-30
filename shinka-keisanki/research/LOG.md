@@ -451,3 +451,7 @@ L = L0 + aθ²/2、ĝ = (1/Nσ)Σ L(θ+σε_i) ε_i（ベースラインなし�
 ## 57. 量子異常と電荷の量子化（番外㊳、2026-12-30）
 - Anomaly.lean：classify（Q≠0 なら L=−3Q、e=6Q、(u,d)=(−4Q,2Q) か (2Q,−4Q)。三次式 = −18Q(u+4Q)(u−2Q) を linear_combination 一行）、sm_solution、third、bl_family（ν_R ありで Y+ε(B−L) が全 ε で成立、ring）、majorana_restores。一発で通った。
 - ㉝の「標準模型だけでは理由がない」は古典の話に限ると修正し、㊳へリンク。
+
+## 58. 3 世代の量子異常と電荷の世代普遍性（番外㊴、2026-12-30）
+- Anomaly3.lean：lmu_ltau、b1_b2（Y+εX が 4 条件を全 ε で満たす、ring）、muon_charge（−1+ε）、weinberg_emu/etau/mutau（ε、−ε、0）、oscillation_forces、e_decouples（[[a,0,0],[0,0,b],[0,b,0]] は e を固有ベクトルに持つ → θ12=θ13=0）、cabibbo（2ε/3）、cabibbo_forces。*ᵥ 記法が通らず Matrix.mulVec に。
+- ㊳の注記を㊴へのリンクに更新。
