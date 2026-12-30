@@ -156,4 +156,90 @@ theorem F_series (t : ℕ) (y : ℝ) (hy0 : 0 ≤ y) (hy1 : y ≤ 1) :
   convert h using 1
   ext n; simp only [P, q]; rw [mul_pow, pow_succ]; field_simp
 
+/-! ### 帯の数え上げから母関数の漸化式へ（自由研究第2回の①②） -/
+
+open ENNReal in
+/-- ① Σ_{b≥0} C(a+b+1, a) z^{b+1} + 1 = 1/(1−z)^{a+1}（負の二項級数）。l = a+1、l' = b+1。 -/
+lemma inner_sum (a : ℕ) (z : ℝ) (hz0 : 0 ≤ z) (hz1 : z < 1) :
+    (∑' b : ℕ, (((a + b + 1).choose a : ℕ) : ℝ≥0∞) * ENNReal.ofReal z ^ (b + 1)) + 1
+      = ENNReal.ofReal ((1 / (1 - z)) ^ (a + 1)) := by
+  have hn : ‖z‖ < 1 := by rw [Real.norm_eq_abs, abs_of_nonneg hz0]; exact hz1
+  have h := hasSum_choose_mul_geometric_of_norm_lt_one (𝕜 := ℝ) a hn
+  have hnn : ∀ n : ℕ, 0 ≤ ((n + a).choose a : ℝ) * z ^ n := fun n => by positivity
+  rw [show (1 / (1 - z)) ^ (a + 1) = 1 / (1 - z) ^ (a + 1) by rw [one_div_pow]]
+  rw [← h.tsum_eq, ENNReal.ofReal_tsum_of_nonneg hnn h.summable]
+  have hshift : (∑' n : ℕ, ENNReal.ofReal (((n + a).choose a : ℕ) * z ^ n))
+      = 1 + ∑' b : ℕ, ENNReal.ofReal ((((b + 1) + a).choose a : ℕ) * z ^ (b + 1)) := by
+    rw [tsum_eq_zero_add' ENNReal.summable]; simp
+  rw [hshift, add_comm]
+  congr 1
+  refine tsum_congr (fun b => ?_)
+  rw [ENNReal.ofReal_mul (by positivity), ENNReal.ofReal_pow hz0, ENNReal.ofReal_natCast]
+  congr 3; ring
+
+open ENNReal in
+/-- 一段の時間発展：v は長さ a+1 の輪の重み。帯の重み C(a+b+1, a) g^{(a+1)+(b+1)} をかけて長さ b+1 へ。 -/
+noncomputable def step (g : ℝ≥0∞) (v : ℕ → ℝ≥0∞) (b : ℕ) : ℝ≥0∞ :=
+  ∑' a : ℕ, v a * (((a + b + 1).choose a : ℕ) : ℝ≥0∞) * g ^ (a + 1 + (b + 1))
+
+open ENNReal in
+noncomputable def Gen (v : ℕ → ℝ≥0∞) (y : ℝ≥0∞) : ℝ≥0∞ := ∑' a : ℕ, v a * y ^ (a + 1)
+
+open ENNReal in
+/-- ② 母関数の漸化式（足し算の形）：F_{t+1}(y) + F_t(g) = F_t(g/(1 − g y))。 -/
+theorem step_gen (v : ℕ → ℝ≥0∞) (g y : ℝ) (hg : 0 ≤ g) (hy : 0 ≤ y) (hgy : g * y < 1) :
+    Gen (step (ENNReal.ofReal g) v) (ENNReal.ofReal y) + Gen v (ENNReal.ofReal g)
+      = Gen v (ENNReal.ofReal (g / (1 - g * y))) := by
+  unfold Gen step
+  have hz0 : 0 ≤ g * y := mul_nonneg hg hy
+  -- 左の第一項：和の順序を入れ替える
+  have e1 : (∑' b : ℕ, (∑' a : ℕ, v a * (((a + b + 1).choose a : ℕ) : ℝ≥0∞)
+        * ENNReal.ofReal g ^ (a + 1 + (b + 1))) * ENNReal.ofReal y ^ (b + 1))
+      = ∑' a : ℕ, v a * ENNReal.ofReal g ^ (a + 1) *
+          ∑' b : ℕ, (((a + b + 1).choose a : ℕ) : ℝ≥0∞) * ENNReal.ofReal (g * y) ^ (b + 1) := by
+    simp_rw [← ENNReal.tsum_mul_right, ← ENNReal.tsum_mul_left]
+    rw [ENNReal.tsum_comm]
+    congr 1; ext a; congr 1; ext b
+    rw [ENNReal.ofReal_mul hg, mul_pow, pow_add]; ring
+  rw [e1, ← ENNReal.tsum_add]
+  congr 1; ext a
+  rw [← mul_add_one, inner_sum a (g * y) hz0 hgy, ← ENNReal.ofReal_pow hg,
+    mul_assoc, ← ENNReal.ofReal_mul (by positivity)]
+  rw [← ENNReal.ofReal_pow (div_nonneg hg (by linarith)), ← mul_pow]
+  congr 3; ring
+
+open ENNReal in
+/-- t 段の重み：一点（長さ 1 の輪）から始めて、臨界点 g = 1/2 の帯を t 回かける。 -/
+noncomputable def v : ℕ → ℕ → ℝ≥0∞
+  | 0 => fun a => if a = 0 then 1 else 0
+  | t + 1 => step (ENNReal.ofReal (1 / 2)) (v t)
+
+lemma F_nonneg (t : ℕ) (y : ℝ) (hy0 : 0 ≤ y) (hy1 : y ≤ 1) : 0 ≤ F t y := by
+  rw [F_closed t y hy1]
+  have : (t : ℝ) * y ≤ t := by nlinarith [Nat.cast_nonneg (α := ℝ) t]
+  apply div_nonneg hy0; apply mul_nonneg (by positivity); linarith
+
+open ENNReal in
+/-- 数え上げと厳密解をつなぐ：帯の数え上げの重みの母関数は、ちょうど F_t。 -/
+theorem Gen_v (t : ℕ) : ∀ y : ℝ, 0 ≤ y → y ≤ 1 →
+    Gen (v t) (ENNReal.ofReal y) = ENNReal.ofReal (F t y) := by
+  induction t with
+  | zero =>
+    intro y hy0 _
+    unfold Gen v
+    rw [tsum_eq_single 0 (fun b hb => by simp [hb])]
+    simp [F]
+  | succ n ih =>
+    intro y hy0 hy1
+    have hgy : (1 / 2 : ℝ) * y < 1 := by linarith
+    have hs := step_gen (v n) (1 / 2) y (by norm_num) hy0 hgy
+    have hM : (1 / 2 : ℝ) / (1 - 1 / 2 * y) = M y := by
+      unfold M; field_simp
+    rw [hM, ih (1 / 2) (by norm_num) (by norm_num), ih (M y)
+      (by unfold M; apply div_nonneg zero_le_one; linarith) (M_le_one hy1)] at hs
+    show Gen (step (ENNReal.ofReal (1 / 2)) (v n)) (ENNReal.ofReal y) = _
+    have hfin : ENNReal.ofReal (F n (1 / 2)) ≠ ⊤ := ENNReal.ofReal_ne_top
+    rw [ENNReal.eq_sub_of_add_eq hfin hs, ← ENNReal.ofReal_sub _ (F_nonneg n _ (by norm_num) (by norm_num))]
+    rfl
+
 end CDT
