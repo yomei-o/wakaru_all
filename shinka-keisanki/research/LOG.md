@@ -570,3 +570,8 @@ L = L0 + aθ²/2、ĝ = (1/Nσ)Σ L(θ+σε_i) ε_i（ベースラインなし�
 - ユーザーの指摘「半分しか曲がらないのはアインシュタイン 1911 と同じミス」を受けて。
 - qg36_gamma.py：光線追跡で γ=0/0.5/1 の曲がり 0.0643/0.0978/0.1322（比 1.52、2.05）。太陽 0.875″/1.751″、水星 (2+2γ−β)/3×42.98 = 14.3″/43.0″。結合 2φE(1+γv²)。
 - Gamma.lean：first_order、coupling、light_double、mercury_gr、mercury_clock。sorry 0、標準公理。
+
+## 80. 虚数は保存量と解像度（番外 61、2026-12-30）
+- qg37_imag.py：e^{−Ht} は t=10 で 1e15。実数 2n 表現で確率のずれ 3.4e-15。位相ずらし 0.3 マスで 6e-15（線形補間 1.2e-2）。止まった粒子の位相は 1 ステップ 0.1。
+- Renou 2021、Chen/Li PRL 128 (2022)、2025 年の反論（Quanta の記事のみ確認）を Web で確認。
+- Imag.lean：phase_norm、rotation_preserves、J_sq、real_exp_not_conserve。sorry 0、標準公理。
