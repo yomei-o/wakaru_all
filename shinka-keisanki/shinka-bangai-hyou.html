@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>重力の場を「表」にすると、半分が直る ── トレースの反転と、引き合わない平行な光 ｜ 進化は計算機 番外編 67</title>
+<script>
+  window.MathJax = { tex:{inlineMath:[['\\(','\\)']],displayMath:[['$$','$$']]}, svg:{fontCache:'global'} };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" id="MathJax-script"></script>
+<style>
+  :root{
+    --ink:#16211a; --ink-soft:#4a5a4f;
+    --paper:#f1f6ef; --paper-edge:#d6e4d2;   /* 緑の紙：進化・集団 */
+    --side:#2f5a3c; --side-bg:#e5efe2;
+    --warn:#8a4b2f;
+    --calc:#2a6a45; --calc-bg:#e5efe2;
+    --rule:#cfe0ca; --hair:#a9c9a2;
+    --acc:#2f8a55;
+    --grid:#dbe9d6;
+    --c1:#c0603a; --c2:#2f6fb0; --c3:#2f8a55; --c4:#8a5cb0;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0;background:var(--paper-edge);color:var(--ink);
+    font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho",'Noto Serif JP',serif;
+    line-height:1.92;font-size:17px;letter-spacing:.01em;}
+  .sheet{max-width:770px;margin:32px auto;background:var(--paper);
+    padding:64px 70px 90px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 20px 60px rgba(0,0,0,.10);
+    border:1px solid var(--paper-edge);}
+  .sans,.series,.eyebrow,.byline,h2 .n,.aside,.caveat,.calc .tag,.fig .cap,.controls,.readout,.legend,table.dt,.keybox .lbl,.prob .lbl,details,.nav a,.foot,.hint,.btn{
+    font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",'Noto Sans JP',sans-serif;}
+  .series{font-size:12px;letter-spacing:.3em;color:var(--acc);margin:0 0 6px;font-weight:700;
+    display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;}
+  .series .ep{color:var(--ink-soft);letter-spacing:.14em;font-weight:600;font-size:11.5px;}
+  .eyebrow{font-size:12px;letter-spacing:.16em;color:var(--side);margin:0 0 22px;font-weight:600;}
+  h1{font-size:34px;line-height:1.3;margin:0 0 8px;font-weight:600;letter-spacing:.02em;}
+  h1 .sub{display:block;font-size:18px;color:var(--ink-soft);font-weight:400;margin-top:14px;letter-spacing:.05em;line-height:1.7;}
+  .byline{font-size:12.5px;color:var(--ink-soft);letter-spacing:.06em;margin-top:26px;padding-top:18px;
+    border-top:2px solid var(--ink);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+  h2{font-size:23px;font-weight:600;margin:54px 0 4px;letter-spacing:.03em;line-height:1.42;}
+  h2 .n{color:var(--acc);font-size:13.5px;letter-spacing:.12em;display:block;margin-bottom:3px;font-weight:600;}
+  h3{font-size:17px;font-weight:600;margin:28px 0 2px;letter-spacing:.02em;}
+  p{margin:15px 0;}
+  .lead{font-size:19px;line-height:1.85;}
+  em{font-style:normal;background:linear-gradient(transparent 62%, #c5e2bf 62%);padding:0 .05em;}
+  strong{font-weight:600;}
+  .aside{margin:24px 0;background:var(--side-bg);border-left:3px solid var(--side);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#1f3a28;}
+  .aside .tag,.caveat .tag,.calc .tag{display:block;font-size:11px;letter-spacing:.2em;font-weight:700;margin-bottom:7px;}
+  .aside .tag{color:var(--side);}
+  .caveat{margin:24px 0;background:#f6ede4;border-left:3px solid var(--warn);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#3f2a1c;}
+  .caveat .tag{color:var(--warn);}
+  .calc{margin:26px 0;background:var(--calc-bg);border:1px solid #c9dfc3;border-left:3px solid var(--calc);padding:18px 24px 8px;border-radius:2px;}
+  .calc .tag{color:var(--calc);}
+  .fig{margin:26px 0;padding:18px 20px 20px;background:#f8fbf7;border:1px solid var(--rule);border-radius:4px;}
+  .fig .cap{font-size:12.5px;color:var(--ink-soft);margin-bottom:10px;letter-spacing:.03em;}
+  .fig canvas{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--grid);border-radius:2px;touch-action:none;}
+  .controls{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:14px;font-size:13px;color:var(--ink-soft);}
+  .controls label{display:flex;flex-direction:column;gap:4px;min-width:220px;flex:1;}
+  .controls .val{color:var(--acc);font-weight:700;}
+  input[type=range]{width:100%;accent-color:var(--acc);}
+  .btn{font-size:13px;color:var(--acc);background:#eef6eb;border:1px solid var(--rule);border-radius:3px;padding:8px 14px;cursor:pointer;font-weight:600;}
+  .btn:hover{background:#e2efdd;}
+  .readout{font-size:13.5px;margin-top:10px;padding:9px 13px;border-radius:3px;font-weight:600;line-height:1.6;background:#e5efe2;color:#245c3a;}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--ink-soft);margin-top:8px;}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .swatch{width:12px;height:12px;border-radius:50%;display:inline-block;}
+  table.dt{width:100%;border-collapse:collapse;margin:22px 0;font-size:13.5px;}
+  table.dt th,table.dt td{border:1px solid var(--rule);padding:9px 12px;text-align:left;line-height:1.6;vertical-align:top;}
+  table.dt th{background:var(--side-bg);color:var(--side);font-weight:700;letter-spacing:.04em;font-size:12.5px;}
+  table.dt td .g{color:var(--acc);font-weight:700;}
+  .tw{overflow-x:auto;}
+  mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%;}
+  .divider{text-align:center;color:var(--hair);letter-spacing:1em;margin:46px 0;font-size:12px;}
+  .keybox{margin:30px 0;padding:20px 26px;border:1.5px solid var(--ink);background:#fcfefb;border-radius:2px;}
+  .keybox .lbl{font-size:11px;letter-spacing:.2em;color:var(--ink-soft);font-weight:700;margin-bottom:4px;}
+  .prob{margin:30px 0;padding:22px 26px 10px;border:1.5px dashed var(--acc);border-radius:2px;background:#eef6eb;}
+  .prob .lbl{font-size:11px;letter-spacing:.2em;color:var(--acc);font-weight:700;margin-bottom:10px;}
+  .prob ol{margin:0;padding-left:1.3em;} .prob li{margin:10px 0;}
+  details{margin-top:12px;font-size:14px;}
+  summary{cursor:pointer;color:var(--acc);font-weight:600;letter-spacing:.04em;}
+  details[open] summary{margin-bottom:8px;} .ans{color:#1f4f33;line-height:1.75;}
+  .record{margin:52px 0 8px;padding:30px 34px;border:1.5px solid var(--rule);border-radius:2px;background:linear-gradient(180deg,#fcfefb,#e8f1e5);}
+  .record h2{margin-top:0;} .record p:last-child{margin-bottom:0;}
+  .nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 0;}
+  .nav a{font-size:13px;color:var(--acc);text-decoration:none;padding:10px 16px;border:1px solid var(--rule);border-radius:3px;background:#eef6eb;font-weight:600;letter-spacing:.03em;}
+  .nav a:hover{background:#e2efdd;}
+  .foot{margin-top:56px;padding-top:20px;border-top:1px solid var(--rule);font-size:12px;color:var(--ink-soft);line-height:1.7;letter-spacing:.03em;}
+  .hint{max-width:770px;margin:18px auto 0;font-size:12.5px;color:#5a6a5e;text-align:center;letter-spacing:.05em;}
+  .toc a{color:var(--ink);text-decoration:none;display:block;padding:18px 22px;border:1px solid var(--rule);border-radius:3px;background:#fbfdfa;margin:14px 0;}
+  .toc a:hover{background:#eef6eb;}
+  .toc .no{font-size:12px;letter-spacing:.16em;color:var(--acc);font-weight:700;}
+  .toc .tt{font-size:20px;font-weight:600;display:block;margin:2px 0 4px;}
+  .toc .ds{font-size:14px;color:var(--ink-soft);line-height:1.75;display:block;}
+  .toc .hk{font-size:12.5px;color:var(--side);font-weight:700;display:block;margin-top:6px;}
+  @media print{
+    @page{size:A4;margin:18mm 16mm;}
+    body{background:#fff;font-size:11pt;line-height:1.72;}
+    .sheet{box-shadow:none;border:none;margin:0;max-width:none;padding:0;}
+    h1{font-size:24pt;} h1 .sub{font-size:12.5pt;}
+    h2{font-size:15pt;margin-top:24pt;break-after:avoid;}
+    .aside,.caveat,.calc,.keybox,.record,.prob,.fig,table.dt{break-inside:avoid;}
+    .controls,details,.no-print,.nav{display:none;}
+  }
+  @media (max-width:640px){ .sheet{padding:40px 16px 60px;margin:0;} h1{font-size:25px;} body{font-size:16px;} .controls label{min-width:100%;} }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="series"><span>進化は計算機</span><span class="ep">番外編 67 ／ 四つの力（6）</span></div>
+  <p class="eyebrow">60 の宿題：負荷を「データの流れ」でも数えるには、重力の場を 1 つの数から表にする</p>
+  <h1>重力の場を「表」にすると、半分が直る
+    <span class="sub">59 の計算機は、重力の場を 1 つの数（クロックの遅れ）で持っていたので、光が半分しか曲がらなかった（1911 年のアインシュタイン）。場を 4 × 4 の対称な表 h_{μν} にして、源も「エネルギーとその流れの表」T_{μν} にし、格子のポアソン方程式で解いた。すると、止まった質量（エネルギーだけ、流れなし）が源でも、「トレースの反転」という一手で時計の成分と物差しの成分が自動的に同じ大きさになり、光の曲がりは時計だけの場合のちょうど 2.000 倍になった。γ = 1 は手で入れなくても出る。さらに、光のビームのそばを通る光は、ビームと平行なら 0、直角なら 1、反平行なら 4（止まった質量を 1 として）だけ曲がった。平行に飛ぶ光どうしは引き合わない。</span>
+  </h1>
+  <div class="byline">
+    <span>道具：3 次元格子のポアソン方程式、線形化した一般相対論、Lean</span>
+    <span>\(h_{\mu\nu}=16\pi U\,(T_{\mu\nu}-\tfrac12\eta_{\mu\nu}T)\)</span>
+  </div>
+
+  <p class="lead">60 で、負荷を「計算の量」だけでなく「データの流れ」でも数えれば、光の曲がりが観測どおり 2 倍になることを見ました。それを計算機の規則にするには、重力の場を 1 つの数ではなく、時間と空間の組ごとの値をもつ<strong>表</strong>（2 階の対称テンソル、10 成分）にする必要があります。その表を、物質の表から局所的な方程式で作ってみます（<code>research/qg43_tensor.py</code>）。</p>
+
+  <h2><span class="n">01</span>規則：表から表を作り、トレースを反転する</h2>
+  <ol>
+    <li>物質の表 T_{μν}：止まった物なら T₀₀ = エネルギー密度だけ。光のビームなら、エネルギー・その流れ・流れの流れがすべて同じ大きさ（T_{μν} = ε n_μ n_ν）。</li>
+    <li>各成分を、59 と同じ局所的な方程式（静的ならポアソン方程式）で広げる：h̄_{μν} = 16π U × T_{μν}。U は 97³ の格子で解いた 1/r の形。</li>
+    <li><strong>トレースの反転</strong>：h_{μν} = h̄_{μν} − ½ η_{μν} h̄（η = diag(−1, 1, 1, 1)）。</li>
+    <li>粒子は h_{μν} k^μ k^ν を感じる（k はその粒子の時空の向き）。</li>
+  </ol>
+  <p>3 番目が鍵です。止まった質量では T₀₀ しかないのに、トレースの反転で、時計の成分 h₀₀ と物差しの成分 h_xx = h_yy = h_zz が、<strong>どちらも 25.133 × U と同じ大きさ</strong>になりました（Lean の <code>trace_reverse</code>：どちらも 1/2）。負荷はエネルギーとして入れただけなのに、物差しにも同じだけ流れ込んだわけです。</p>
+
+  <h2><span class="n">02</span>光の曲がりが、ちょうど 2 倍になる</h2>
+  <div class="tblwrap"><table>
+    <tr><th>場の持ち方</th><th>光の曲がり（格子の単位）</th><th>比</th></tr>
+    <tr><td>時計の成分 h₀₀ だけ（59・1911 年）</td><td>0.1586</td><td>1</td></tr>
+    <tr><td>表の全部（トレースの反転あり）</td><td>0.3173</td><td><strong>2.000</strong></td></tr>
+    <tr><td>トレースだけ（スカラー、ノルドシュトローム）</td><td>0</td><td>0</td></tr>
+  </table></div>
+  <p>ゆっくり動く物は h₀₀ だけを感じるので、落下は 58・59 と同じです。光は時計と物差しの両方を感じて、2 倍曲がります。57・60 で「γ = 1 は手で入れた」と書いた部分が、表にしてトレースを反転するだけで<strong>自動的に</strong>出ました。トレースだけを使うスカラーの重力では、光には η_{μν}k^μk^ν = 0 しか効かず、まったく曲がりません（<code>null</code>）。</p>
+
+  <h2><span class="n">03</span>光は、光を曲げるか</h2>
+  <p>表にすると、止まった質量だけでなく、<strong>光そのものも重力の源</strong>になります。光のビーム（エネルギー ε）のそばに試しの光を通しました。</p>
+  <div class="fig">
+    <div class="cap">図：光のビームによる試しの光の曲がり（同じエネルギーの止まった質量を 1 とする）</div>
+    <canvas id="cv" width="680" height="200"></canvas>
+  </div>
+  <div class="tblwrap"><table>
+    <tr><th>ビームの向き（試しの光に対して）</th><th>曲がり（数値）</th><th>(1 − n̂·m̂)²</th></tr>
+    <tr><td>平行</td><td>0.000</td><td>0</td></tr>
+    <tr><td>直角</td><td>1.000</td><td>1</td></tr>
+    <tr><td>反平行（正面から）</td><td>4.000</td><td>4</td></tr>
+  </table></div>
+  <p>結合は (n·k)² = (1 − n̂·m̂)² で決まります（<code>beam</code>、<code>parallel</code>、<code>antiparallel</code>）。<strong>同じ向きに飛ぶ光どうしは、互いにまったく引き合わない</strong>（トールマン、エーレンフェスト、ポドルスキー 1931）。正面から向かい合う光は、同じエネルギーの止まった物の 4 倍強く引き合います。計算機の言葉では、同じ向きのデータの流れどうしは「お互いに止まって見える」ので負荷になりません。負荷になるのは、相手から見たときの流れの速さの 2 乗です。</p>
+
+  <h2><span class="n">04</span>まだ足りないもの</h2>
+  <p>この回の規則で、1915 年の一般相対論の「弱い場」の部分（光の曲がり、シャピロの遅れ、落下、重力波が光速で伝わること）がそろいました。足りないのは、<strong>重力の場そのものもエネルギーをもち、それがまた重力の源になる</strong>（非線形さ、60 の β）部分です。水星の近日点の 43 秒角のうち、β の分はここにあたります。これを足していくと一般相対論そのものになることが知られています（Feynman、Deser の「スピン 2 から一般相対論へ」）。</p>
+
+  <div class="caveat">
+    <span class="tag">正直な線</span>
+    <p style="margin-top:0;">線形化した一般相対論、トレースの反転、スカラー重力が光を曲げないこと、平行な光が引き合わないこと（Tolman・Ehrenfest・Podolsky 1931）は、どれも<strong>既知</strong>です。新しいのは、60 の宿題を格子の計算機の規則として組んで、γ = 1 が手で入れずに出ることを確かめたことだけです。</p>
+    <p><strong>限界</strong>：静的なポアソン方程式で解いたので、ビームは「定常に流れ続ける光の流れ」として扱っています（短いパルスなら時間の遅れの効果が入る）。曲がりは直線に沿った積分（弱い場、1 次）で、非線形な部分は入っていません。格子の U はディリクレ境界で、比は境界によらず 2.000 と 4.000 です。</p>
+    <p style="margin-bottom:0;">Lean で確かめたのは、トレースの反転で時計と物差しの成分が等しくなること、光で η_{μν}k^μk^ν = 0、ビームの結合 (1 − n̂·m̂)² の値、2 倍の算数だけです。</p>
+  </div>
+
+  <div class="prob">
+    <div class="lbl">練習問題</div>
+    <p>ビームが試しの光と 60° をなすとき、曲がりは止まった質量の何倍でしょうか（答え：(1 − cos 60°)² = 1/4）。</p>
+  </div>
+
+  <div class="record">
+    <h2 style="border:none;"><span class="n">番外編 67 まとめ</span>場を表にしてトレースを反転すると、γ = 1 が自動的に出る</h2>
+    <p>重力の場を 4 × 4 の対称な表にし、物質の表から格子のポアソン方程式で作ってトレースを反転すると、エネルギーだけの源でも時計と物差しの成分が同じ大きさ（25.133 U）になり、光の曲がりは時計だけの 2.000 倍。スカラーでは 0。光も源になり、平行な光は引き合わず（0）、直角 1、反平行 4。弱い場の一般相対論がそろい、残りは場自身が源になる非線形さ。既知の物理の格子での再現。</p>
+  </div>
+
+  <div class="nav">
+    <a href="shinka-bangai-deau.html">← 番外編 66：四つの換算表の強さは、どこで出会うか</a>
+    <a href="index.html">目次へ</a>
+  </div>
+  <div class="foot">「進化は計算機」番外編 67。計算は research/qg43_tensor.py、Lean は research/lean/Tensor.lean。</div>
+
+
+</div>
+<p class="hint no-print">印刷 / PDF 化：Ctrl+P。図は、光のビームのそばを通る試しの光の曲がりを、止まった質量（同じエネルギー）の場合を 1 として描いたもの。ビームが平行なら 0、直角なら 1、正面から向かい合う（反平行）なら 4。</p>
+<script>
+/* 共通：HiDPI canvas */
+function setupHiDPI(c){if(!c._w0){c._w0=c.width;c._h0=c.height;}var r=window.devicePixelRatio||1,w=c.clientWidth||c._w0,h=c._h0*w/c._w0;
+  c.width=Math.round(w*r);c.height=Math.round(h*r);var x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);return {ctx:x,w:w,h:h};}
+function randn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+</script>
+
+<script>
+(function(){
+  var cv=document.getElementById('cv'),c=cv.getContext('2d');
+  function draw(){
+    var W=cv.clientWidth||680,H=200;cv.width=W;cv.height=H;
+    var L=56,R=W-20,T=14,B=H-40;
+    function X(d){return L+d/180*(R-L);} function Y(v){return B-v/4.4*(B-T);}
+    c.clearRect(0,0,W,H);c.font='12px sans-serif';c.strokeStyle='#888';c.beginPath();c.moveTo(L,T);c.lineTo(L,B);c.lineTo(R,B);c.stroke();
+    c.fillStyle='#555';c.textAlign='center';[0,45,90,135,180].forEach(function(d){c.fillText(d+'°',X(d),B+16);});c.fillText('ビームと試しの光の向きの角度（0° = 平行、180° = 反平行）',(L+R)/2,B+32);
+    c.textAlign='right';[0,1,2,3,4].forEach(function(v){c.fillText(v,L-6,Y(v)+4);});
+    c.strokeStyle='#3a6fb0';c.lineWidth=2;c.beginPath();for(var i=0;i<=180;i++){var v=Math.pow(1-Math.cos(i*Math.PI/180),2);if(i)c.lineTo(X(i),Y(v));else c.moveTo(X(i),Y(v));}c.stroke();
+    c.fillStyle='#c0603a';[[0,0],[90,1],[180,4]].forEach(function(p){c.beginPath();c.arc(X(p[0]),Y(p[1]),5,0,7);c.fill();});
+    c.fillStyle='#777';c.textAlign='left';c.fillText('止まった質量 = 1',X(100),Y(1)+16);
+  }
+  window.addEventListener('resize',draw);draw();
+})();
+</script>
+
+</body>
+</html>
