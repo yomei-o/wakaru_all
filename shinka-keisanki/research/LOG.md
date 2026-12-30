@@ -422,3 +422,8 @@ L = L0 + aθ²/2、ĝ = (1/Nσ)Σ L(θ+σε_i) ε_i（ベースラインなし�
 - qg11_cfunc.py：質量ゼロ c = 1.000（r=25–100）、大 r で 0.96（Lc=8192 セルの有限サイズ）。m=0.03：0.952→0（r≈1/m で抜ける）。3 種 (0.003,0.03,0.3)：2.305→0.011。単調（最大の増え ≤ 7e-11）。
 - CTheorem.lean：c_antitone（離散、中点凹 ⇒ 傾き減少）、c_antitone_cont（ConcaveOn.antitoneOn_deriv）、c_add、c_uv_ge_ir。強劣加法性とブースト区間、中点凹→凹（イェンセン）は未形式化。
 - SSA.lean：古典の強劣加法性 H(XYZ)+H(Y) ≤ H(XY)+H(YZ) を log x ≤ x−1 で（一発で通った）。量子版（Lieb–Ruskai）は未形式化。㉜に反映。
+
+## 52. 統一理論の帰結（番外㉝、2026-12-30）
+- qg12_monopole.py：sin²θ_W(GUT)=3/8 から 1 ループで予言 SM 0.2076（M_GUT 6.8e14）、MSSM 0.2309（2.2e16、α_GUT 1/24.3）、測定 0.23122。統一点で戻すと 0.3750（検算）。
+- 単極子 M≈M_X/α≈4.9e17 GeV、r_s/芯 = 1.3e-4。条件 M_X ≤ √(α/2) M_Pl = 1.75e18（＝㉛の g M_Pl 換算と一致）。ディラック g²/4π = 1/(4α) = 34.26。
+- Unify.lean 追加：charge_quantization、weinberg_gut、dirac_strength、monopole_not_bh。

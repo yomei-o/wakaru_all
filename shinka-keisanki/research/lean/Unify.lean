@@ -34,4 +34,40 @@ theorem B_test (B : ℝ) (h1 : 0.715 ≤ B) (h2 : B ≤ 0.720) :
   · rw [abs_lt]; constructor <;> norm_num <;> linarith
   · rw [lt_abs]; left; norm_num; linarith
 
+/-! ### 統一理論の帰結（番外編㉝） -/
+
+/-- 電荷の量子化：SU(5) の 5̄ の電荷の和は 0（生成子は跡がゼロ）。d̄ が三色、e、ν なら、
+    3 q_d̄ + q_e + q_ν = 0、q_ν = 0 ⇒ q_d̄ = −q_e/3。 -/
+theorem charge_quantization (qd qe qν : ℚ) (htr : 3 * qd + qe + qν = 0) (hν : qν = 0) :
+    qd = -qe / 3 := by
+  subst hν; linarith
+
+/-- 統一点のワインバーグ角：5̄ の上で Σ T₃² / Σ Q² = 3/8。
+    T₃ = (0,0,0,1/2,−1/2)、Q = (1/3,1/3,1/3,−1,0)。 -/
+theorem weinberg_gut :
+    ((0:ℚ)^2 + 0^2 + 0^2 + (1/2)^2 + (-1/2)^2) / ((1/3)^2 + (1/3)^2 + (1/3)^2 + (-1)^2 + 0^2)
+      = 3 / 8 := by norm_num
+
+/-- ディラックの量子化 e g = 2π の最小の磁荷では g²/4π = 1/(4α)（α = e²/4π）。 -/
+theorem dirac_strength (e : ℝ) (he : 0 < e) :
+    (2 * Real.pi / e) ^ 2 / (4 * Real.pi) = 1 / (4 * (e ^ 2 / (4 * Real.pi))) := by
+  have := Real.pi_pos; field_simp; ring
+
+/-- 単極子がブラックホールにならない：質量 M = M_X/α、芯の半径 1/M_X、2 G M ≤ 1/M_X
+    （G = 1/M_Pl²）⇔ M_X² ≤ (α/2) M_Pl²。磁荷版の弱い重力予想 Λ ≲ g M_Pl の形。 -/
+theorem monopole_not_bh (MX α Mpl : ℝ) (hX : 0 < MX) (hα : 0 < α) (hP : 0 < Mpl) :
+    2 * (MX / α) / Mpl ^ 2 ≤ 1 / MX ↔ MX ^ 2 ≤ α / 2 * Mpl ^ 2 := by
+  rw [div_le_div_iff₀ (by positivity) hX]
+  constructor
+  · intro h
+    have : 2 * MX * MX ≤ α * Mpl ^ 2 := by
+      have h' : 2 * (MX / α) * MX ≤ Mpl ^ 2 := by linarith
+      rw [show 2 * (MX / α) * MX = 2 * MX ^ 2 / α by ring, div_le_iff₀ hα] at h'
+      nlinarith
+    nlinarith
+  · intro h
+    have : 2 * (MX / α) * MX ≤ Mpl ^ 2 := by
+      rw [show 2 * (MX / α) * MX = 2 * MX ^ 2 / α by ring, div_le_iff₀ hα]; nlinarith
+    linarith
+
 end Unify
