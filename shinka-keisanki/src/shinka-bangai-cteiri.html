@@ -1,0 +1,98 @@
+<!--title:粗く見るほど、場の数は減る ── もつれで数える c 定理 ｜ 進化は計算機 番外編㉜|hint:印刷 / PDF 化：Ctrl+P。図は、区間の長さ r（対数）に対して c 関数 c(r) = 3r dS/dr を描いたものです。質量のない場では 1 のまま、質量のある場は r ≈ 1/m を越えると抜けていきます。-->
+  <div class="series"><span>進化は計算機</span><span class="ep">番外編 ㉜ ／ 重力と他の力（4）</span></div>
+  <p class="eyebrow">番外編㉚の「場の数 N」と㉛の「力の強さの走り」をつなぐ</p>
+  <h1>粗く見るほど、場の数は減る
+    <span class="sub">㉚の種の上限は、場の種類の数 N を数えた。でも「いくつの場があるか」は、どの長さで見るかで変わる。重い場は遠くから見ると見えなくなるからだ。<br>区間のもつれのエントロピー S(r) から作る c(r) = 3r dS/dr は、細かいところでは場の数を数え、粗く見るほど単調に減る（c 定理）。格子のフェルミオンで確かめ、強劣加法性からの単調性を Lean で証明した。</span>
+  </h1>
+  <div class="byline">
+    <span>道具：番外編⑳㉚のもつれの計算（一次元の格子フェルミオン）、Lean</span>
+    <span>フック式：\(\displaystyle S(r)+S(R)\le2S(\sqrt{rR})\;\Rightarrow\;\frac{dc}{d\ln r}\le0\)</span>
+  </div>
+
+  <p class="lead">番外編㉛で、力の強さはエネルギーとともに走り、その傾き b は「そのエネルギーでどんな粒子が見えているか」で決まると書きました。番外編㉚の種の上限も、切断 Λ までに見えている場の数 N を使いました。では、見えている場の数そのものは、見る長さとともにどう変わるのか。二次元の場の理論では、これに定理があります。<a href="../wakaru-kurikomi/wakaru-kurikomi-bangai-jouhou.html">「わかる繰り込み」番外編④</a>で紹介した、Casini と Huerta による c 定理の情報の言葉での証明です。</p>
+
+  <h2><span class="n">01</span>もつれのエントロピーで場を数える</h2>
+  <p>一次元の格子に、質量 m のフェルミオン（ディラック場）を置き、長さ r の区間とその外のもつれのエントロピー S(r) を計算しました（qg11_cfunc.py）。質量ゼロの場では \(S=\tfrac13\ln r+\)定数で、その係数から</p>
+  $$c(r)=3\,r\,\frac{dS}{dr}$$
+  <p>を作ると、質量ゼロのフェルミオン 1 種で c = 1 になります（中心電荷）。番外編㉚と同じく、独立な場ならエントロピーは足し算なので、<strong>c は見えている場の数を数えます</strong>（Lean の <code>c_add</code>）。</p>
+  <div class="tw"><table class="dt">
+    <tr><th>r</th><th>4.9</th><th>11.8</th><th>24.8</th><th>49.6</th><th>102</th><th>210</th><th>431</th><th>885</th></tr>
+    <tr><td>質量ゼロ 1 種</td><td>1.006</td><td>1.001</td><td>1.000</td><td>1.000</td><td>1.000</td><td>0.999</td><td>0.998</td><td>0.990</td></tr>
+    <tr><td>m = 0.03 の 1 種</td><td>0.952</td><td>0.834</td><td>0.627</td><td>0.344</td><td>0.089</td><td>0.005</td><td>0.000</td><td>0.000</td></tr>
+    <tr><td>m = 0.003, 0.03, 0.3 の 3 種</td><td>2.305</td><td>1.887</td><td>1.609</td><td>1.290</td><td>0.950</td><td>0.690</td><td>0.405</td><td>0.128</td></tr>
+  </table></div>
+  <p>質量のある場は、r が 1/m（ここでは約 33）を越えたあたりで抜けていき、c は 0 に落ちます。3 種あれば、細かいところでは 3 に近く、重い順に一つずつ抜けて 0 へ下がります（最も重い m = 0.3 は r ≈ 3 で抜け始めるので、表の最初の列ですでに 2.3）。どの曲線も単調に減り、増えた箇所は 3 本とも数値誤差（10⁻¹⁰）以下でした。</p>
+  <div class="fig">
+    <div class="cap">図：c(r)。黒が質量ゼロ、青が m = 0.03 の 1 種、緑が 3 種。点線は 1/m の位置</div>
+    <canvas id="cv" width="680" height="280"></canvas>
+  </div>
+  <p>大きな r で質量ゼロの c が 0.96 まで下がっているのは、格子全体の大きさ（16384 点）の影響です。</p>
+
+  <h2><span class="n">02</span>なぜ減るのか：強劣加法性</h2>
+  <p>Casini と Huerta（2004）の議論はこうです。互いにブーストした（時空の中で傾けた）二つの区間 A、B を、和 A ∪ B の長さが R、共通部分 A ∩ B の長さが r、A と B の長さが \(\sqrt{rR}\) になるように取る。量子のエントロピーの強劣加法性 \(S(A\cup B)+S(A\cap B)\le S(A)+S(B)\) と相対論の不変性から</p>
+  $$S(r)+S(R)\le2\,S(\sqrt{rR}).$$
+  <p>u = ln r で書くと「S は中点で凹」。凹な関数の傾き dS/du は減るので、c = 3 dS/du は減ります。Lean で証明したこと（<code>CTheorem.lean</code>、sorry 0、公理は標準の三つ）：</p>
+  <div class="tw"><table class="dt">
+    <tr><th>定理</th><th>内容</th></tr>
+    <tr><td><code>c_antitone</code></td><td>等比の半径の列で \(S_k+S_{k+2}\le2S_{k+1}\) なら、\(c_k=S_{k+1}-S_k\) は単調に減る</td></tr>
+    <tr><td><code>c_antitone_cont</code></td><td>S が u = ln r について凹で微分可能なら、c(u) = S′(u) は単調に減る</td></tr>
+    <tr><td><code>c_uv_ge_ir</code></td><td>細かいところの c は、粗いところの c 以上</td></tr>
+    <tr><td><code>c_add</code></td><td>独立な場の c は足し算</td></tr>
+  </table></div>
+  <p>番外編㉑の「粗くすると相対エントロピーは減る」（データ処理不等式）と同じく、<strong>粗く見ると情報は減る</strong>という向きの不等式です。</p>
+
+  <h2><span class="n">03</span>統一の地図に置くと</h2>
+  <ul>
+    <li><strong>㉛の走り</strong>：力の強さの傾き b が粒子のしきい値で変わるのは、c が場の抜けるところで下がるのと同じ現象を、結合定数の側から見たもの。</li>
+    <li><strong>㉚の種の上限</strong>：数えるべき N は、切断 Λ のところの c（いちばん細かいところの場の数）。c 定理によって、それは低いエネルギーで見える場の数より小さくはならない。<strong>低いエネルギーで見える場だけで、種の上限の下限が決まる</strong>。</li>
+    <li><strong>逆向き</strong>：統一に向かって細かく見ていくと、c は増えていく。統一理論は、低いエネルギーより多くの場を持っていなければならない（GUT の重い粒子、超対称の相棒）。</li>
+  </ul>
+
+  <div class="caveat">
+    <span class="tag">正直な線</span>
+    <p style="margin-top:0;">c 定理（Zamolodchikov 1986）、強劣加法性からの証明（Casini・Huerta 2004）、もつれのエントロピーの \(\tfrac c3\ln r\)（Holzhey・Larsen・Wilczek 1994、Calabrese・Cardy 2004）は、どれも<strong>既知</strong>です。新しいのは、格子で種が抜けていく様子を数値で見せ、中点の凹性から単調性までを Lean に入れて、㉚㉛と並べたことだけです。</p>
+    <p>Lean に入れたのは「中点で凹 ⇒ 傾きが減る」（離散版）と「凹 ⇒ 導関数が減る」（連続版）です。<strong>強劣加法性そのもの、ブーストした区間の取り方、連続な中点凹関数が凹であること</strong>（イェンセンの古典的な結果）は紙の上の既知の事実として使いました。</p>
+    <p style="margin-bottom:0;">c 定理は<strong>二次元</strong>の場の理論の定理です。四次元では「a 定理」（Komargodski・Schwimmer 2011）が対応しますが、もつれのエントロピーから単純に出る形ではありません。㉛の四次元の力の走りとの対応は、同じ現象の別の面だという読みで、四次元の定理を示したわけではありません。</p>
+  </div>
+
+  <div class="prob">
+    <div class="lbl">練習問題</div>
+    <ol>
+      <li>S(r) = (c/3) ln r + s₀ のとき、S(r) + S(R) = 2S(√(rR)) と等号になることを確かめよ。
+        <details><summary>答えを見る</summary><div class="ans">左辺は (c/3)(ln r + ln R) + 2s₀、右辺は 2(c/3)·½ ln(rR) + 2s₀。等しい。質量のない場は中点凹の境目にいる。</div></details></li>
+      <li>独立な 3 種の質量ゼロのフェルミオンでは c はいくつか。
+        <details><summary>答えを見る</summary><div class="ans">エントロピーが足し算なので c = 3。</div></details></li>
+    </ol>
+  </div>
+
+  <div class="record">
+    <h2 style="border:none;"><span class="n">番外編㉜まとめ</span>場の数は、粗く見るほど減る</h2>
+    <p>一次元の格子フェルミオンで c(r) = 3r dS/dr を計算すると、質量ゼロでは 1、質量 m の場は r ≈ 1/m で抜け、3 種なら 2.3 → 0 へ単調に下がった。強劣加法性からの中点凹 S(r) + S(R) ≤ 2S(√(rR)) が単調性を与えることを Lean で証明した（離散版と連続版）。㉚の種の数 N と㉛の力の走りを、同じ「見えている場の数」でつなぐ。二次元の既知の定理で、四次元は a 定理の領分。</p>
+  </div>
+
+  <div class="nav">
+    <a href="shinka-bangai-toitsu.html">← 番外編㉛：三つの力は一点に集まるか</a>
+    <a href="index.html">目次へ</a>
+  </div>
+  <div class="foot">「進化は計算機」番外編㉜。数値は research/qg11_cfunc.py、Lean は research/lean/CTheorem.lean。</div>
+
+<!--SCRIPT-->
+<script>
+(function(){
+  var cv=document.getElementById('cv'),c=cv.getContext('2d');
+  var r=[4.9,6.9,8.9,11.8,15.0,18.8,24.8,30.9,38.7,49.6,63.5,80.5,102.2,130.1,164.8,209.5,266.1,338.5,430.9,548.0,696.1,884.6,1124.9,1429.7,1817.0];
+  var D=[['#3a4a3e',[1.006,1.002,1.001,1.001,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.999,0.999,0.999,0.998,0.996,0.994,0.99,0.984,0.975,0.959]],
+    ['#4a7ab0',[0.952,0.917,0.883,0.834,0.782,0.719,0.627,0.545,0.451,0.344,0.243,0.157,0.089,0.042,0.017,0.005,0.001,0,0,0,0,0,0,0,0]],
+    ['#2f8a55',[2.305,2.125,2.004,1.887,1.798,1.716,1.609,1.518,1.413,1.29,1.167,1.054,0.95,0.856,0.773,0.69,0.603,0.507,0.405,0.303,0.208,0.128,0.068,0.03,0.011]]];
+  function draw(){
+    var W=cv.clientWidth||680,H=280;cv.width=W;cv.height=H;var L=46,R=W-20,T=12,B=H-34;
+    function X(v){return L+(Math.log10(v)-0.6)/(3.3-0.6)*(R-L);}function Y(v){return B-v/2.5*(B-T);}
+    c.clearRect(0,0,W,H);c.font='12px sans-serif';c.strokeStyle='#dde5df';c.fillStyle='#6a7a6e';
+    for(var v=0;v<=2.5;v+=0.5){c.beginPath();c.moveTo(L,Y(v));c.lineTo(R,Y(v));c.stroke();c.fillText(v.toFixed(1),L-28,Y(v)+4);}
+    [5,10,30,100,300,1000].forEach(function(v){c.fillText(v,X(v)-8,B+16);});c.fillText('区間の長さ r',L+(R-L)/2-30,B+30);
+    c.setLineDash([3,3]);c.strokeStyle='#999';[1/0.3,1/0.03,1/0.003].forEach(function(v){c.beginPath();c.moveTo(X(v),T);c.lineTo(X(v),B);c.stroke();});c.setLineDash([]);
+    D.forEach(function(d){c.strokeStyle=d[0];c.lineWidth=2;c.beginPath();d[1].forEach(function(v,i){if(i==0)c.moveTo(X(r[i]),Y(v));else c.lineTo(X(r[i]),Y(v));});c.stroke();});
+  }
+  window.addEventListener('resize',draw);draw();
+})();
+</script>
