@@ -455,3 +455,6 @@ L = L0 + aθ²/2、ĝ = (1/Nσ)Σ L(θ+σε_i) ε_i（ベースラインなし�
 ## 58. 3 世代の量子異常と電荷の世代普遍性（番外㊴、2026-12-30）
 - Anomaly3.lean：lmu_ltau、b1_b2（Y+εX が 4 条件を全 ε で満たす、ring）、muon_charge（−1+ε）、weinberg_emu/etau/mutau（ε、−ε、0）、oscillation_forces、e_decouples（[[a,0,0],[0,0,b],[0,b,0]] は e を固有ベクトルに持つ → θ12=θ13=0）、cabibbo（2ε/3）、cabibbo_forces。*ᵥ 記法が通らず Matrix.mulVec に。
 - ㊳の注記を㊴へのリンクに更新。
+
+## 59. なぜ世代は三つか（番外㊵、2026-12-30）
+- Gen3.lean：anomaly_mult3（n+3k=3(n−k) ⇒ 3∣n）、three_generations（+0<n、3n≤16 ⇒ n=3, k=1、omega）、asymptotic_freedom（11−2n_f/3>0 ⇔ n_f≤16）、sm_bound（n≤8）。一発で通った。
