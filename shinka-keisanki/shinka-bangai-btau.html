@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>b と τ は同じ重さで生まれたか ── 湯川の統一 ｜ 進化は計算機 番外編㉟</title>
+<script>
+  window.MathJax = { tex:{inlineMath:[['\\(','\\)']],displayMath:[['$$','$$']]}, svg:{fontCache:'global'} };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" id="MathJax-script"></script>
+<style>
+  :root{
+    --ink:#16211a; --ink-soft:#4a5a4f;
+    --paper:#f1f6ef; --paper-edge:#d6e4d2;   /* 緑の紙：進化・集団 */
+    --side:#2f5a3c; --side-bg:#e5efe2;
+    --warn:#8a4b2f;
+    --calc:#2a6a45; --calc-bg:#e5efe2;
+    --rule:#cfe0ca; --hair:#a9c9a2;
+    --acc:#2f8a55;
+    --grid:#dbe9d6;
+    --c1:#c0603a; --c2:#2f6fb0; --c3:#2f8a55; --c4:#8a5cb0;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0;background:var(--paper-edge);color:var(--ink);
+    font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho",'Noto Serif JP',serif;
+    line-height:1.92;font-size:17px;letter-spacing:.01em;}
+  .sheet{max-width:770px;margin:32px auto;background:var(--paper);
+    padding:64px 70px 90px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 20px 60px rgba(0,0,0,.10);
+    border:1px solid var(--paper-edge);}
+  .sans,.series,.eyebrow,.byline,h2 .n,.aside,.caveat,.calc .tag,.fig .cap,.controls,.readout,.legend,table.dt,.keybox .lbl,.prob .lbl,details,.nav a,.foot,.hint,.btn{
+    font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",'Noto Sans JP',sans-serif;}
+  .series{font-size:12px;letter-spacing:.3em;color:var(--acc);margin:0 0 6px;font-weight:700;
+    display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;}
+  .series .ep{color:var(--ink-soft);letter-spacing:.14em;font-weight:600;font-size:11.5px;}
+  .eyebrow{font-size:12px;letter-spacing:.16em;color:var(--side);margin:0 0 22px;font-weight:600;}
+  h1{font-size:34px;line-height:1.3;margin:0 0 8px;font-weight:600;letter-spacing:.02em;}
+  h1 .sub{display:block;font-size:18px;color:var(--ink-soft);font-weight:400;margin-top:14px;letter-spacing:.05em;line-height:1.7;}
+  .byline{font-size:12.5px;color:var(--ink-soft);letter-spacing:.06em;margin-top:26px;padding-top:18px;
+    border-top:2px solid var(--ink);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+  h2{font-size:23px;font-weight:600;margin:54px 0 4px;letter-spacing:.03em;line-height:1.42;}
+  h2 .n{color:var(--acc);font-size:13.5px;letter-spacing:.12em;display:block;margin-bottom:3px;font-weight:600;}
+  h3{font-size:17px;font-weight:600;margin:28px 0 2px;letter-spacing:.02em;}
+  p{margin:15px 0;}
+  .lead{font-size:19px;line-height:1.85;}
+  em{font-style:normal;background:linear-gradient(transparent 62%, #c5e2bf 62%);padding:0 .05em;}
+  strong{font-weight:600;}
+  .aside{margin:24px 0;background:var(--side-bg);border-left:3px solid var(--side);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#1f3a28;}
+  .aside .tag,.caveat .tag,.calc .tag{display:block;font-size:11px;letter-spacing:.2em;font-weight:700;margin-bottom:7px;}
+  .aside .tag{color:var(--side);}
+  .caveat{margin:24px 0;background:#f6ede4;border-left:3px solid var(--warn);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#3f2a1c;}
+  .caveat .tag{color:var(--warn);}
+  .calc{margin:26px 0;background:var(--calc-bg);border:1px solid #c9dfc3;border-left:3px solid var(--calc);padding:18px 24px 8px;border-radius:2px;}
+  .calc .tag{color:var(--calc);}
+  .fig{margin:26px 0;padding:18px 20px 20px;background:#f8fbf7;border:1px solid var(--rule);border-radius:4px;}
+  .fig .cap{font-size:12.5px;color:var(--ink-soft);margin-bottom:10px;letter-spacing:.03em;}
+  .fig canvas{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--grid);border-radius:2px;touch-action:none;}
+  .controls{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:14px;font-size:13px;color:var(--ink-soft);}
+  .controls label{display:flex;flex-direction:column;gap:4px;min-width:220px;flex:1;}
+  .controls .val{color:var(--acc);font-weight:700;}
+  input[type=range]{width:100%;accent-color:var(--acc);}
+  .btn{font-size:13px;color:var(--acc);background:#eef6eb;border:1px solid var(--rule);border-radius:3px;padding:8px 14px;cursor:pointer;font-weight:600;}
+  .btn:hover{background:#e2efdd;}
+  .readout{font-size:13.5px;margin-top:10px;padding:9px 13px;border-radius:3px;font-weight:600;line-height:1.6;background:#e5efe2;color:#245c3a;}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--ink-soft);margin-top:8px;}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .swatch{width:12px;height:12px;border-radius:50%;display:inline-block;}
+  table.dt{width:100%;border-collapse:collapse;margin:22px 0;font-size:13.5px;}
+  table.dt th,table.dt td{border:1px solid var(--rule);padding:9px 12px;text-align:left;line-height:1.6;vertical-align:top;}
+  table.dt th{background:var(--side-bg);color:var(--side);font-weight:700;letter-spacing:.04em;font-size:12.5px;}
+  table.dt td .g{color:var(--acc);font-weight:700;}
+  .tw{overflow-x:auto;}
+  mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%;}
+  .divider{text-align:center;color:var(--hair);letter-spacing:1em;margin:46px 0;font-size:12px;}
+  .keybox{margin:30px 0;padding:20px 26px;border:1.5px solid var(--ink);background:#fcfefb;border-radius:2px;}
+  .keybox .lbl{font-size:11px;letter-spacing:.2em;color:var(--ink-soft);font-weight:700;margin-bottom:4px;}
+  .prob{margin:30px 0;padding:22px 26px 10px;border:1.5px dashed var(--acc);border-radius:2px;background:#eef6eb;}
+  .prob .lbl{font-size:11px;letter-spacing:.2em;color:var(--acc);font-weight:700;margin-bottom:10px;}
+  .prob ol{margin:0;padding-left:1.3em;} .prob li{margin:10px 0;}
+  details{margin-top:12px;font-size:14px;}
+  summary{cursor:pointer;color:var(--acc);font-weight:600;letter-spacing:.04em;}
+  details[open] summary{margin-bottom:8px;} .ans{color:#1f4f33;line-height:1.75;}
+  .record{margin:52px 0 8px;padding:30px 34px;border:1.5px solid var(--rule);border-radius:2px;background:linear-gradient(180deg,#fcfefb,#e8f1e5);}
+  .record h2{margin-top:0;} .record p:last-child{margin-bottom:0;}
+  .nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 0;}
+  .nav a{font-size:13px;color:var(--acc);text-decoration:none;padding:10px 16px;border:1px solid var(--rule);border-radius:3px;background:#eef6eb;font-weight:600;letter-spacing:.03em;}
+  .nav a:hover{background:#e2efdd;}
+  .foot{margin-top:56px;padding-top:20px;border-top:1px solid var(--rule);font-size:12px;color:var(--ink-soft);line-height:1.7;letter-spacing:.03em;}
+  .hint{max-width:770px;margin:18px auto 0;font-size:12.5px;color:#5a6a5e;text-align:center;letter-spacing:.05em;}
+  .toc a{color:var(--ink);text-decoration:none;display:block;padding:18px 22px;border:1px solid var(--rule);border-radius:3px;background:#fbfdfa;margin:14px 0;}
+  .toc a:hover{background:#eef6eb;}
+  .toc .no{font-size:12px;letter-spacing:.16em;color:var(--acc);font-weight:700;}
+  .toc .tt{font-size:20px;font-weight:600;display:block;margin:2px 0 4px;}
+  .toc .ds{font-size:14px;color:var(--ink-soft);line-height:1.75;display:block;}
+  .toc .hk{font-size:12.5px;color:var(--side);font-weight:700;display:block;margin-top:6px;}
+  @media print{
+    @page{size:A4;margin:18mm 16mm;}
+    body{background:#fff;font-size:11pt;line-height:1.72;}
+    .sheet{box-shadow:none;border:none;margin:0;max-width:none;padding:0;}
+    h1{font-size:24pt;} h1 .sub{font-size:12.5pt;}
+    h2{font-size:15pt;margin-top:24pt;break-after:avoid;}
+    .aside,.caveat,.calc,.keybox,.record,.prob,.fig,table.dt{break-inside:avoid;}
+    .controls,details,.no-print,.nav{display:none;}
+  }
+  @media (max-width:640px){ .sheet{padding:40px 16px 60px;margin:0;} h1{font-size:25px;} body{font-size:16px;} .controls label{min-width:100%;} }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="series"><span>進化は計算機</span><span class="ep">番外編 ㉟ ／ 重力と他の力（7）</span></div>
+  <p class="eyebrow">番外編㉝の続き：SU(5) は電荷だけでなく、質量の比も予言する</p>
+  <h1>b と τ は同じ重さで生まれたか
+    <span class="sub">SU(5) では b クォークと τ（タウ粒子）が同じ組に入るので、統一点では湯川結合が等しい（m_b = m_τ）はず。低いエネルギーでは m_b/m_τ ≈ 1.64 と違う。1 ループで湯川とゲージを統一点まで走らせると、標準模型では 0.69、超対称でもふつうの tanβ では 0.79〜0.85 にしかならず、1 に届くのは tanβ ≈ 1.77 だけで、大きい側は tanβ ≈ 61 で 0.98 まで近づいたところで計算が壊れた。<br>どちらも、トップか b の湯川が統一点で摂動の限界（発散の寸前）に来るところだった。</span>
+  </h1>
+  <div class="byline">
+    <span>道具：1 ループの繰り込み群（湯川＋ゲージ）、Lean</span>
+    <span>フック式：\(\displaystyle 16\pi^2\frac{d\ln(y_b/y_\tau)}{d\ln\mu}=3y_b^2+y_t^2-y_\tau^2-\tfrac{16}{3}g_3^2+\tfrac43 g_1^2\)（MSSM）</span>
+  </div>
+
+  <p class="lead">番外編㉝で、SU(5) が電荷の 1/3 と sin²θ_W = 3/8 を出すのを見ました。SU(5) はもう一つ、質量についても予言します。b クォーク（の右巻きの反粒子）と τ は同じ 5̄ の組に、左巻きの b と τ も同じ 10 と 5̄ の組に入るので、両者の質量を作る湯川結合は、統一点では一つの数です。</p>
+
+  <h2><span class="n">01</span>計算のしかた</h2>
+  <ul>
+    <li><strong>出発点</strong>：Z 粒子の質量 M_Z での MS-bar 質量の目安 m_t = 170、m_b = 2.86、m_τ = 1.746 GeV（比 1.638）。m_b(m_b) = 4.18 GeV を強い力で M_Z まで走らせた値です。</li>
+    <li><strong>超対称</strong>：ヒッグスが二つあり、その比 tanβ で、湯川は y_t = √2 m_t/(v sinβ)、y_b = √2 m_b/(v cosβ)、y_τ = √2 m_τ/(v cosβ)。tanβ が大きいほど b と τ の湯川が大きく、小さいほどトップの湯川が大きい。</li>
+    <li><strong>走り</strong>：1 ループの湯川（t、b、τ の第 3 世代だけ）とゲージを M_Z から走らせ、α₁ = α₂ の点（2.0 × 10¹⁶ GeV）で比 y_b/y_τ を読む。超対称は M_Z から、しきい値の補正なし（qg14_btau.py）。</li>
+  </ul>
+
+  <h2><span class="n">02</span>結果</h2>
+  <div class="tw"><table class="dt">
+    <tr><th>模型</th><th>tanβ</th><th>統一点の y_b/y_τ</th><th>統一点の y_t</th><th>統一点の y_b</th></tr>
+    <tr><td>標準模型</td><td>──</td><td>0.686（α₁ = α₂ は 1.0 × 10¹³ GeV）</td><td>0.50</td><td>──</td></tr>
+    <tr><td>MSSM</td><td>1.74 以下</td><td colspan="3">トップの湯川が統一点より手前で発散</td></tr>
+    <tr><td>MSSM</td><td>1.76</td><td><strong>1.016</strong></td><td>2.81</td><td>0.014</td></tr>
+    <tr><td>MSSM</td><td>2</td><td>0.882</td><td>1.17</td><td>0.013</td></tr>
+    <tr><td>MSSM</td><td>10</td><td>0.793</td><td>0.55</td><td>0.053</td></tr>
+    <tr><td>MSSM</td><td>50</td><td>0.851</td><td>0.65</td><td>0.46</td></tr>
+    <tr><td>MSSM</td><td>61</td><td><strong>0.978</strong></td><td>0.92</td><td>2.11</td></tr>
+    <tr><td>MSSM</td><td>61.3 以上</td><td colspan="3">b の湯川が統一点より手前で発散</td></tr>
+  </table></div>
+  <div class="fig">
+    <div class="cap">図：統一点での y_b/y_τ（超対称、tanβ は対数目盛）。破線はゲージだけの閉じた式 0.702、実線は SU(5) の予言 1。左右の灰色は湯川が発散する範囲</div>
+    <canvas id="cv" width="680" height="270"></canvas>
+  </div>
+  <ol>
+    <li><strong>標準模型では届かない</strong>：0.69 で、そもそも三つの力が一点に集まらない（㉛）ので、b–τ も合わない。</li>
+    <li><strong>超対称でも、ふつうの tanβ では 2 割足りない</strong>：tanβ = 3〜40 では 0.80 前後です。</li>
+    <li><strong>1 に近づくのは両端だけ</strong>：小さい側は tanβ ≈ 1.77 でちょうど 1 になり、そのときトップの湯川は統一点で 2.5 前後です。大きい側は tanβ = 61 で 0.978（b の湯川が 2 を超える）まで近づき、61.3 では b の湯川が統一点の手前で発散するので、この計算では 1 ちょうどには届きませんでした。どちらも、すぐ外側で湯川が発散します。</li>
+  </ol>
+
+  <h2><span class="n">03</span>なぜ「発散の寸前」なのか：ゲージの分は閉じた式になる</h2>
+  <p>比の対数の走りは、ゲージの項と湯川の項の和です。1 ループのゲージの項は、α⁻¹ が直線であることを使うと積分できます。</p>
+  $$\int_{t_0}^{t_1}\frac{dt}{\alpha^{-1}(t)}=\frac{2\pi}{b}\ln\frac{\alpha^{-1}(t_0)}{\alpha^{-1}(t_1)}\qquad\big(\alpha^{-1}(t)=a-\tfrac{b\,t}{2\pi}\big)$$
+  <p>これは Lean で証明しました（<code>BTau.gauge_integral</code>、微積分の基本定理と log の微分）。ここから、ゲージだけなら</p>
+  $$\frac{y_b}{y_\tau}\Big|_{\rm GUT}=1.638\times\Big(\frac{\alpha_3^{\rm GUT}}{\alpha_3}\Big)^{8/9}\Big(\frac{\alpha_1^{\rm GUT}}{\alpha_1}\Big)^{10/99}=1.638\times e^{-0.848}=0.702 .$$
+  <p>強い力が b だけを重くする（τ は色を持たない）ので、高いエネルギーに行くほど比が下がります。1 に届くには、湯川の項が ln(1/0.702) = 0.354 を稼がなければなりません（<code>BTau.needed_yukawa</code>）。湯川の項 y_t² + 3y_b² − y_τ² は正なので押し上げる向きですが、0.354 も稼ぐには、統一までの長い区間でトップか b の湯川が 1 を超えている必要がある。それが「発散の寸前」の理由です。</p>
+
+  <div class="caveat">
+    <span class="tag">正直な線</span>
+    <p style="margin-top:0;">超対称の SU(5) で b–τ の統一が tanβ の小さい側（トップの湯川の擬固定点）か大きい側（tanβ ≈ m_t/m_b 付近）でしか合わないことは<strong>既知</strong>です（Barger・Berger・Ohmann 1993、Carena・Olechowski・Pokorski・Wagner 1994 など）。新しいのは、自分で走らせて表にし、ゲージの分の閉じた式を Lean に入れたことだけです。</p>
+    <p><strong>結果の数字は強く模型に依存します</strong>。tanβ が大きいときは、超対称の粒子のループが m_b を数十 % 動かす補正（ホール–ラッタッツィ–サリッド）が入り、上の大きい側の解は大きく動きます。tanβ ≈ 1.8 の側は、ヒッグスの質量 125 GeV と（単純な超対称では）合いにくいことも知られています。2 ループ、しきい値、m_t と m_b の誤差、ニュートリノの湯川も入れていません。</p>
+    <p style="margin-bottom:0;">また、第 1・第 2 世代では SU(5) の素朴な予言（m_s = m_μ、m_d = m_e）ははっきり外れることが知られていて、b–τ だけ合っても SU(5) が正しいことにはなりません。</p>
+  </div>
+
+  <div class="prob">
+    <div class="lbl">練習問題</div>
+    <ol>
+      <li>ゲージの指数 8/9 が、MSSM の b₃ = −3 と g₃² の係数 −16/3 から c/(2b) = (−16/3)/(−6) で出ることを確かめよ。
+        <details><summary>答えを見る</summary><div class="ans">d ln R/dt に (1/16π²)(c g²) = c α/(4π) が入り、∫α dt = (2π/b) ln(α⁻¹(t₀)/α⁻¹(t₁)) なので、寄与は (c/2b) ln(α⁻¹(t₀)/α⁻¹(t₁)) = (c/2b) ln(α(t₁)/α(t₀))。c/(2b) = (−16/3)/(−6) = 8/9。</div></details></li>
+      <li>統一点の α₃ が測定値の約 0.35 倍なのに、なぜ (0.35)^(8/9) ≈ 0.39 ではなく e^{−0.848} ≈ 0.43 になるのか。
+        <details><summary>答えを見る</summary><div class="ans">U(1) の項 (α₁^GUT/α₁)^(10/99) = 2.43^0.101 ≈ 1.09 が逆向きに押し上げるから。0.39 × 1.09 ≈ 0.43。</div></details></li>
+    </ol>
+  </div>
+
+  <div class="record">
+    <h2 style="border:none;"><span class="n">番外編㉟まとめ</span>b–τ の統一は、湯川が発散の寸前のときだけ</h2>
+    <p>SU(5) の予言 m_b = m_τ（統一点）を 1 ループで調べた。低いエネルギーの比 1.638 は、強い力のせいで高いエネルギーで下がり、ゲージだけなら 0.702（閉じた式、Lean）。標準模型では 0.686、超対称でも tanβ = 3〜40 では約 0.8。1 に届くのは tanβ ≈ 1.77 だけ、大きい側は tanβ ≈ 61 で 0.98 まで近づいて湯川が発散する。どちらもトップか b の湯川が統一点で発散の寸前。既知の結果で、大きい tanβ の側は超対称のしきい値補正で大きく動く。</p>
+  </div>
+
+  <div class="nav">
+    <a href="shinka-bangai-shikii.html">← 番外編㉞：超対称はどれくらい重ければ、統一と合うか</a>
+    <a href="index.html">目次へ</a>
+  </div>
+  <div class="foot">「進化は計算機」番外編㉟。数値は research/qg14_btau.py、Lean は research/lean/BTau.lean。</div>
+
+
+</div>
+<p class="hint no-print">印刷 / PDF 化：Ctrl+P。図は、超対称の tanβ（対数）に対して、統一点での湯川の比 y_b/y_τ を描いたものです。破線が「ゲージだけ」の閉じた式、実線の水平線が SU(5) の予言 1。</p>
+<script>
+/* 共通：HiDPI canvas */
+function setupHiDPI(c){if(!c._w0){c._w0=c.width;c._h0=c.height;}var r=window.devicePixelRatio||1,w=c.clientWidth||c._w0,h=c._h0*w/c._w0;
+  c.width=Math.round(w*r);c.height=Math.round(h*r);var x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);return {ctx:x,w:w,h:h};}
+function randn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+</script>
+
+<script>
+(function(){
+  var cv=document.getElementById('cv'),c=cv.getContext('2d');
+  var tb=[1.76,1.78,1.8,2,3,5,10,20,30,40,50,55,60,61],R=[1.016,0.985,0.964,0.882,0.816,0.798,0.793,0.796,0.805,0.821,0.851,0.880,0.944,0.978];
+  function draw(){
+    var W=cv.clientWidth||680,H=270;cv.width=W;cv.height=H;var L=50,Rr=W-20,T=12,B=H-34;
+    function X(t){return L+(Math.log10(t)-0.15)/(1.85-0.15)*(Rr-L);}function Y(v){return B-(v-0.65)/(1.05-0.65)*(B-T);}
+    c.clearRect(0,0,W,H);c.font='12px sans-serif';
+    c.fillStyle='rgba(120,120,120,0.15)';c.fillRect(L,T,X(1.75)-L,B-T);c.fillRect(X(61.2),T,Rr-X(61.2),B-T);
+    c.strokeStyle='#dde5df';c.fillStyle='#6a7a6e';
+    for(var v=0.7;v<=1.001;v+=0.1){c.beginPath();c.moveTo(L,Y(v));c.lineTo(Rr,Y(v));c.stroke();c.fillText(v.toFixed(1),L-30,Y(v)+4);}
+    [2,3,5,10,20,50].forEach(function(t){c.fillText(t,X(t)-6,B+16);});c.fillText('tanβ',L+(Rr-L)/2-10,B+30);
+    c.strokeStyle='#2f8a55';c.lineWidth=1.5;c.beginPath();c.moveTo(L,Y(1));c.lineTo(Rr,Y(1));c.stroke();
+    c.setLineDash([5,4]);c.strokeStyle='#4a7ab0';c.beginPath();c.moveTo(L,Y(0.702));c.lineTo(Rr,Y(0.702));c.stroke();c.setLineDash([]);
+    c.strokeStyle='#c0603a';c.lineWidth=2;c.beginPath();tb.forEach(function(t,i){if(i==0)c.moveTo(X(t),Y(R[i]));else c.lineTo(X(t),Y(R[i]));});c.stroke();
+    c.fillStyle='#c0603a';tb.forEach(function(t,i){c.beginPath();c.arc(X(t),Y(R[i]),3,0,7);c.fill();});
+    c.fillStyle='#2f8a55';c.fillText('SU(5) の予言 1',X(6),Y(1)-6);c.fillStyle='#4a7ab0';c.fillText('ゲージだけ 0.702',X(6),Y(0.702)+16);
+    c.fillStyle='#6a7a6e';c.fillText('発散',L+4,T+14);c.fillText('発散',X(61.2)+2,T+14);
+  }
+  window.addEventListener('resize',draw);draw();
+})();
+</script>
+
+</body>
+</html>
