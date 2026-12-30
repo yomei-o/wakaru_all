@@ -173,4 +173,47 @@ theorem gaussian_speed_limit_sel (μ : Measure ℝ) [IsProbabilityMeasure μ] (v
         _ = K := ENNReal.toReal_ofReal (by linarith)
   exact gaussian_speed_limit_of_le_smul μ v hv K hK hle h_int hx
 
+/-- 連続版の (C)：K 個の独立な試し（各 ν）から、可測な規則 J で一つ選ぶと、選ばれた値の分布は K·ν 以下。 -/
+theorem sel_le_smul {K : ℕ} (ν : Measure ℝ) [IsProbabilityMeasure ν]
+    (J : (Fin K → ℝ) → Fin K) (hJ : Measurable J) :
+    (Measure.pi (fun _ : Fin K => ν)).map (fun x => x (J x)) ≤ (K : ℝ≥0∞) • ν := by
+  have hm : Measurable (fun x : Fin K → ℝ => x (J x)) := by
+    have hg : Measurable (fun p : (Fin K → ℝ) × Fin K => p.1 p.2) :=
+      measurable_from_prod_countable_left (fun i => measurable_pi_apply i)
+    exact hg.comp (measurable_id.prodMk hJ)
+  rw [Measure.le_iff]
+  intro s hs
+  rw [Measure.map_apply hm hs, Measure.smul_apply, smul_eq_mul]
+  calc Measure.pi (fun _ : Fin K => ν) ((fun x : Fin K → ℝ => x (J x)) ⁻¹' s)
+      ≤ Measure.pi (fun _ : Fin K => ν) (⋃ i, (fun x : Fin K → ℝ => x i) ⁻¹' s) := by
+        apply measure_mono
+        intro x hx
+        exact Set.mem_iUnion.2 ⟨J x, hx⟩
+    _ ≤ ∑ i, Measure.pi (fun _ : Fin K => ν) ((fun x : Fin K → ℝ => x i) ⁻¹' s) :=
+        measure_iUnion_fintype_le _ _
+    _ = ∑ _i : Fin K, ν s := by
+        congr 1; ext i
+        rw [← Measure.map_apply (measurable_pi_apply i) hs,
+          (measurePreserving_eval (fun _ : Fin K => ν) i).map_eq]
+    _ = K * ν s := by simp
+
+/-- 選択の速度制限・連続版の完成形：N(0,v) からの K 個の独立な試しから、どんな可測な規則で選んでも、
+    選ばれた値の平均は √(2 v log K) を超えない。仮定は K ≥ 1 だけ。 -/
+theorem selection_speed_limit_gauss {K : ℕ} (hK : 1 ≤ K) (v : ℝ≥0) (hv : 0 < v)
+    (J : (Fin K → ℝ) → Fin K) (hJ : Measurable J) :
+    ∫ x, x (J x) ∂(Measure.pi (fun _ : Fin K => gaussianReal 0 v))
+      ≤ Real.sqrt (2 * v * Real.log K) := by
+  have hm : Measurable (fun x : Fin K → ℝ => x (J x)) := by
+    have hg : Measurable (fun p : (Fin K → ℝ) × Fin K => p.1 p.2) :=
+      measurable_from_prod_countable_left (fun i => measurable_pi_apply i)
+    exact hg.comp (measurable_id.prodMk hJ)
+  set μ := (Measure.pi (fun _ : Fin K => gaussianReal 0 v)).map (fun x => x (J x))
+  have hle : μ ≤ ENNReal.ofReal (K : ℝ) • gaussianReal 0 v := by
+    rw [ENNReal.ofReal_natCast]; exact sel_le_smul _ J hJ
+  have hK' : (1 : ℝ) ≤ K := by exact_mod_cast hK
+  have := gaussian_speed_limit_sel μ v hv K hK' hle
+  have hmap : ∫ x, x ∂μ = ∫ x, x (J x) ∂(Measure.pi (fun _ : Fin K => gaussianReal 0 v)) :=
+    integral_map hm.aemeasurable (measurable_id.aestronglyMeasurable)
+  rwa [hmap] at this
+
 end SpeedLimitGauss

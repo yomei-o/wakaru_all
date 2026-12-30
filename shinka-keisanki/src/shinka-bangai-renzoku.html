@@ -62,19 +62,24 @@
   <p>真空のエントロピー S_A は、N を倍にするたびに増え続けます。増える量は \(\tfrac16\ln2=0.1155\) に近づいていて、これは 1+1 次元の場で境界点が一つのときの \(S=\tfrac{c}{6}\ln(\ell/a)\)（c = 1、Calabrese–Cardy）の形です。一方、ΔS と相対エントロピー D は N を増やすと落ち着きます。連続の極限で意味を持つのは、エントロピーそのものではなく、その差と相対エントロピーのほうです。</p>
   <p>ただし、この表の D は N について単調ではありません（0.97 → 0.95 → 0.94）。N の違う格子は、互いに「粗くしたもの」になっていない（ハミルトニアンごと違う）ので、01 の単調性の定理はそのままでは当てはまりません。当てはまるのは、02 のように同じ分布を刻み直す場合だけです。</p>
 
-  <h2><span class="n">04</span>ついでに：ガウス版の速度制限から仮定を外した</h2>
+  <h2><span class="n">04</span>ついでに：連続版の速度制限を、仮定なしで完成させた</h2>
   <p>番外編⑲で Lean 証明したガウス測度の上の速度制限には、「llr と x が積分可能」という二つの仮定が残っていました。選択の条件 μ ≤ K·N(0, v) だけからこの二つが出ることを示し、仮定を消しました（<code>gaussian_speed_limit_sel</code>）。</p>
   <ul>
     <li>x の積分可能性：x は N(0, v) で積分可能で、μ ≤ K·N(0, v) なので μ でも積分可能。</li>
     <li>llr の積分可能性：密度 f = dμ/dN は 0 以上 K 以下なので \(|f\log f|\le K^2+1\) と有界で、確率測度の上の有界関数は積分可能。</li>
   </ul>
-  <p>これで連続版の主張は「ガウスの試しを K 倍した測度で抑えられる選び方なら、平均の移動は \(\sqrt{2v\log K}\) 以下」と、仮定なしで言えるようになりました。</p>
+  <p>さらに、「K 個の独立なガウスの試しから選ぶと μ ≤ K·N(0, v) になる」こと（番外編⑰の <code>sel_dom</code> の連続版）も証明しました（<code>sel_le_smul</code>）。選ばれた値が集合 A に入るなら、どれかの試しが A に入っているので、確率は「各試しが A に入る確率」の和 K·N(0, v)(A) 以下、という和集合の上界です。二つを合わせると、番外編⑰の主張が測度論の上で完成します。</p>
+  <div class="calc">
+    <span class="tag">Lean で形式証明：selection_speed_limit_gauss（仮定は K ≥ 1 だけ）</span>
+    $$x_1,\dots,x_K\ \overset{	ext{独立}}{\sim}\ \mathcal N(0,v),\quad J=J(x_1,\dots,x_K)\ 	ext{は任意の可測な規則}\ \Longrightarrow\ \mathbb E[x_J]\le\sqrt{2v\log K}$$
+  </div>
+  <p>規則 J は結果を全部見てから決めてよく、最大を選んでも、二番目を選んでも、どんな込み入った選び方でもかまいません。K = 1 なら右辺は 0 で、選ばなければ平均は動かない、という当たり前の場合になります。</p>
 
   <div class="caveat">
     <span class="tag">正直な線</span>
     <p style="margin-top:0;">データ処理不等式、log-sum 不等式、荒木の相対エントロピーとその単調性（Uhlmann）、有限部分代数の上限としての定義、1+1 次元のエンタングルメント・エントロピーの対数発散（Holzhey–Larsen–Wilczek、Calabrese–Cardy）は、どれも<strong>既知</strong>です。新しいのは、それを選択の天井 log K と組み合わせて Lean に入れたことと、数値で並べたことだけです。</p>
     <p>Lean で証明したのは<strong>可換な（古典の）場合だけ</strong>です。可換なフォン・ノイマン代数はどれも I 型なので、「H は I 型、H + log Δ は II 型、KL は III 型」という 02 の対応は、<strong>量のふるまいの類比</strong>で、型そのものを作ったわけではありません。本物の III 型（非可換で、トレースのない代数）での荒木の相対エントロピーは、Mathlib にまだ道具がなく、手をつけていません。</p>
-    <p style="margin-bottom:0;">ガウス版の Lean の主張は μ ≤ K·N(0, v) を仮定しています。「K 個の独立なガウスの試しから選ぶと μ ≤ K·N(0, v) になる」ことは、有限版（<code>sel_dom</code>）では証明済みですが、連続版ではまだ形式化していません。03 の格子の結果は 4 つの N での数値で、収束を証明したものではありません。</p>
+    <p style="margin-bottom:0;">連続版の速度制限は、試しが一回の独立なガウスの束で、規則 J が決定的な（可測な）場合です。乱数を使う選び方は、乱数も試しに含めれば同じ形に入りますが、その形式化はしていません。03 の格子の結果は 4 つの N での数値で、収束を証明したものではありません。</p>
   </div>
 
   <div class="prob">
@@ -89,14 +94,14 @@
 
   <div class="record">
     <h2 style="border:none;"><span class="n">番外編㉑まとめ</span>刻んでも残るのは、比べた量だけ</h2>
-    <p>有限の世界で証明した定理を連続に持っていくと、エントロピーは刻むほど発散し、くりこめば有限になるが規約が残る。相対エントロピーは何も引かずに収束し、選択で作った状態なら log K で頭打ちになる ── これを Lean で形式証明し、古典の分布（6 桁で連続値に一致）と場の格子（S は \(\tfrac16\ln2\) ずつ増え、D は落ち着く）で確かめた。「わかる質量」補遺⑧の「III 型で唯一有限なのは相対エントロピー」の、可換な世界での手触りである。ついでにガウス版の速度制限から積分可能性の仮定を消した。</p>
+    <p>有限の世界で証明した定理を連続に持っていくと、エントロピーは刻むほど発散し、くりこめば有限になるが規約が残る。相対エントロピーは何も引かずに収束し、選択で作った状態なら log K で頭打ちになる ── これを Lean で形式証明し、古典の分布（6 桁で連続値に一致）と場の格子（S は \(\tfrac16\ln2\) ずつ増え、D は落ち着く）で確かめた。「わかる質量」補遺⑧の「III 型で唯一有限なのは相対エントロピー」の、可換な世界での手触りである。ついでに、連続版の選択の速度制限を仮定なしで形式証明し、番外編⑰の主張を測度論の上で完成させた。</p>
   </div>
 
   <div class="nav">
     <a href="shinka-bangai-juryoku.html">← 番外編⑳：重力の手前で</a>
     <a href="index.html">目次へ</a>
   </div>
-  <div class="foot">「進化は計算機」番外編㉑。形式証明は research/lean/Coarse.lean と research/lean/SpeedLimitGauss.lean の gaussian_speed_limit_sel。数値は research/qg3_refine.py、research/qg2_continuum.py。</div>
+  <div class="foot">「進化は計算機」番外編㉑。形式証明は research/lean/Coarse.lean と research/lean/SpeedLimitGauss.lean の gaussian_speed_limit_sel・sel_le_smul・selection_speed_limit_gauss。数値は research/qg3_refine.py、research/qg2_continuum.py。</div>
 
 <!--SCRIPT-->
 <script>
