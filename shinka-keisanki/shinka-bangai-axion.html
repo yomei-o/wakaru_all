@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>θ を自分で 0 に戻す場 ── 強い CP 問題と、その「直し残し」としての暗黒物質 ｜ 進化は計算機 番外編 80</title>
+<script>
+  window.MathJax = { tex:{inlineMath:[['\\(','\\)']],displayMath:[['$$','$$']]}, svg:{fontCache:'global'} };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" id="MathJax-script"></script>
+<style>
+  :root{
+    --ink:#16211a; --ink-soft:#4a5a4f;
+    --paper:#f1f6ef; --paper-edge:#d6e4d2;   /* 緑の紙：進化・集団 */
+    --side:#2f5a3c; --side-bg:#e5efe2;
+    --warn:#8a4b2f;
+    --calc:#2a6a45; --calc-bg:#e5efe2;
+    --rule:#cfe0ca; --hair:#a9c9a2;
+    --acc:#2f8a55;
+    --grid:#dbe9d6;
+    --c1:#c0603a; --c2:#2f6fb0; --c3:#2f8a55; --c4:#8a5cb0;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0;background:var(--paper-edge);color:var(--ink);
+    font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho",'Noto Serif JP',serif;
+    line-height:1.92;font-size:17px;letter-spacing:.01em;}
+  .sheet{max-width:770px;margin:32px auto;background:var(--paper);
+    padding:64px 70px 90px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 20px 60px rgba(0,0,0,.10);
+    border:1px solid var(--paper-edge);}
+  .sans,.series,.eyebrow,.byline,h2 .n,.aside,.caveat,.calc .tag,.fig .cap,.controls,.readout,.legend,table.dt,.keybox .lbl,.prob .lbl,details,.nav a,.foot,.hint,.btn{
+    font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",'Noto Sans JP',sans-serif;}
+  .series{font-size:12px;letter-spacing:.3em;color:var(--acc);margin:0 0 6px;font-weight:700;
+    display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;}
+  .series .ep{color:var(--ink-soft);letter-spacing:.14em;font-weight:600;font-size:11.5px;}
+  .eyebrow{font-size:12px;letter-spacing:.16em;color:var(--side);margin:0 0 22px;font-weight:600;}
+  h1{font-size:34px;line-height:1.3;margin:0 0 8px;font-weight:600;letter-spacing:.02em;}
+  h1 .sub{display:block;font-size:18px;color:var(--ink-soft);font-weight:400;margin-top:14px;letter-spacing:.05em;line-height:1.7;}
+  .byline{font-size:12.5px;color:var(--ink-soft);letter-spacing:.06em;margin-top:26px;padding-top:18px;
+    border-top:2px solid var(--ink);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+  h2{font-size:23px;font-weight:600;margin:54px 0 4px;letter-spacing:.03em;line-height:1.42;}
+  h2 .n{color:var(--acc);font-size:13.5px;letter-spacing:.12em;display:block;margin-bottom:3px;font-weight:600;}
+  h3{font-size:17px;font-weight:600;margin:28px 0 2px;letter-spacing:.02em;}
+  p{margin:15px 0;}
+  .lead{font-size:19px;line-height:1.85;}
+  em{font-style:normal;background:linear-gradient(transparent 62%, #c5e2bf 62%);padding:0 .05em;}
+  strong{font-weight:600;}
+  .aside{margin:24px 0;background:var(--side-bg);border-left:3px solid var(--side);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#1f3a28;}
+  .aside .tag,.caveat .tag,.calc .tag{display:block;font-size:11px;letter-spacing:.2em;font-weight:700;margin-bottom:7px;}
+  .aside .tag{color:var(--side);}
+  .caveat{margin:24px 0;background:#f6ede4;border-left:3px solid var(--warn);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#3f2a1c;}
+  .caveat .tag{color:var(--warn);}
+  .calc{margin:26px 0;background:var(--calc-bg);border:1px solid #c9dfc3;border-left:3px solid var(--calc);padding:18px 24px 8px;border-radius:2px;}
+  .calc .tag{color:var(--calc);}
+  .fig{margin:26px 0;padding:18px 20px 20px;background:#f8fbf7;border:1px solid var(--rule);border-radius:4px;}
+  .fig .cap{font-size:12.5px;color:var(--ink-soft);margin-bottom:10px;letter-spacing:.03em;}
+  .fig canvas{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--grid);border-radius:2px;touch-action:none;}
+  .controls{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:14px;font-size:13px;color:var(--ink-soft);}
+  .controls label{display:flex;flex-direction:column;gap:4px;min-width:220px;flex:1;}
+  .controls .val{color:var(--acc);font-weight:700;}
+  input[type=range]{width:100%;accent-color:var(--acc);}
+  .btn{font-size:13px;color:var(--acc);background:#eef6eb;border:1px solid var(--rule);border-radius:3px;padding:8px 14px;cursor:pointer;font-weight:600;}
+  .btn:hover{background:#e2efdd;}
+  .readout{font-size:13.5px;margin-top:10px;padding:9px 13px;border-radius:3px;font-weight:600;line-height:1.6;background:#e5efe2;color:#245c3a;}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--ink-soft);margin-top:8px;}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .swatch{width:12px;height:12px;border-radius:50%;display:inline-block;}
+  table.dt{width:100%;border-collapse:collapse;margin:22px 0;font-size:13.5px;}
+  table.dt th,table.dt td{border:1px solid var(--rule);padding:9px 12px;text-align:left;line-height:1.6;vertical-align:top;}
+  table.dt th{background:var(--side-bg);color:var(--side);font-weight:700;letter-spacing:.04em;font-size:12.5px;}
+  table.dt td .g{color:var(--acc);font-weight:700;}
+  .tw{overflow-x:auto;}
+  mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%;}
+  .divider{text-align:center;color:var(--hair);letter-spacing:1em;margin:46px 0;font-size:12px;}
+  .keybox{margin:30px 0;padding:20px 26px;border:1.5px solid var(--ink);background:#fcfefb;border-radius:2px;}
+  .keybox .lbl{font-size:11px;letter-spacing:.2em;color:var(--ink-soft);font-weight:700;margin-bottom:4px;}
+  .prob{margin:30px 0;padding:22px 26px 10px;border:1.5px dashed var(--acc);border-radius:2px;background:#eef6eb;}
+  .prob .lbl{font-size:11px;letter-spacing:.2em;color:var(--acc);font-weight:700;margin-bottom:10px;}
+  .prob ol{margin:0;padding-left:1.3em;} .prob li{margin:10px 0;}
+  details{margin-top:12px;font-size:14px;}
+  summary{cursor:pointer;color:var(--acc);font-weight:600;letter-spacing:.04em;}
+  details[open] summary{margin-bottom:8px;} .ans{color:#1f4f33;line-height:1.75;}
+  .record{margin:52px 0 8px;padding:30px 34px;border:1.5px solid var(--rule);border-radius:2px;background:linear-gradient(180deg,#fcfefb,#e8f1e5);}
+  .record h2{margin-top:0;} .record p:last-child{margin-bottom:0;}
+  .nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 0;}
+  .nav a{font-size:13px;color:var(--acc);text-decoration:none;padding:10px 16px;border:1px solid var(--rule);border-radius:3px;background:#eef6eb;font-weight:600;letter-spacing:.03em;}
+  .nav a:hover{background:#e2efdd;}
+  .foot{margin-top:56px;padding-top:20px;border-top:1px solid var(--rule);font-size:12px;color:var(--ink-soft);line-height:1.7;letter-spacing:.03em;}
+  .hint{max-width:770px;margin:18px auto 0;font-size:12.5px;color:#5a6a5e;text-align:center;letter-spacing:.05em;}
+  .toc a{color:var(--ink);text-decoration:none;display:block;padding:18px 22px;border:1px solid var(--rule);border-radius:3px;background:#fbfdfa;margin:14px 0;}
+  .toc a:hover{background:#eef6eb;}
+  .toc .no{font-size:12px;letter-spacing:.16em;color:var(--acc);font-weight:700;}
+  .toc .tt{font-size:20px;font-weight:600;display:block;margin:2px 0 4px;}
+  .toc .ds{font-size:14px;color:var(--ink-soft);line-height:1.75;display:block;}
+  .toc .hk{font-size:12.5px;color:var(--side);font-weight:700;display:block;margin-top:6px;}
+  @media print{
+    @page{size:A4;margin:18mm 16mm;}
+    body{background:#fff;font-size:11pt;line-height:1.72;}
+    .sheet{box-shadow:none;border:none;margin:0;max-width:none;padding:0;}
+    h1{font-size:24pt;} h1 .sub{font-size:12.5pt;}
+    h2{font-size:15pt;margin-top:24pt;break-after:avoid;}
+    .aside,.caveat,.calc,.keybox,.record,.prob,.fig,table.dt{break-inside:avoid;}
+    .controls,details,.no-print,.nav{display:none;}
+  }
+  @media (max-width:640px){ .sheet{padding:40px 16px 60px;margin:0;} h1{font-size:25px;} body{font-size:16px;} .controls label{min-width:100%;} }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="series"><span>進化は計算機</span><span class="ep">番外編 80 ／ 定数を縛る（8）</span></div>
+  <p class="eyebrow">77 の台帳の空白「強い力の θ」に、計算機の自己修正で答える</p>
+  <h1>θ を自分で 0 に戻す場
+    <span class="sub">強い力には θ という角度のパラメータがあり、0 でなければ中性子が電気双極子をもつ。測定から θ &lt; 7.5 × 10⁻¹¹。0 から π のどこでもよいはずの角度が、なぜ 10⁻¹⁰ まで 0 なのか（強い CP 問題）。答えの候補は、θ を固定された定数ではなく、自分で 0 に戻る場（アクシオン）にすること。ポテンシャル 1 − cos θ はいつも 0 以上で、θ = 0 で最小になる。宇宙のはじめに θ₀ = 1 だった場が、温度 1 GeV ごろから 0 のまわりで振動し始め、その「直し残し」の振動が暗黒物質として残る。運動方程式を数値で解くと、f_a = 8.2 × 10¹¹ GeV（質量 7 μeV）で観測の暗黒物質 0.120 がちょうど出た。θ₀ を半分にすると残りは 4.19 分の 1（θ₀² で 4）。</span>
+  </h1>
+  <div class="byline">
+    <span>道具：膨張宇宙の中の場の運動方程式（ルンゲ–クッタ）、断熱不変量、Lean</span>
+    <span>\(\ddot\theta+3H\dot\theta+m_a(T)^2\sin\theta=0\)</span>
+  </div>
+
+  <p class="lead">77 の台帳で「何も言えない」とした強い力の θ に手を伸ばします。計算機の言葉では、「0 であるべき設定値が、ずっと 0 のままでいる」のを、設定値そのものを<strong>自分で誤差を直すレジスタ</strong>にすることで説明する試みです（<code>research/qg54_axion.py</code>）。</p>
+
+  <h2><span class="n">01</span>10⁻¹⁰ まで 0 の角度</h2>
+  <p>強い力の換算表（63）には、θ という角度の設定が許されます。θ ≠ 0 だと、強い力が物質と反物質を区別し、中性子が電気双極子 d_n ≈ 2.4 × 10⁻¹⁶ θ e·cm をもちます。測定は |d_n| &lt; 1.8 × 10⁻²⁶ e·cm（2020）で、<strong>θ &lt; 7.5 × 10⁻¹¹</strong>（Lean の <code>theta_bound</code>）。0〜2π のどこでもよい角度が、ここまで 0 に近い理由はありません。</p>
+
+  <h2><span class="n">02</span>設定値を、自分で直すレジスタにする</h2>
+  <p>ペッチェイとクインは 1977 年、θ を定数ではなく場にすることを提案しました（その粒子がアクシオン）。強い力が強くなる低いエネルギーでは、場にポテンシャル V ∝ 1 − cos θ ができます。これは<strong>いつも 0 以上で、θ = 0 でだけ 0</strong>（<code>nonneg</code>、<code>zero_at_zero</code>）。場は勝手に転がって θ = 0 に落ち着きます。</p>
+  <p>ただし、転がり落ちた場は止まらず、0 のまわりで振動し続けます。宇宙が膨張すると振動は弱まりますが、その振動のエネルギーは粒子（アクシオン）として残り、<strong>重力だけを感じる冷たい物質、つまり暗黒物質</strong>になります。計算機として読むと、自己修正の「直し残し」の誤差が、そのまま暗黒物質です。</p>
+
+  <h2><span class="n">03</span>運動方程式を解く</h2>
+  <p>膨張する宇宙（放射優勢、g* = 61.75）の中で θ̈ + 3Hθ̇ + m_a(T)² sin θ = 0 を数値で解きました。アクシオンの質量は高温では小さく（T &gt; 0.15 GeV で T^(−4.08) に比例）、T ~ 1 GeV で膨張率 H を追い越して振動が始まります。振動が十分速くなった（m/H = 400）ところで、数（エネルギー / 質量）とエントロピーの比が一定になることを使って今の量に直しました。</p>
+  <div class="fig">
+    <div class="cap">図：崩壊定数 f_a と、残る暗黒物質の量 Ω_a h²（θ₀ = 1、対数）。点線は観測 0.120</div>
+    <canvas id="cv" width="680" height="220"></canvas>
+  </div>
+  <div class="tblwrap"><table>
+    <tr><th>f_a（GeV）</th><th>m_a</th><th>Ω_a h²（θ₀ = 1）</th></tr>
+    <tr><td>1 × 10¹¹</td><td>57 μeV</td><td>0.010</td></tr>
+    <tr><td>3 × 10¹¹</td><td>19 μeV</td><td>0.037</td></tr>
+    <tr><td><strong>8.2 × 10¹¹</strong></td><td><strong>7.0 μeV</strong></td><td><strong>0.120（観測）</strong></td></tr>
+    <tr><td>1 × 10¹²</td><td>5.7 μeV</td><td>0.152</td></tr>
+    <tr><td>3 × 10¹²</td><td>1.9 μeV</td><td>0.546</td></tr>
+  </table></div>
+  <p>f_a を 10 倍にすると量は約 15 倍（べき 1.18、文献の目安 1.17 と同じ）。θ₀ を 1 から 0.5 にすると 0.152 → 0.036 で 4.19 分の 1、小さな角の θ₀² 則（<code>quarter</code>）にほぼ従います（1 では sin θ の非線形が少し効く）。</p>
+  <p><strong>強い CP 問題を直す仕組みが、ちょうど観測の暗黒物質の量を、f_a ~ 10¹² GeV という自然なスケールで出す</strong>。二つの謎が一つの場で片づく可能性があり、ADMX などの実験が数 μeV〜数十 μeV のアクシオンを探しています。</p>
+
+  <div class="caveat">
+    <span class="tag">正直な線</span>
+    <p style="margin-top:0;">強い CP 問題、ペッチェイ–クインの機構（1977）、ワインバーグとウィルチェックのアクシオン（1978）、ずれの機構による暗黒物質（Preskill–Wise–Wilczek、Abbott–Sikivie、Dine–Fischler 1983）は、どれも<strong>既知</strong>です。新しいのは、自分の数値で関係を確かめ、計算機の「自己修正」の言葉で読んだことだけです。</p>
+    <p><strong>限界</strong>：g* を一定に、アクシオンの質量の温度依存を単純なべき（格子 QCD の目安）にしました。中性子の d_n と θ の比例係数は理論の不確かさが大きく（2〜3 倍）、θ の上限もその分動きます。宇宙のインフレーションの後にペッチェイ–クインの対称性が破れる場合は、θ₀ を空間で平均し、ひもや壁の寄与が加わり、必要な f_a は変わります。アクシオンはまだ見つかっていません。</p>
+    <p style="margin-bottom:0;">θ₀ ≈ 1 という初期値は「自然」と置いただけで、θ₀ を小さく選べば f_a はもっと大きくてもよい（人間原理的なアクシオン）。Lean で確かめたのは、1 − cos θ ≥ 0、θ = 0 で 0、θ の上限の算数、θ₀² の算数だけです。</p>
+  </div>
+
+  <div class="prob">
+    <div class="lbl">練習問題</div>
+    <p>f_a = 8.2 × 10¹¹ GeV のアクシオンの質量 7 μeV は、周波数にすると何 GHz の電波でしょうか（答え：E = hν より ν = 7 × 10⁻⁶ eV / 4.14 × 10⁻¹⁵ eV·s ≈ 1.7 GHz。ADMX はこの近くの電波を共振器で探している）。</p>
+  </div>
+
+  <div class="record">
+    <h2 style="border:none;"><span class="n">番外編 80 まとめ</span>θ を 0 に戻す場の「直し残し」が、暗黒物質になる</h2>
+    <p>θ &lt; 7.5 × 10⁻¹¹（中性子の双極子）。θ を自分で 0 に戻る場（アクシオン、V ∝ 1 − cos θ ≥ 0）にすると、宇宙のはじめの θ₀ = 1 の場が 1 GeV ごろから振動し、その残りが暗黒物質になる。運動方程式の数値解で f_a = 8.2 × 10¹¹ GeV（7 μeV）で Ω h² = 0.120、f_a のべき 1.18、θ₀² 則。既知の機構の再計算。</p>
+  </div>
+
+  <div class="nav">
+    <a href="shinka-bangai-koide.html">← 番外編 79：小出の 2/3</a>
+    <a href="index.html">目次へ</a>
+  </div>
+  <div class="foot">「進化は計算機」番外編 80。計算は research/qg54_axion.py、Lean は research/lean/Axion.lean。</div>
+
+
+</div>
+<p class="hint no-print">印刷 / PDF 化：Ctrl+P。図は、アクシオンの崩壊定数 f_a に対する、ずれの機構で残る暗黒物質の量 Ω_a h²（θ₀ = 1）。f_a = 8.2 × 10¹¹ GeV（質量 7 μeV）で観測の 0.120 に届く。</p>
+<script>
+/* 共通：HiDPI canvas */
+function setupHiDPI(c){if(!c._w0){c._w0=c.width;c._h0=c.height;}var r=window.devicePixelRatio||1,w=c.clientWidth||c._w0,h=c._h0*w/c._w0;
+  c.width=Math.round(w*r);c.height=Math.round(h*r);var x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);return {ctx:x,w:w,h:h};}
+function randn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+</script>
+
+<script>
+(function(){
+  var D=[[1e11,0.010],[3e11,0.037],[8.16e11,0.120],[1e12,0.152],[3e12,0.546]];
+  var cv=document.getElementById('cv'),c=cv.getContext('2d');
+  function draw(){
+    var W=cv.clientWidth||680,H=220;cv.width=W;cv.height=H;
+    var L=60,R=W-20,T=14,B=H-40;
+    function X(f){return L+(Math.log10(f)-10.9)/(12.6-10.9)*(R-L);} function Y(o){return B-(Math.log10(o)+2.2)/(2.2-0.0)*(B-T);}
+    c.clearRect(0,0,W,H);c.font='12px sans-serif';c.strokeStyle='#888';c.beginPath();c.moveTo(L,T);c.lineTo(L,B);c.lineTo(R,B);c.stroke();
+    c.fillStyle='#555';c.textAlign='center';[1e11,3e11,1e12,3e12].forEach(function(f){c.fillText(f.toExponential(0).replace('e+','×10^'),X(f),B+16);});c.fillText('f_a（GeV）',(L+R)/2,B+32);
+    c.textAlign='right';[0.01,0.03,0.1,0.3,1].forEach(function(o){c.fillText(o,L-6,Y(o)+4);});
+    c.strokeStyle='#c0603a';c.setLineDash([5,4]);c.beginPath();c.moveTo(L,Y(0.12));c.lineTo(R,Y(0.12));c.stroke();c.setLineDash([]);c.fillStyle='#c0603a';c.textAlign='left';c.fillText('観測の暗黒物質 0.120',L+6,Y(0.12)-5);
+    c.strokeStyle='#3a6fb0';c.lineWidth=2;c.beginPath();D.forEach(function(d,i){if(i)c.lineTo(X(d[0]),Y(d[1]));else c.moveTo(X(d[0]),Y(d[1]));});c.stroke();
+    D.forEach(function(d){c.fillStyle=d[1]==0.120?'#c0603a':'#3a6fb0';c.beginPath();c.arc(X(d[0]),Y(d[1]),d[1]==0.120?6:4,0,7);c.fill();});
+  }
+  window.addEventListener('resize',draw);draw();
+})();
+</script>
+
+</body>
+</html>
