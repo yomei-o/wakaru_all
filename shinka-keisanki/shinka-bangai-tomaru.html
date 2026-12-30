@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>止まって見える計算 ── 反応しない光、凍る地平線、有限リソースの宇宙 ｜ 進化は計算機 番外編 51</title>
+<script>
+  window.MathJax = { tex:{inlineMath:[['\\(','\\)']],displayMath:[['$$','$$']]}, svg:{fontCache:'global'} };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" id="MathJax-script"></script>
+<style>
+  :root{
+    --ink:#16211a; --ink-soft:#4a5a4f;
+    --paper:#f1f6ef; --paper-edge:#d6e4d2;   /* 緑の紙：進化・集団 */
+    --side:#2f5a3c; --side-bg:#e5efe2;
+    --warn:#8a4b2f;
+    --calc:#2a6a45; --calc-bg:#e5efe2;
+    --rule:#cfe0ca; --hair:#a9c9a2;
+    --acc:#2f8a55;
+    --grid:#dbe9d6;
+    --c1:#c0603a; --c2:#2f6fb0; --c3:#2f8a55; --c4:#8a5cb0;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0;background:var(--paper-edge);color:var(--ink);
+    font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho",'Noto Serif JP',serif;
+    line-height:1.92;font-size:17px;letter-spacing:.01em;}
+  .sheet{max-width:770px;margin:32px auto;background:var(--paper);
+    padding:64px 70px 90px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 20px 60px rgba(0,0,0,.10);
+    border:1px solid var(--paper-edge);}
+  .sans,.series,.eyebrow,.byline,h2 .n,.aside,.caveat,.calc .tag,.fig .cap,.controls,.readout,.legend,table.dt,.keybox .lbl,.prob .lbl,details,.nav a,.foot,.hint,.btn{
+    font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",'Noto Sans JP',sans-serif;}
+  .series{font-size:12px;letter-spacing:.3em;color:var(--acc);margin:0 0 6px;font-weight:700;
+    display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;}
+  .series .ep{color:var(--ink-soft);letter-spacing:.14em;font-weight:600;font-size:11.5px;}
+  .eyebrow{font-size:12px;letter-spacing:.16em;color:var(--side);margin:0 0 22px;font-weight:600;}
+  h1{font-size:34px;line-height:1.3;margin:0 0 8px;font-weight:600;letter-spacing:.02em;}
+  h1 .sub{display:block;font-size:18px;color:var(--ink-soft);font-weight:400;margin-top:14px;letter-spacing:.05em;line-height:1.7;}
+  .byline{font-size:12.5px;color:var(--ink-soft);letter-spacing:.06em;margin-top:26px;padding-top:18px;
+    border-top:2px solid var(--ink);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+  h2{font-size:23px;font-weight:600;margin:54px 0 4px;letter-spacing:.03em;line-height:1.42;}
+  h2 .n{color:var(--acc);font-size:13.5px;letter-spacing:.12em;display:block;margin-bottom:3px;font-weight:600;}
+  h3{font-size:17px;font-weight:600;margin:28px 0 2px;letter-spacing:.02em;}
+  p{margin:15px 0;}
+  .lead{font-size:19px;line-height:1.85;}
+  em{font-style:normal;background:linear-gradient(transparent 62%, #c5e2bf 62%);padding:0 .05em;}
+  strong{font-weight:600;}
+  .aside{margin:24px 0;background:var(--side-bg);border-left:3px solid var(--side);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#1f3a28;}
+  .aside .tag,.caveat .tag,.calc .tag{display:block;font-size:11px;letter-spacing:.2em;font-weight:700;margin-bottom:7px;}
+  .aside .tag{color:var(--side);}
+  .caveat{margin:24px 0;background:#f6ede4;border-left:3px solid var(--warn);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#3f2a1c;}
+  .caveat .tag{color:var(--warn);}
+  .calc{margin:26px 0;background:var(--calc-bg);border:1px solid #c9dfc3;border-left:3px solid var(--calc);padding:18px 24px 8px;border-radius:2px;}
+  .calc .tag{color:var(--calc);}
+  .fig{margin:26px 0;padding:18px 20px 20px;background:#f8fbf7;border:1px solid var(--rule);border-radius:4px;}
+  .fig .cap{font-size:12.5px;color:var(--ink-soft);margin-bottom:10px;letter-spacing:.03em;}
+  .fig canvas{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--grid);border-radius:2px;touch-action:none;}
+  .controls{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:14px;font-size:13px;color:var(--ink-soft);}
+  .controls label{display:flex;flex-direction:column;gap:4px;min-width:220px;flex:1;}
+  .controls .val{color:var(--acc);font-weight:700;}
+  input[type=range]{width:100%;accent-color:var(--acc);}
+  .btn{font-size:13px;color:var(--acc);background:#eef6eb;border:1px solid var(--rule);border-radius:3px;padding:8px 14px;cursor:pointer;font-weight:600;}
+  .btn:hover{background:#e2efdd;}
+  .readout{font-size:13.5px;margin-top:10px;padding:9px 13px;border-radius:3px;font-weight:600;line-height:1.6;background:#e5efe2;color:#245c3a;}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--ink-soft);margin-top:8px;}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .swatch{width:12px;height:12px;border-radius:50%;display:inline-block;}
+  table.dt{width:100%;border-collapse:collapse;margin:22px 0;font-size:13.5px;}
+  table.dt th,table.dt td{border:1px solid var(--rule);padding:9px 12px;text-align:left;line-height:1.6;vertical-align:top;}
+  table.dt th{background:var(--side-bg);color:var(--side);font-weight:700;letter-spacing:.04em;font-size:12.5px;}
+  table.dt td .g{color:var(--acc);font-weight:700;}
+  .tw{overflow-x:auto;}
+  mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%;}
+  .divider{text-align:center;color:var(--hair);letter-spacing:1em;margin:46px 0;font-size:12px;}
+  .keybox{margin:30px 0;padding:20px 26px;border:1.5px solid var(--ink);background:#fcfefb;border-radius:2px;}
+  .keybox .lbl{font-size:11px;letter-spacing:.2em;color:var(--ink-soft);font-weight:700;margin-bottom:4px;}
+  .prob{margin:30px 0;padding:22px 26px 10px;border:1.5px dashed var(--acc);border-radius:2px;background:#eef6eb;}
+  .prob .lbl{font-size:11px;letter-spacing:.2em;color:var(--acc);font-weight:700;margin-bottom:10px;}
+  .prob ol{margin:0;padding-left:1.3em;} .prob li{margin:10px 0;}
+  details{margin-top:12px;font-size:14px;}
+  summary{cursor:pointer;color:var(--acc);font-weight:600;letter-spacing:.04em;}
+  details[open] summary{margin-bottom:8px;} .ans{color:#1f4f33;line-height:1.75;}
+  .record{margin:52px 0 8px;padding:30px 34px;border:1.5px solid var(--rule);border-radius:2px;background:linear-gradient(180deg,#fcfefb,#e8f1e5);}
+  .record h2{margin-top:0;} .record p:last-child{margin-bottom:0;}
+  .nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 0;}
+  .nav a{font-size:13px;color:var(--acc);text-decoration:none;padding:10px 16px;border:1px solid var(--rule);border-radius:3px;background:#eef6eb;font-weight:600;letter-spacing:.03em;}
+  .nav a:hover{background:#e2efdd;}
+  .foot{margin-top:56px;padding-top:20px;border-top:1px solid var(--rule);font-size:12px;color:var(--ink-soft);line-height:1.7;letter-spacing:.03em;}
+  .hint{max-width:770px;margin:18px auto 0;font-size:12.5px;color:#5a6a5e;text-align:center;letter-spacing:.05em;}
+  .toc a{color:var(--ink);text-decoration:none;display:block;padding:18px 22px;border:1px solid var(--rule);border-radius:3px;background:#fbfdfa;margin:14px 0;}
+  .toc a:hover{background:#eef6eb;}
+  .toc .no{font-size:12px;letter-spacing:.16em;color:var(--acc);font-weight:700;}
+  .toc .tt{font-size:20px;font-weight:600;display:block;margin:2px 0 4px;}
+  .toc .ds{font-size:14px;color:var(--ink-soft);line-height:1.75;display:block;}
+  .toc .hk{font-size:12.5px;color:var(--side);font-weight:700;display:block;margin-top:6px;}
+  @media print{
+    @page{size:A4;margin:18mm 16mm;}
+    body{background:#fff;font-size:11pt;line-height:1.72;}
+    .sheet{box-shadow:none;border:none;margin:0;max-width:none;padding:0;}
+    h1{font-size:24pt;} h1 .sub{font-size:12.5pt;}
+    h2{font-size:15pt;margin-top:24pt;break-after:avoid;}
+    .aside,.caveat,.calc,.keybox,.record,.prob,.fig,table.dt{break-inside:avoid;}
+    .controls,details,.no-print,.nav{display:none;}
+  }
+  @media (max-width:640px){ .sheet{padding:40px 16px 60px;margin:0;} h1{font-size:25px;} body{font-size:16px;} .controls label{min-width:100%;} }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="series"><span>進化は計算機</span><span class="ep">番外編 51 ／ 重力と他の力（23）</span></div>
+  <p class="eyebrow">「宇宙の彼方の光が、すごい速さで長年飛んでるのに反応しないのは不思議」「ブラックホールの表面は更新の計算が止まって見える」「宇宙は有限リソースの計算機だから、面倒になると計算をやめる」から</p>
+  <h1>止まって見える計算
+    <span class="sub">遠くの光は、138 億年飛んでも 96% 以上が何にもぶつからない。光どうしはほとんど反応せず、光自身の時計は 1 秒も進まない。ブラックホールに落ちる物体の時計は、外から見ると太陽質量で 2 × 10⁻⁵ 秒ごとに e 分の 1 に遅くなり、地平線で凍りつく。ところが、その地平線は 3.5 ミリ秒で情報をかき混ぜる、宇宙で一番速い計算機でもある。「面倒になると計算をやめる」に一番近い物理は、反応の頻度が膨張に負けると反応が止まる、という凍結の条件だった。</span>
+  </h1>
+  <div class="byline">
+    <span>道具：トムソン散乱の光学的厚さ、オイラー–ハイゼンベルク、ブライト–ウィーラー、固有時間、Lean</span>
+    <span>\(\Gamma=n\sigma v&lt;H\)</span>
+  </div>
+
+  <p class="lead">遠くの銀河や宇宙マイクロ波背景放射（CMB）の光は、何十億年も光速で飛んできます。その間に、宇宙のガスにも他の光にもほとんどぶつからず、生まれたときの姿のまま届きます。宇宙を計算機と見るなら、その光にはほとんど「計算」が施されていません。なぜでしょうか。数で確かめ、ブラックホールの地平線と、宇宙の有限なリソースへつなげます。</p>
+
+  <h2><span class="n">01</span>光は、ほとんど何にもぶつからない</h2>
+  <p><strong>電子とのトムソン散乱</strong>：いまの宇宙のガスはほぼ完全に電離していますが、とても薄い。z = 6（約 128 億年前）から届く光が途中で電子に散乱される割合（光学的厚さ τ）を計算すると 0.039 で、96% はそのまま届きます（Planck 衛星の測定は、さらに昔の再電離の時代まで含めて τ ≈ 0.054）。散乱されずに届く割合 e^(−τ) は 1 − τ 以上です（Lean の <code>survive</code>）。いまの宇宙で、電子にぶつかる頻度は膨張の速さの 0.2% しかありません。</p>
+  <p><strong>光どうしの散乱</strong>：古典電磁気学では、光と光は互いに素通りします（方程式が線形だから）。量子力学では、電子と陽電子の「仮想の対」を介してわずかにぶつかります。これは㉙で弱い重力予想に使ったオイラー–ハイゼンベルクの補正そのものです。断面積は (ω/m_e)⁶ に比例するので、可視光が CMB の光子とぶつかる断面積は約 10⁻⁷⁴ cm² で、平均自由行程は観測可能な宇宙の 10⁴² 倍です。</p>
+
+  <h2><span class="n">02</span>高いエネルギーの光は、反応する</h2>
+  <p>ところが、光のエネルギーを上げると話が変わります。CMB の光子とぶつかって電子と陽電子の対を作る反応（γγ → e⁺e⁻、ブライト–ウィーラー）は、重心系のエネルギーが電子 2 個分を超えると一気に起きます。CMB のスペクトル全体で積分して、平均自由行程を計算しました（<code>research/qg27_light.py</code>）。</p>
+  <div class="fig">
+    <div class="cap">図：CMB の中を飛ぶガンマ線の平均自由行程（kpc）。点線は天の川の中心までの距離 8 kpc</div>
+    <canvas id="cv" width="680" height="280"></canvas>
+  </div>
+  <p>100 TeV では 7.6 万 kpc ですが、2 PeV では約 7 kpc まで縮み、天の川の向こう側から来る PeV のガンマ線は届きません（「ガンマ線の地平線」）。<strong>光が反応しないのは、エネルギーが低くて反応の入口（しきい値）に届かないから</strong>です。もう一つの理由は、相互作用の強さ α ≈ 1/137 が小さく、光どうしの反応にはそれが 4 回かかる（α⁴）ことです。</p>
+
+  <h2><span class="n">03</span>光自身の時計は、進まない</h2>
+  <p>飛んでいる本人の時計（固有時間）は、地球の時計の √(1 − v²) 倍です（c = 1）。光（v = 1）では 0 で、<strong>光にとって宇宙の端からここまでの旅は一瞬</strong>です（<code>proper_photon</code>、<code>proper_le</code>）。光の中では何も「更新」されません。</p>
+  <div class="tblwrap"><table>
+    <tr><th>旅人</th><th>地球の時計</th><th>本人の時計</th></tr>
+    <tr><td>CMB の光子</td><td>138 億年</td><td>0</td></tr>
+    <tr><td>SN1987A のニュートリノ（10 MeV、質量 0.05 eV と仮定）</td><td>16.8 万年</td><td>約 7.4 時間</td></tr>
+    <tr><td>宇宙線の陽子（10²⁰ eV、1 億年の旅）</td><td>1 億年</td><td>約 8.2 時間</td></tr>
+  </table></div>
+
+  <h2><span class="n">04</span>地平線は凍って見える。でも中では一番速い</h2>
+  <p>ブラックホールに落ちる物体を外から見ると、その時計の進みと届く光は、時間とともに e^(−t/4GM) で弱まります（<code>freeze</code>）。太陽質量なら 4GM/c³ = 2 × 10⁻⁵ 秒ごとに e 分の 1 になり、物体は地平線の上で凍りついて見えます。外から見ると、地平線の上の「更新の計算」は止まっているわけです（㊾の時間の遅れの極限）。</p>
+  <p>ところが、地平線は情報の側から見ると逆の顔を持っています。</p>
+  <ul>
+    <li><strong>一番多く記憶する</strong>：太陽質量のブラックホールのエントロピーは面積 / 4 で約 10⁷⁷、つまり約 1.5 × 10⁷⁷ ビットです。同じ大きさの領域で、これより多くは記憶できません（ベッケンスタインの上限、㉚）。</li>
+    <li><strong>一番速くかき混ぜる</strong>：投げ込まれた情報が地平線全体に広がる「かき混ぜ時間」は (4GM/c³)·ln S で、太陽質量で 3.5 ミリ秒です。これより速くかき混ぜる系はないと考えられています（Sekino・Susskind 2008 の「速いかき混ぜ屋」）。</li>
+    <li><strong>演算速度の上限</strong>：エネルギー E の系が 1 秒間にできる演算の回数は 2E/(πħ) 以下です（Margolus・Levitin）。太陽質量で約 10⁸¹ 回/秒です。</li>
+  </ul>
+  <p>外から見ると止まり、中では最速。止まって見えるのは、<strong>外の観測者へ結果を返す通信路が、時間の遅れで細くなっていくから</strong>、と読めます。</p>
+
+  <h2><span class="n">05</span>「面倒になると計算をやめる」に一番近い物理</h2>
+  <p>宇宙を有限リソースの計算機と見る考え（Lloyd 2002 は、宇宙がこれまでにできた演算を約 10¹²⁰ 回、記憶を約 10⁹⁰ ビットと見積もった）に、一番近い物理の式は凍結の条件です。反応の頻度 Γ = nσv が膨張の速さ H を下回ると、宇宙年齢のあいだの反応の回数 Γ/H が 1 未満になり（<code>fewer_than_one</code>）、反応は事実上止まります。</p>
+  <ul>
+    <li>㊿の暗黒物質の凍結：相手が薄くなると消滅をやめる。</li>
+    <li>CMB の光の分離（z ≈ 1100）：電子が原子に捕まって薄くなると、光は散乱をやめて飛び出す。いまでは頻度は膨張の 0.2%。</li>
+    <li>ニュートリノの分離（約 1 秒後）、元素合成の終わり（約 3 分後）も同じ形です。</li>
+  </ul>
+  <p>宇宙の歴史は、「頻度が膨張に負けた反応から順に、計算を打ち切っていく」歴史と言えます。</p>
+  <p>では、宇宙は本当に「サボって」いるのでしょうか。サボるなら、どこかに痕跡が出るはずです。たとえば、宇宙が時空をプランク長くらいの粗さで計算しているなら、エネルギーの高い光ほど速さがずれるかもしれません。約 73 億年前のガンマ線バースト GRB 090510 では、31 GeV の光子と低いエネルギーの光がほぼ同時に届き、そうしたずれ（エネルギーに比例するもの）が効き始めるエネルギーは、プランクエネルギーの 1.2 倍より上だと結論されました（Fermi 衛星、2009 年）。宇宙は少なくともプランクスケールまでは、光の伝わり方をサボっていません。</p>
+
+  <div class="caveat">
+    <span class="tag">正直な線</span>
+    <p style="margin-top:0;">光学的厚さ、光どうしの散乱、ガンマ線の地平線、固有時間、地平線の凍結、ブラックホールのエントロピーとかき混ぜ時間、マーゴラス–レヴィティンの上限、凍結の条件、GRB 090510 の制限は、どれも<strong>既知</strong>です。新しいのは、自分で計算し直して「止まって見える計算」という一本の筋に並べたことだけです。</p>
+    <p><strong>計算の粗さ</strong>：光学的厚さは z &lt; 6 を完全電離（ヘリウムは z &lt; 3 で二重電離）とした簡単な模型です。ガンマ線の平均自由行程は CMB だけで計算し、銀河間の赤外線（EBL）は入れていません（TeV のガンマ線は EBL で数百 Mpc で消える）。ニュートリノの質量 0.05 eV は仮定です。かき混ぜ時間は係数の決まらない目安です。</p>
+    <p style="margin-bottom:0;"><strong>「宇宙はサボっている」は読み方です</strong>。標準的な物理では、凍結も地平線の凍結も、同じ法則をどこでも当てはめた結果そう見えるだけで、節約のために計算をやめているわけではありません。GRB の制限も、効果が線形な場合についての、放射の仮定つきの結果です。Lean で確かめたのは、固有時間、e^(−τ) ≥ 1 − τ、凍結の単調性、Γ/H &lt; 1 の算数だけです。</p>
+  </div>
+
+  <div class="prob">
+    <div class="lbl">練習問題</div>
+    <p>天の川の中心のブラックホール（約 400 万太陽質量）では、凍結の e 倍時間とかき混ぜ時間はどれくらいでしょうか（答え：4GM/c³ ≈ 79 秒、かき混ぜ時間 ≈ 1.6 × 10⁴ 秒 ≈ 4.6 時間）。</p>
+  </div>
+
+  <div class="record">
+    <h2 style="border:none;"><span class="n">番外編 51 まとめ</span>止まって見えるのは、反応の入口が遠く、通信路が細いから</h2>
+    <p>遠くの光は 96% 以上が素通りし（τ ≈ 0.04）、光どうしは (ω/m_e)⁶ で反応せず、光の時計は 0。PeV のガンマ線だけは CMB と対生成して約 7 kpc で消える。ブラックホールの地平線は外から見て e^(−t/4GM) で凍るが、情報の側では最大の記憶（10⁷⁷）と最速のかき混ぜ（3.5 ミリ秒）。「面倒になると計算をやめる」に一番近い物理は凍結の条件 Γ &lt; H。光の伝わり方は少なくともプランクエネルギーの 1.2 倍までサボっていない（GRB 090510）。既知の物理。</p>
+  </div>
+
+  <div class="nav">
+    <a href="shinka-bangai-deawanai.html">← 番外編㊿：重い粒子どうしは、出会えない</a>
+    <a href="index.html">目次へ</a>
+  </div>
+  <div class="foot">「進化は計算機」番外編 51。計算は research/qg27_light.py、Lean は research/lean/Light.lean。</div>
+
+
+</div>
+<p class="hint no-print">印刷 / PDF 化：Ctrl+P。図は、宇宙マイクロ波背景放射（CMB）の中を飛ぶ高エネルギーの光（ガンマ線）が、電子と陽電子の対を作って消えるまでの平均の距離（平均自由行程）をエネルギーの関数として描いたもの。2 PeV 付近で約 7 kpc（天の川の中心までの距離くらい）まで縮む。</p>
+<script>
+/* 共通：HiDPI canvas */
+function setupHiDPI(c){if(!c._w0){c._w0=c.width;c._h0=c.height;}var r=window.devicePixelRatio||1,w=c.clientWidth||c._w0,h=c._h0*w/c._w0;
+  c.width=Math.round(w*r);c.height=Math.round(h*r);var x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);return {ctx:x,w:w,h:h};}
+function randn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+</script>
+
+<script>
+(function(){
+  var D=[[3e14,72.2],[1e15,8.95],[2e15,7.09],[1e16,11.4],[1e17,53.4],[1e18,342]];
+  var cv=document.getElementById('cv'),c=cv.getContext('2d');
+  function draw(){
+    var W=cv.clientWidth||680,H=280;cv.width=W;cv.height=H;
+    var L=60,R=W-20,T=16,B=H-44,x0=14.3,x1=18.1,y0=0,y1=3;
+    function X(e){return L+(Math.log10(e)-x0)/(x1-x0)*(R-L);} function Y(v){return B-(Math.log10(v)-y0)/(y1-y0)*(B-T);}
+    c.clearRect(0,0,W,H);c.font='12px sans-serif';c.strokeStyle='#888';c.beginPath();c.moveTo(L,T);c.lineTo(L,B);c.lineTo(R,B);c.stroke();
+    c.fillStyle='#555';c.textAlign='center';[['1 PeV',1e15],['10 PeV',1e16],['100 PeV',1e17],['1 EeV',1e18]].forEach(function(p){c.fillText(p[0],X(p[1]),B+16);});c.fillText('ガンマ線のエネルギー',(L+R)/2,B+34);
+    c.textAlign='right';[1,10,100,1000].forEach(function(v){c.fillText(v+' kpc',L-6,Y(v)+4);});
+    c.strokeStyle='#999';c.setLineDash([5,4]);c.beginPath();c.moveTo(L,Y(8));c.lineTo(R,Y(8));c.stroke();c.setLineDash([]);
+    c.fillStyle='#777';c.textAlign='left';c.fillText('天の川の中心 8 kpc',X(2e16),Y(8)+16);
+    c.strokeStyle='#3a6fb0';c.lineWidth=2;c.beginPath();D.forEach(function(d,i){var p=[X(d[0]),Y(d[1])];if(i)c.lineTo(p[0],p[1]);else c.moveTo(p[0],p[1]);});c.stroke();
+    c.fillStyle='#3a6fb0';D.forEach(function(d){c.beginPath();c.arc(X(d[0]),Y(d[1]),3.5,0,7);c.fill();});
+    c.fillText('100 TeV では 7.6 万 kpc（図の外）',X(2.3e14)+8,T+12);
+  }
+  window.addEventListener('resize',draw);draw();
+})();
+</script>
+
+</body>
+</html>

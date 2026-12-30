@@ -524,3 +524,11 @@ L = L0 + aθ²/2、ĝ = (1/Nσ)Σ L(θ+σε_i) ε_i（ベースラインなし�
 - ユニタリティ ⟨σv⟩≤4π/(m²v)、v=0.3：Ωh²=0.12 の上限 m≈1.4e5 GeV。
 - 単極子：キッブル n/s~(T_c/M_Pl)³≈5.5e-10 → Ωh²~1e17。観測から n/s<8.7e-28。記憶による「Preskill の目安」は初期値より大きく矛盾したので削除。
 - Freeze.lean：slower、omega_sv、unitarity、mass_bound。sorry 0、標準公理。
+
+## 70. 止まって見える計算（番外 51、2026-12-30）
+- qg27_light.py：トムソン τ(z<6)=0.0385（完全電離模型）、n_eσ_Tc/H0=0.0020。光光散乱（EH）可視光×CMB σ~1e-74 cm²。
+- ブライト–ウィーラー × CMB（スペクトル積分）：平均自由行程 72/9.0/7.1/11/53/342 kpc（0.3/1/2/10/100/1000 PeV）。100 TeV で 7.6e4 kpc。
+- 固有時間：SN1987A ν（0.05 eV 仮定）7.4 時間、1e20 eV 陽子 1 億年 → 8.2 時間。
+- 地平線：4GM/c³（太陽 2e-5 s）、S=1e77（最初 cm/m 取り違えで 1e81 → 修正）、かき混ぜ 3.5 ms、ML 1e81 回/秒。
+- GRB 090510（Fermi 2009）E_QG,1 > 1.2 E_Pl を Web で確認。
+- Light.lean：proper_photon、proper_le、survive、freeze、fewer_than_one。sorry 0、標準公理。
