@@ -327,4 +327,73 @@ theorem gibbs_equality [Nonempty Ω] (p h : Ω → ℝ) (hp : ∀ ω, 0 < p ω) 
   rw [Finset.sum_sub_distrib, ← Finset.sum_mul, hqs, one_mul]
   ring
 
+/-! ### ベッケンシュタイン上限（カシーニ 2008 の形）
+  真空 p = e^{-k}/Z（k はモジュラー・ハミルトニアン）、励起状態 q。
+  ΔS = S(q) − S(p)、ΔK = E_q[k] − E_p[k] とすると、KL(q‖p) = ΔK − ΔS。
+  よって ΔS ≤ ΔK（ベッケンシュタイン）、さらに q ≤ K·p なら ΔK − ΔS ≤ log K。 -/
+
+/-- シャノン・エントロピー。 -/
+noncomputable def ent (q : Ω → ℝ) : ℝ := -∑ ω, q ω * Real.log (q ω)
+
+/-- KL = ΔK − ΔS（真空がギブス状態 e^{-k}/Z のとき）。 -/
+theorem kl_eq_dK_sub_dS [Nonempty Ω] (q k : Ω → ℝ) (hq : ∀ ω, 0 ≤ q ω) (hqs : ∑ ω, q ω = 1) :
+    let Z := ∑ ν, Real.exp (-k ν)
+    let p := fun ω => Real.exp (-k ω) / Z
+    kl q p = ((∑ ω, q ω * k ω) - ∑ ω, p ω * k ω) - (ent q - ent p) := by
+  intro Z p
+  have hZ : 0 < Z := Finset.sum_pos (fun ω _ => Real.exp_pos _) Finset.univ_nonempty
+  have hlogp : ∀ ω, Real.log (p ω) = -k ω - Real.log Z := by
+    intro ω
+    show Real.log (Real.exp (-k ω) / Z) = _
+    rw [Real.log_div (Real.exp_pos _).ne' hZ.ne', Real.log_exp]
+  have hps : ∑ ω, p ω = 1 := by
+    show ∑ ω, Real.exp (-k ω) / Z = 1
+    rw [← Finset.sum_div, div_self hZ.ne']
+  have hkl : ∀ ω, q ω * Real.log (q ω / p ω) = q ω * Real.log (q ω) - q ω * Real.log (p ω) := by
+    intro ω
+    rcases (hq ω).lt_or_eq with hpos | hzero
+    · rw [Real.log_div hpos.ne' (div_pos (Real.exp_pos _) hZ).ne']; ring
+    · rw [← hzero]; simp
+  unfold kl ent
+  simp only [hkl, hlogp, Finset.sum_sub_distrib]
+  have e1 : ∑ ω, q ω * (-k ω - Real.log Z) = -(∑ ω, q ω * k ω) - Real.log Z := by
+    rw [show (fun ω => q ω * (-k ω - Real.log Z)) = fun ω => -(q ω * k ω) - q ω * Real.log Z by
+      ext ω; ring]
+    rw [Finset.sum_sub_distrib, Finset.sum_neg_distrib, ← Finset.sum_mul, hqs, one_mul]
+  have e2 : ∑ ω, p ω * (-k ω - Real.log Z) = -(∑ ω, p ω * k ω) - Real.log Z := by
+    rw [show (fun ω => p ω * (-k ω - Real.log Z)) = fun ω => -(p ω * k ω) - p ω * Real.log Z by
+      ext ω; ring]
+    rw [Finset.sum_sub_distrib, Finset.sum_neg_distrib, ← Finset.sum_mul, hps, one_mul]
+  rw [e1, e2]
+  ring
+
+/-- ベッケンシュタイン上限（カシーニの形）：ΔS ≤ ΔK。 -/
+theorem bekenstein_casini [Nonempty Ω] (q k : Ω → ℝ) (hq : ∀ ω, 0 ≤ q ω) (hqs : ∑ ω, q ω = 1) :
+    let Z := ∑ ν, Real.exp (-k ν)
+    let p := fun ω => Real.exp (-k ω) / Z
+    ent q - ent p ≤ (∑ ω, q ω * k ω) - ∑ ω, p ω * k ω := by
+  intro Z p
+  have hZ : 0 < Z := Finset.sum_pos (fun ω _ => Real.exp_pos _) Finset.univ_nonempty
+  have hp : ∀ ω, 0 < p ω := fun ω => div_pos (Real.exp_pos _) hZ
+  have hps : ∑ ω, p ω = 1 := by
+    show ∑ ω, Real.exp (-k ω) / Z = 1
+    rw [← Finset.sum_div, div_self hZ.ne']
+  have h0 := kl_nonneg q p hq hqs (fun ω => (hp ω).le) hps (fun ω _ => hp ω)
+  have h1 := kl_eq_dK_sub_dS q k hq hqs
+  simp only at h1
+  linarith
+
+/-- 選択で作った励起（q ≤ K·p）なら、逆向きに ΔK − ΔS ≤ log K。 -/
+theorem bekenstein_selection [Nonempty Ω] (q k : Ω → ℝ) (K : ℝ) (hK : 0 < K)
+    (hq : ∀ ω, 0 ≤ q ω) (hqs : ∑ ω, q ω = 1)
+    (hdom : ∀ ω, q ω ≤ K * (Real.exp (-k ω) / ∑ ν, Real.exp (-k ν))) :
+    let Z := ∑ ν, Real.exp (-k ν)
+    let p := fun ω => Real.exp (-k ω) / Z
+    ((∑ ω, q ω * k ω) - ∑ ω, p ω * k ω) - (ent q - ent p) ≤ Real.log K := by
+  intro Z p
+  have h1 := kl_eq_dK_sub_dS q k hq hqs
+  simp only at h1
+  have h2 := kl_le_log_of_dom q p K hK hq hqs hdom
+  linarith
+
 end SpeedLimit

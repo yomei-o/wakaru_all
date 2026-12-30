@@ -1,0 +1,116 @@
+<!--title:重力の手前で ── AI の量子重力論文と、選択の定理が同じ不等式を使っている場所 ｜ 進化は計算機 番外編⑳|hint:印刷 / PDF 化：Ctrl+P。図は格子の自由場で計算した、モジュラー・ハミルトニアンの変化 ΔK（点）と、ビソニャーノ–ウィッチマンの予言 2π∫x ΔT₀₀（線）です。-->
+  <div class="series"><span>進化は計算機</span><span class="ep">番外編 ⑳ ／ 予言を証明する（3）</span></div>
+  <p class="eyebrow">話題の AI 量子重力論文を、このシリーズの定理から読む</p>
+  <h1>重力の手前で
+    <span class="sub">2026 年 11 月、OpenAI の AI と共同で書かれた量子重力の論文が話題になった。その土台にある「ベッケンシュタイン上限」は、番外編⑰で Lean 証明したギブスの不等式と同じ一行から出る。<br>格子の場の量子論でそれを確かめ、Lean で形式証明した。選択の定理を足すと、真空からの「当たりくじ」の確率がウンルー温度のボルツマン因子になる。</span>
+  </h1>
+  <div class="byline">
+    <span>道具：番外編⑰の選択の速度制限、番外編⑲の量子版、番外編⑬のエントロピー</span>
+    <span>フック式：\(\displaystyle D(\rho\|\sigma)=\Delta K-\Delta S\ \ge0\)</span>
+  </div>
+
+  <p class="lead">「ChatGPT が量子重力を一部解いた」という話は、実際には二つの別の仕事です。どちらもまだ査読を通っていません。ここでは、まず何が主張されているかを整理し、次にこのシリーズで証明してきた不等式とどこで重なるかを、数値と Lean で確かめます。</p>
+
+  <h2><span class="n">01</span>話題の二つの仕事</h2>
+  <div class="tw"><table class="dt">
+    <tr><th></th><th>グラビトンの散乱振幅（2026 年 3 月）</th><th>ヌル錐からの重力の代数的量子化（2026 年 11 月）</th></tr>
+    <tr><td>著者</td><td>Guevara・Lupsasca・Skinner・Strominger・Weil（arXiv:2603.04330）</td><td>Chandrasekaran（単著、arXiv:2611.34924）</td></tr>
+    <tr><td>AI の役割（著者側の説明）</td><td>グルーオンの結果を渡された GPT-5.2 Pro が、グラビトン版の振幅を組み立て、下書きを書いた</td><td>GPT-6 Astra との数か月の往復（報道では数億トークン）</td></tr>
+    <tr><td>主張</td><td>「ゼロと思われていた」負のヘリシティ 1 個のグラビトンの木振幅が、クライン空間の半共線な配置では 0 でない。ある領域では w<sub>1+∞</sub> の対称性から再帰的に決まる</td><td>4 次元のローレンツ型の真空重力を、背景によらず量子化。観測量の代数は I<sub>∞</sub> 型、因果ダイヤモンドのヒルベルト空間は有限次元、エントロピーは 't Hooft の \(A^{3/4}\) で抑えられ、ブラックホールの面積則と、Sen の対数補正の係数を再現する</td></tr>
+    <tr><td>評価</td><td>主張はもともと控えめ（量子重力の「小さな一歩」）。全 n の式は解析性の仮定つき</td><td>Oppenheim「量子重力の理論には程遠い」、Woit「検証に耐えない」。Mogni（arXiv:2611.40520）は有限次元性の議論の穴を指摘。「計算は合っているが検証可能な予言がない」という声も</td></tr>
+  </table></div>
+  <p>このシリーズが判定できる立場にあるのは二つ目の論文の一部、つまり<strong>エントロピーの上限</strong>のところです。一つ目の散乱振幅は、番外編⑯の QED の振幅とは違って木のレベルの有理的な量で、ES や選択の定理との数学的なつながりは見つかりませんでした。</p>
+
+  <h2><span class="n">02</span>ベッケンシュタイン上限は、ギブスの不等式だった</h2>
+  <p>ベッケンシュタイン（1981）は「半径 R、エネルギー E の物体のエントロピーは \(S\le2\pi ER\) を超えない」と主張しました。場の量子論ではエントロピーが発散するので長く定式化が難しかったのですが、カシーニ（2008）が次の形で証明しました。真空を領域に制限した状態 σ を \(\sigma=e^{-K}/Z\) と書くと（K をモジュラー・ハミルトニアンという）、任意の励起状態 ρ について</p>
+  <div class="calc">
+    <span class="tag">カシーニの形（Lean で形式証明：bekenstein_casini）</span>
+    $$D(\rho\|\sigma)=\Delta\langle K\rangle-\Delta S\ \ge0\qquad\Longrightarrow\qquad\Delta S\le\Delta\langle K\rangle$$
+    <p style="margin:10px 0 0;">ビソニャーノ–ウィッチマンの定理で、半空間の K は \(2\pi\int x\,T_{00}\,dx\)（境界からの距離 x で重みをつけたエネルギー）。すると \(\Delta S\le2\pi\int x\,\Delta T_{00}\le2\pi ER\) で、ベッケンシュタインの形になる。</p>
+  </div>
+  <p>左の「D ≥ 0」は、番外編⑰の定理の第一歩（<code>gibbs</code>・<code>kl_nonneg</code>）そのものです。番外編⑰の Lean ファイルに、真空がギブス状態のときの等式 \(D=\Delta K-\Delta S\)（<code>kl_eq_dK_sub_dS</code>）と上限（<code>bekenstein_casini</code>）を加えました。sorry は 0 個です。</p>
+
+  <h2><span class="n">03</span>格子の場で確かめる</h2>
+  <p>64 個の調和振動子の鎖（質量のほぼない自由なスカラー場）の基底状態を、右半分の領域に制限しました。モジュラー・ハミルトニアンは二次形式で厳密に書けます。ただし固有値が 280 を超える桁落ちがあるので、mpmath で 300 桁の精度で計算しました（qg1_bekenstein.py）。境界から距離 x₀ のところに局所的な励起（質量を上げる・ばねを弱める・ばねを強める）を入れ、ΔS、ΔK、ビソニャーノ–ウィッチマンの予言 \(2\pi\sum x\,\Delta e\) を比べます。</p>
+  <div class="tw"><table class="dt">
+    <tr><th>x₀</th><th>励起</th><th>ΔS</th><th>ΔK</th><th>\(2\pi\sum x\Delta e\)</th><th>ΔK ／ 予言</th></tr>
+    <tr><td>3</td><td>質量 ＋</td><td>−0.305</td><td>1.284</td><td>1.236</td><td>1.039</td></tr>
+    <tr><td>3</td><td>ばね弱</td><td>＋0.008</td><td>1.492</td><td>1.500</td><td>0.994</td></tr>
+    <tr><td>3</td><td>ばね強</td><td>−0.007</td><td>1.991</td><td>1.999</td><td>0.996</td></tr>
+    <tr><td>6</td><td>ばね弱</td><td>＋0.008</td><td>2.581</td><td>2.616</td><td>0.987</td></tr>
+    <tr><td>10</td><td>ばね弱</td><td>＋0.007</td><td>3.973</td><td>4.104</td><td>0.968</td></tr>
+    <tr><td>16</td><td>ばね弱</td><td>＋0.006</td><td>5.847</td><td>6.332</td><td>0.923</td></tr>
+  </table></div>
+  <div class="fig">
+    <div class="cap">図：ΔK（点）とビソニャーノ–ウィッチマンの予言 \(2\pi\sum x\Delta e\)（線）。境界の近くでは 1〜4% で一致し、領域の端（32 サイト）に近づくと有限サイズの効果でずれる</div>
+    <canvas id="cv" width="680" height="280"></canvas>
+  </div>
+  <p>上限 ΔS ≤ ΔK は全例で、しかも大きな余裕をもって成り立ちました（ΔS が正の「ばね弱」でも ΔS/ΔK ≈ 0.005）。K が「境界からの距離 × エネルギー」の 2π 倍になっていることも、境界のそばでは 1〜4% の精度で見えます。</p>
+
+  <h2><span class="n">04</span>選択の定理を足す：当たりくじはウンルー温度で抑えられる</h2>
+  <p>番外編⑰の後半は「K 回に 1 回の選択なら \(D\le\ln K\)」でした。これを 02 の等式と組み合わせると、逆向きの不等式が出ます。</p>
+  <div class="calc">
+    <span class="tag">選択版（Lean で形式証明：bekenstein_selection）</span>
+    $$\rho\le K\sigma\quad\Longrightarrow\quad\Delta\langle K\rangle-\Delta S\le\ln K$$
+    <p style="margin:10px 0 0;">言い換えると、真空を測って都合のよい結果だけを残す（後選択する）ことで励起 ρ を作れる確率は、\(e^{-(\Delta K-\Delta S)}\) を超えない。</p>
+  </div>
+  <p>距離 x の場所にエネルギー E の励起を「真空の揺らぎの当たりくじ」として見つける確率は、およそ \(e^{-2\pi xE}\) 以下です。これは温度 \(T=1/(2\pi x)\) のボルツマン因子で、加速する観測者が真空を熱く感じるウンルー温度（境界から x の点に止まっている観測者の加速度は 1/x）とぴったり同じ形です。番外編⑰で「選択の速度制限は第二法則の一つの顔」と書いたのと同じように、ここでは<strong>選択の定理が、真空の熱さ（ウンルー効果）の一つの顔</strong>になっています。ただし後選択が量子でできることは選択より多く（番外編⑲の測定の反作用）、この上限は \(\rho\le K\sigma\) を満たす選択に限ります。</p>
+
+  <h2><span class="n">05</span>AI の論文とつながる場所</h2>
+  <p>Chandrasekaran は、2022 年の Chandrasekaran–Longo–Penington–Witten の論文で、重力を入れると観測量の代数が III 型から II 型に変わり、一般化エントロピー（面積 ／ 4G ＋ 外側のエントロピー）が意味を持つことを示した一人です。今回の論文はさらに進んで、因果ダイヤモンドの代数が <strong>I 型で、ヒルベルト空間は有限次元</strong>だと主張しています。</p>
+  <ul>
+    <li>このシリーズの Lean の定理（番外編⑰・⑳）は、すべて<strong>有限の世界</strong>（I 型そのもの）で証明しています。論文の主張が正しければ、選択の速度制限もカシーニの上限も選択版も、因果ダイヤモンドの上でそのまま定理になります。</li>
+    <li>逆に、論文の \(A^{3/4}\) の上限は、03 の格子のような「重力のない場」に、ブラックホールにならない条件 \(E\lesssim R\) を足すと出る古典的な見積もり（'t Hooft）と同じ形です。ここまでは既知の物理で、新しいのは「それが量子化の帰結として出る」という主張のほうです。</li>
+    <li>論文の決め手である「有限次元性」は、まさに Mogni の批判が向いている部分です。このシリーズの道具ではその真偽は判定できません。</li>
+  </ul>
+
+  <div class="caveat">
+    <span class="tag">正直な線</span>
+    <p style="margin-top:0;">ベッケンシュタイン上限のカシーニの証明、ビソニャーノ–ウィッチマンの定理、格子でのモジュラー・ハミルトニアンの計算（Casini–Huerta など）、ウンルー効果、CLPW の II 型の議論、't Hooft の \(A^{3/4}\) は、どれも<strong>既知</strong>です。新しいのは、番外編⑰の Lean ファイルに有限版のカシーニの上限と「選択版」を加えたこと、それを格子の数値と並べたことだけです。選択版の不等式は D ≤ D<sub>max</sub> と D = ΔK − ΔS を組み合わせた一行の帰結で、物理として新しい予言ではありません。</p>
+    <p style="margin-bottom:0;">二つの AI 論文の中身はアブストラクトと報道・批判から整理したもので、本文の計算を追試したわけではありません。散乱振幅の論文とこのシリーズとの関係は「見つからなかった」が結論です。</p>
+  </div>
+
+  <div class="prob">
+    <div class="lbl">練習問題</div>
+    <ol>
+      <li>半径 R の箱に温度 T の光子気体を入れる。エネルギー \(E\sim R^3T^4\)、エントロピー \(S\sim R^3T^3\)。ブラックホールにならない条件 \(E\lesssim R\)（G = 1）から、S の上限が \(R^{3/2}\sim A^{3/4}\) になることを示せ。
+        <details><summary>答えを見る</summary><div class="ans">\(R^3T^4\lesssim R\) より \(T\lesssim R^{-1/2}\)。\(S\sim R^3T^3\lesssim R^{3/2}\)。面積 \(A\sim R^2\) なので \(S\lesssim A^{3/4}\)。これは面積則 \(A/4\) より小さく、ブラックホールより少ないエントロピーしか持てない。</div></details></li>
+      <li>02 の等式 \(D(\rho\|\sigma)=\Delta K-\Delta S\) を、\(\sigma=e^{-K}/Z\) を代入して確かめよ。
+        <details><summary>答えを見る</summary><div class="ans">\(D=\mathrm{tr}\rho\ln\rho-\mathrm{tr}\rho\ln\sigma=-S(\rho)+\langle K\rangle_\rho+\ln Z\)。σ 自身では \(0=-S(\sigma)+\langle K\rangle_\sigma+\ln Z\)。引き算すると \(D=\Delta K-\Delta S\)。</div></details></li>
+    </ol>
+  </div>
+
+  <div class="record">
+    <h2 style="border:none;"><span class="n">番外編⑳まとめ</span>量子重力の入口にも、同じ一行がある</h2>
+    <p>話題の AI 量子重力論文のうち、このシリーズとつながるのはエントロピーの上限の部分だった。ベッケンシュタイン上限はカシーニの形では「相対エントロピー ≥ 0」で、番外編⑰で Lean 証明したギブスの不等式そのもの。格子の場で ΔS ≤ ΔK と K ≈ 2π∫x T₀₀ を確かめ、有限版を Lean で形式証明した。選択の定理を足すと、真空からの当たりくじの確率はウンルー温度のボルツマン因子で抑えられる。論文が主張する「有限次元の因果ダイヤモンド」が正しければ、ここでの定理はそのまま重力のある世界の定理になる ── その「正しければ」が、いま議論されているところだ。</p>
+  </div>
+
+  <div class="nav">
+    <a href="shinka-bangai-ryoshi.html">← 番外編⑲：量子へ</a>
+    <a href="index.html">目次へ</a>
+  </div>
+  <div class="foot">「進化は計算機」番外編⑳。数値は research/qg1_bekenstein.py（mpmath 300 桁）、形式証明は research/lean/SpeedLimit.lean の bekenstein_casini・bekenstein_selection。論文：arXiv:2603.04330、arXiv:2611.34924、arXiv:2611.40520。</div>
+<!--SCRIPT-->
+<script>
+(function(){
+  var cv=document.getElementById('cv'),c=cv.getContext('2d');
+  var x0=[3,6,10,16];
+  var data={'質量 ＋':{k:[1.28404,2.54689,4.10333,6.00080],b:[1.23634,2.52762,4.20758,6.59124],col:'#c0603a'},
+            'ばね弱':{k:[1.49157,2.58104,3.97293,5.84699],b:[1.50023,2.61587,4.10367,6.33204],col:'#2f8a55'},
+            'ばね強':{k:[1.99096,3.45910,5.33562,7.86334],b:[1.99935,3.50682,5.51526,8.52559],col:'#3a6ea5'}};
+  function draw(){
+    var W=cv.clientWidth||680,H=280;cv.width=W;cv.height=H;var L=44,R=W-130,T=14,B=H-34;
+    function X(v){return L+v/18*(R-L);}function Y(v){return B-v/9*(B-T);}
+    c.clearRect(0,0,W,H);c.font='12px sans-serif';c.strokeStyle='#dde5df';c.fillStyle='#6a7a6e';
+    for(var v=0;v<=9;v+=3){c.beginPath();c.moveTo(L,Y(v));c.lineTo(R,Y(v));c.stroke();c.fillText(v,L-16,Y(v)+4);}
+    for(var u=0;u<=18;u+=3){c.fillText(u,X(u)-4,B+16);}c.fillText('励起の位置 x₀（格子単位）',L+(R-L)/2-70,B+30);
+    var yo=0;
+    for(var key in data){var d=data[key];c.strokeStyle=d.col;c.lineWidth=1.5;c.beginPath();
+      for(var i=0;i<4;i++){if(i==0)c.moveTo(X(x0[i]),Y(d.b[i]));else c.lineTo(X(x0[i]),Y(d.b[i]));}c.stroke();
+      c.fillStyle=d.col;for(var i=0;i<4;i++){c.beginPath();c.arc(X(x0[i]),Y(d.k[i]),4,0,7);c.fill();}
+      c.fillText(key,R+14,T+14+yo);yo+=18;}
+    c.fillStyle='#6a7a6e';c.fillText('点：ΔK',R+14,T+14+yo+6);c.fillText('線：2πΣxΔe',R+14,T+32+yo+6);
+  }
+  window.addEventListener('resize',draw);draw();
+})();
+</script>
