@@ -447,3 +447,7 @@ L = L0 + aθ²/2、ĝ = (1/Nσ)Σ L(θ+σε_i) ε_i（ベースラインなし�
 ## 56. シーソー（番外㊲、2026-12-30）
 - qg16_seesaw.py：Δm²_atm=2.51e-3 → m₃=50.1 meV、m₂=8.6 meV、和 58.7 meV。M_R=m_D²/m₃：トップ 6.04e14、b 3.52e11、τ 6.32e10、電子 5.21e3 GeV。素朴な固有値の式は倍精度で 0（桁落ち）、有理化で 5.046e-11 GeV。
 - Seesaw.lean：lam_eig、neg_lam、upper（−λ₋ ≤ m²/M）、lower（m²M/(M²+m²) ≤ −λ₋）。一発で通った。
+
+## 57. 量子異常と電荷の量子化（番外㊳、2026-12-30）
+- Anomaly.lean：classify（Q≠0 なら L=−3Q、e=6Q、(u,d)=(−4Q,2Q) か (2Q,−4Q)。三次式 = −18Q(u+4Q)(u−2Q) を linear_combination 一行）、sm_solution、third、bl_family（ν_R ありで Y+ε(B−L) が全 ε で成立、ring）、majorana_restores。一発で通った。
+- ㉝の「標準模型だけでは理由がない」は古典の話に限ると修正し、㊳へリンク。
