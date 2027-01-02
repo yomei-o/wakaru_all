@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>時間の矢は、有限の桁の計算機から ── 逆回しできる更新でも、桁が尽きると戻れない ｜ 進化は計算機 番外編 98</title>
+<script>
+  window.MathJax = { tex:{inlineMath:[['\\(','\\)']],displayMath:[['$$','$$']]}, svg:{fontCache:'global'} };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" id="MathJax-script"></script>
+<style>
+  :root{
+    --ink:#16211a; --ink-soft:#4a5a4f;
+    --paper:#f1f6ef; --paper-edge:#d6e4d2;   /* 緑の紙：進化・集団 */
+    --side:#2f5a3c; --side-bg:#e5efe2;
+    --warn:#8a4b2f;
+    --calc:#2a6a45; --calc-bg:#e5efe2;
+    --rule:#cfe0ca; --hair:#a9c9a2;
+    --acc:#2f8a55;
+    --grid:#dbe9d6;
+    --c1:#c0603a; --c2:#2f6fb0; --c3:#2f8a55; --c4:#8a5cb0;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0;background:var(--paper-edge);color:var(--ink);
+    font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho",'Noto Serif JP',serif;
+    line-height:1.92;font-size:17px;letter-spacing:.01em;}
+  .sheet{max-width:770px;margin:32px auto;background:var(--paper);
+    padding:64px 70px 90px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 20px 60px rgba(0,0,0,.10);
+    border:1px solid var(--paper-edge);}
+  .sans,.series,.eyebrow,.byline,h2 .n,.aside,.caveat,.calc .tag,.fig .cap,.controls,.readout,.legend,table.dt,.keybox .lbl,.prob .lbl,details,.nav a,.foot,.hint,.btn{
+    font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",'Noto Sans JP',sans-serif;}
+  .series{font-size:12px;letter-spacing:.3em;color:var(--acc);margin:0 0 6px;font-weight:700;
+    display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;}
+  .series .ep{color:var(--ink-soft);letter-spacing:.14em;font-weight:600;font-size:11.5px;}
+  .eyebrow{font-size:12px;letter-spacing:.16em;color:var(--side);margin:0 0 22px;font-weight:600;}
+  h1{font-size:34px;line-height:1.3;margin:0 0 8px;font-weight:600;letter-spacing:.02em;}
+  h1 .sub{display:block;font-size:18px;color:var(--ink-soft);font-weight:400;margin-top:14px;letter-spacing:.05em;line-height:1.7;}
+  .byline{font-size:12.5px;color:var(--ink-soft);letter-spacing:.06em;margin-top:26px;padding-top:18px;
+    border-top:2px solid var(--ink);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+  h2{font-size:23px;font-weight:600;margin:54px 0 4px;letter-spacing:.03em;line-height:1.42;}
+  h2 .n{color:var(--acc);font-size:13.5px;letter-spacing:.12em;display:block;margin-bottom:3px;font-weight:600;}
+  h3{font-size:17px;font-weight:600;margin:28px 0 2px;letter-spacing:.02em;}
+  p{margin:15px 0;}
+  .lead{font-size:19px;line-height:1.85;}
+  em{font-style:normal;background:linear-gradient(transparent 62%, #c5e2bf 62%);padding:0 .05em;}
+  strong{font-weight:600;}
+  .aside{margin:24px 0;background:var(--side-bg);border-left:3px solid var(--side);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#1f3a28;}
+  .aside .tag,.caveat .tag,.calc .tag{display:block;font-size:11px;letter-spacing:.2em;font-weight:700;margin-bottom:7px;}
+  .aside .tag{color:var(--side);}
+  .caveat{margin:24px 0;background:#f6ede4;border-left:3px solid var(--warn);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#3f2a1c;}
+  .caveat .tag{color:var(--warn);}
+  .calc{margin:26px 0;background:var(--calc-bg);border:1px solid #c9dfc3;border-left:3px solid var(--calc);padding:18px 24px 8px;border-radius:2px;}
+  .calc .tag{color:var(--calc);}
+  .fig{margin:26px 0;padding:18px 20px 20px;background:#f8fbf7;border:1px solid var(--rule);border-radius:4px;}
+  .fig .cap{font-size:12.5px;color:var(--ink-soft);margin-bottom:10px;letter-spacing:.03em;}
+  .fig canvas{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--grid);border-radius:2px;touch-action:none;}
+  .controls{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:14px;font-size:13px;color:var(--ink-soft);}
+  .controls label{display:flex;flex-direction:column;gap:4px;min-width:220px;flex:1;}
+  .controls .val{color:var(--acc);font-weight:700;}
+  input[type=range]{width:100%;accent-color:var(--acc);}
+  .btn{font-size:13px;color:var(--acc);background:#eef6eb;border:1px solid var(--rule);border-radius:3px;padding:8px 14px;cursor:pointer;font-weight:600;}
+  .btn:hover{background:#e2efdd;}
+  .readout{font-size:13.5px;margin-top:10px;padding:9px 13px;border-radius:3px;font-weight:600;line-height:1.6;background:#e5efe2;color:#245c3a;}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--ink-soft);margin-top:8px;}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .swatch{width:12px;height:12px;border-radius:50%;display:inline-block;}
+  table.dt{width:100%;border-collapse:collapse;margin:22px 0;font-size:13.5px;}
+  table.dt th,table.dt td{border:1px solid var(--rule);padding:9px 12px;text-align:left;line-height:1.6;vertical-align:top;}
+  table.dt th{background:var(--side-bg);color:var(--side);font-weight:700;letter-spacing:.04em;font-size:12.5px;}
+  table.dt td .g{color:var(--acc);font-weight:700;}
+  .tw{overflow-x:auto;}
+  mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%;}
+  .divider{text-align:center;color:var(--hair);letter-spacing:1em;margin:46px 0;font-size:12px;}
+  .keybox{margin:30px 0;padding:20px 26px;border:1.5px solid var(--ink);background:#fcfefb;border-radius:2px;}
+  .keybox .lbl{font-size:11px;letter-spacing:.2em;color:var(--ink-soft);font-weight:700;margin-bottom:4px;}
+  .prob{margin:30px 0;padding:22px 26px 10px;border:1.5px dashed var(--acc);border-radius:2px;background:#eef6eb;}
+  .prob .lbl{font-size:11px;letter-spacing:.2em;color:var(--acc);font-weight:700;margin-bottom:10px;}
+  .prob ol{margin:0;padding-left:1.3em;} .prob li{margin:10px 0;}
+  details{margin-top:12px;font-size:14px;}
+  summary{cursor:pointer;color:var(--acc);font-weight:600;letter-spacing:.04em;}
+  details[open] summary{margin-bottom:8px;} .ans{color:#1f4f33;line-height:1.75;}
+  .record{margin:52px 0 8px;padding:30px 34px;border:1.5px solid var(--rule);border-radius:2px;background:linear-gradient(180deg,#fcfefb,#e8f1e5);}
+  .record h2{margin-top:0;} .record p:last-child{margin-bottom:0;}
+  .nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 0;}
+  .nav a{font-size:13px;color:var(--acc);text-decoration:none;padding:10px 16px;border:1px solid var(--rule);border-radius:3px;background:#eef6eb;font-weight:600;letter-spacing:.03em;}
+  .nav a:hover{background:#e2efdd;}
+  .foot{margin-top:56px;padding-top:20px;border-top:1px solid var(--rule);font-size:12px;color:var(--ink-soft);line-height:1.7;letter-spacing:.03em;}
+  .hint{max-width:770px;margin:18px auto 0;font-size:12.5px;color:#5a6a5e;text-align:center;letter-spacing:.05em;}
+  .toc a{color:var(--ink);text-decoration:none;display:block;padding:18px 22px;border:1px solid var(--rule);border-radius:3px;background:#fbfdfa;margin:14px 0;}
+  .toc a:hover{background:#eef6eb;}
+  .toc .no{font-size:12px;letter-spacing:.16em;color:var(--acc);font-weight:700;}
+  .toc .tt{font-size:20px;font-weight:600;display:block;margin:2px 0 4px;}
+  .toc .ds{font-size:14px;color:var(--ink-soft);line-height:1.75;display:block;}
+  .toc .hk{font-size:12.5px;color:var(--side);font-weight:700;display:block;margin-top:6px;}
+  @media print{
+    @page{size:A4;margin:18mm 16mm;}
+    body{background:#fff;font-size:11pt;line-height:1.72;}
+    .sheet{box-shadow:none;border:none;margin:0;max-width:none;padding:0;}
+    h1{font-size:24pt;} h1 .sub{font-size:12.5pt;}
+    h2{font-size:15pt;margin-top:24pt;break-after:avoid;}
+    .aside,.caveat,.calc,.keybox,.record,.prob,.fig,table.dt{break-inside:avoid;}
+    .controls,details,.no-print,.nav{display:none;}
+  }
+  @media (max-width:640px){ .sheet{padding:40px 16px 60px;margin:0;} h1{font-size:25px;} body{font-size:16px;} .controls label{min-width:100%;} }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="series"><span>進化は計算機</span><span class="ep">番外編 98 ／ 宇宙は学習している（13）</span></div>
+  <p class="eyebrow">91 で、物理の時間は「学習率を 90° 回した学習」で、逆回しできる。では、なぜ時間には向きがあるのか</p>
+  <h1>時間の矢は、有限の桁の計算機から
+    <span class="sub">逆回しできる（面積を保つ）カオスの更新、標準写像で 20 万粒を動かした。小さな四角に集めた粒の粗視化エントロピーは 1.29 から 6.36 へ増えるが、厳密に逆回しすると 1.29 に戻る。ところが途中で 1 回だけ ε のずれを入れると、逆回しできる最長の歩数 t* は ε = 10⁻³、10⁻⁶、10⁻⁹、10⁻¹²、10⁻¹⁵ で 4、24、44、64、84 と一直線に並び、桁を 1000 倍細かくしても 20 歩しか延びない（t* ∝ ln(1/ε)）。ずれを入れなくても、64 ビットの浮動小数点そのものの丸めで、80 歩を越えると戻れなくなる（戻る割合 0.67、100 歩で 0.27）。時間の矢は、法則が逆回しできないからではなく、計算機の桁が有限だから生まれる。</span>
+  </h1>
+  <div class="byline">
+    <span>道具：標準写像（K = 1.5）、粗視化エントロピー、リャプノフ指数、逆回し（ロシュミットの問い）、Lean</span>
+    <span>\(t^*\approx\dfrac{\ln(\delta/\varepsilon)}{\lambda},\qquad \varepsilon=2^{-n}\Rightarrow t^*\propto n\)</span>
+  </div>
+
+  <p class="lead">物理の基本法則は、時間を逆にしても成り立ちます（91 の θ = π/2 の更新も逆回しできます）。それなのに、こぼれたミルクはコーヒーから戻りません。ボルツマンにロシュミットが投げかけた、この「逆回しの問い」を、計算機で直接やってみます（<code>research/ml15_arrow.py</code>）。</p>
+
+  <h2><span class="n">01</span>広がって、厳密になら戻る</h2>
+  <p>標準写像（p ← p + K sin x、x ← x + p）は、面積を保つ逆回しできる更新で、K = 1.5 ではほとんどの場所でカオスです。小さな四角（0.3 × 0.3）に 20 万粒を集めて進めると、32 × 32 のますで数えた粗視化エントロピーは 1.29 → 3.27（5 歩）→ 4.86（10 歩）→ 6.36（40 歩）と増えます（最大 ln 1024 = 6.93）。でも 40 歩を厳密に逆回しすると、全粒が元の位置に戻り、エントロピーも 1.29 に戻ります。</p>
+
+  <h2><span class="n">02</span>途中で少しだけずらすと</h2>
+  <div class="tblwrap"><table>
+    <tr><th>40 歩目に入れたずれ ε</th><th>0</th><th>10⁻¹⁵</th><th>10⁻¹²</th><th>10⁻⁹</th><th>10⁻⁶</th><th>10⁻³</th></tr>
+    <tr><td>戻った後のエントロピー（最初 1.29）</td><td>1.29</td><td>1.29</td><td>1.31</td><td>2.03</td><td>5.02</td><td>6.37</td></tr>
+    <tr><td>元の位置に戻った割合</td><td>1</td><td>1</td><td>0.99</td><td>0.67</td><td>0.086</td><td>0.001</td></tr>
+  </table></div>
+
+  <h2><span class="n">03</span>逆回しできる時間は、桁の数に比例するだけ</h2>
+  <div class="fig">
+    <div class="cap">図：ずれ ε と、逆回しできる最長の歩数 t*（半分の粒が戻る）</div>
+    <canvas id="cv" width="680" height="220"></canvas>
+  </div>
+  <p>t* は 4、24、44、64、84 と、ε が 1000 分の 1 になるごとにちょうど 20 歩ずつ延びます。ずれは e^{λt} で育つので、t* = ln(δ/ε)/λ です（Lean の <code>reach</code>）。桁を 1000 倍細かくしても、延びるのは ln 1000/λ だけ（<code>log_gain</code>）。n ビットの計算機なら、逆回しできる時間は n に比例するだけです（<code>bits_linear</code>）。傾きから読む実効的な伸び率は 0.345/歩で、位相空間全体の平均のリャプノフ指数 0.195 より大きいのは、最初に集めた場所が強いカオスの領域だからです。</p>
+  <p>ずれを入れなくても、64 ビットの浮動小数点の丸め（約 10⁻¹⁶）だけで、60 歩で 0.97、80 歩で 0.67、100 歩で 0.27 しか戻りません。</p>
+
+  <h2><span class="n">04</span>計算機の言葉で</h2>
+  <ul>
+    <li><strong>二つの矢</strong>：粗視化エントロピーの増加（01）は、見る側の解像度が有限（93）だから。逆回しの失敗（02、03）は、計算する側の桁が有限だから。</li>
+    <li><strong>宇宙の桁</strong>：76 で見たように、宇宙の情報量は地平線の面積で上限がある（約 10¹²² ビット）。どんなに桁が多くても有限なら、カオスのある世界では、ln(桁) に比例する時間しか逆回しできない。</li>
+  </ul>
+
+  <h2><span class="n">05</span>予想</h2>
+  <ul>
+    <li><strong>予想 P</strong>：時間の矢は、基本法則の非可逆性ではなく、宇宙の計算機の桁（状態を表すビット数）が有限であることから生まれる。逆回しできる時間の上限は ln(ビット数)/λ で、カオスのない（可積分な）部分系だけがこの上限を越えて逆回しできる（スピンエコーなど）。</li>
+  </ul>
+
+  <div class="caveat">
+    <span class="tag">正直な線</span>
+    <p style="margin-top:0;">ロシュミットの逆回しの問い（1876）、粗視化による H 定理、カオスでのずれの指数的な成長とリャプノフ時間、浮動小数点で逆回しが壊れること、t* ∝ ln(1/ε) は、どれも<strong>既知</strong>です（統計力学と力学系の教科書の話題です）。新しいのは、「宇宙の桁は有限」という計算機の見方（76）とつなげたことだけです。</p>
+    <p style="margin-bottom:0;"><strong>限界</strong>：時間の矢の標準的な説明は「宇宙の始まりのエントロピーがとても低かった」（過去仮説）で、この計算も「最初に小さな四角に集めた」という低エントロピーの初期条件を使っています。有限の桁は「戻れない」理由にはなりますが、「最初がなぜ低エントロピーか」は説明しません（85 の「初期は粗いが満杯」とのつながりは未解決）。量子力学のユニタリな更新はカオスでもずれが指数的に育たない（重なりは保たれる）ので、量子での対応は別に考える必要があります。</p>
+  </div>
+
+  <div class="record">
+    <h2 style="border:none;"><span class="n">番外編 98 まとめ</span>逆回しできる時間は、桁の対数に比例するだけ</h2>
+    <p>標準写像で粗視化エントロピー 1.29 → 6.36、厳密な逆回しで戻る。ずれ ε で t* = 4、24、44、64、84（ε = 10⁻³…10⁻¹⁵、1000 倍で 20 歩）。64 ビットの丸めだけで 80 歩を越えると戻れない。時間の矢は有限の桁から。</p>
+  </div>
+
+  <div class="nav">
+    <a href="shinka-bangai-jikan1.html">← 番外編 97：なぜ時間は 1 次元か</a>
+    <a href="index.html">目次へ</a>
+  </div>
+  <div class="foot">「進化は計算機」番外編 98。計算は research/ml15_arrow.py、Lean は research/lean/Arrow.lean。</div>
+
+
+</div>
+<p class="hint no-print">印刷 / PDF 化：Ctrl+P。図は途中に入れたずれ ε（横、対数）と、逆回しできる最長の歩数 t*（縦）。点が一直線に並ぶ：桁を 1000 倍細かくしても 20 歩しか延びない。</p>
+<script>
+/* 共通：HiDPI canvas */
+function setupHiDPI(c){if(!c._w0){c._w0=c.width;c._h0=c.height;}var r=window.devicePixelRatio||1,w=c.clientWidth||c._w0,h=c._h0*w/c._w0;
+  c.width=Math.round(w*r);c.height=Math.round(h*r);var x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);return {ctx:x,w:w,h:h};}
+function randn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+</script>
+
+<script>
+(function(){
+  var P=[[-15,84],[-12,64],[-9,44],[-6,24],[-3,4]];
+  var cv=document.getElementById('cv'),c=cv.getContext('2d');
+  function draw(){
+    var W=cv.clientWidth||680,H=220;cv.width=W;cv.height=H;
+    var L=46,Rt=W-20,T=14,B=H-34;
+    function X(v){return L+(v+16)/14*(Rt-L);} function Y(v){return B-v/100*(B-T);}
+    c.clearRect(0,0,W,H);c.font='12px sans-serif';c.strokeStyle='#888';c.beginPath();c.moveTo(L,T);c.lineTo(L,B);c.lineTo(Rt,B);c.stroke();
+    c.fillStyle='#555';c.textAlign='center';[-15,-12,-9,-6,-3].forEach(function(v){c.fillText('1e'+v,X(v),B+16);});c.fillText('途中に入れたずれ ε',(L+Rt)/2,B+30);
+    c.textAlign='right';[0,25,50,75,100].forEach(function(v){c.fillText(v,L-6,Y(v)+4);});
+    c.strokeStyle='#3a6fb0';c.fillStyle='#3a6fb0';c.lineWidth=2;c.beginPath();P.forEach(function(p,i){if(i)c.lineTo(X(p[0]),Y(p[1]));else c.moveTo(X(p[0]),Y(p[1]));});c.stroke();
+    P.forEach(function(p){c.beginPath();c.arc(X(p[0]),Y(p[1]),4,0,7);c.fill();c.textAlign='left';c.fillText(p[1]+' 歩',X(p[0])+6,Y(p[1])-6);});
+    c.strokeStyle='#c0603a';c.setLineDash([4,3]);c.beginPath();c.moveTo(X(-16),T);c.lineTo(X(-16),B);c.stroke();c.setLineDash([]);
+    c.fillStyle='#c0603a';c.textAlign='left';c.fillText('64 ビットの丸め（約 1e−16）',X(-16)+4,T+12);
+  }
+  window.addEventListener('resize',draw);draw();
+})();
+</script>
+
+</body>
+</html>
