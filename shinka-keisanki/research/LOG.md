@@ -720,3 +720,9 @@ L = L0 + aθ²/2、ĝ = (1/Nσ)Σ L(θ+σε_i) ε_i（ベースラインなし�
 - ml11_schedule.py：f = ½w²、σ = 1、400 本 × 20 万回。η = 1/t^α：β = 0.30/0.50/0.70/0.94/0.98/0.28/0.02（α = 0.3…1.5）。α = 1 で a = 0.25/0.5/1/2 → β = 0.50/0.97/1.006/1.011、t⟨w²⟩ = 0.93（理論 1）、1.14（1.33）。
 - ΛCDM の共形時間：η0 = 3.18/H0、η_rec = 0.063/H0、1.16°、約 3.06 万領域。
 - Schedule.lean：robbins_monro（Real.summable_one_div_nat_rpow）、ct_const_is_edge（ε が ℕ に推論され失敗 → 型を明示）、best_coeff、best_coeff_eq。sorry 0、標準公理。
+
+## 114. 宇宙の摩擦は 3 で止まるか（番外 95、2027-01-02）
+- ml12_desi.py：CPL を a = 30 まで延長。ΛCDM：r は 1.089 で 3 を越え a = 30 で 12.4。DESI 型（記憶値）：+DESY5 最大 2.989（a = 1.39）、+Pantheon+ 3.242、+Union3 2.866。w0–wa の格子で最大 r = 3 の線は w0 ≈ −0.75。
+- 図で data の変数名 R が描画関数内の R と衝突して描けなかった → RR に。
+- DesiR.lean：r3_iff、accel_iff、lambda_runaway。sorry 0、標準公理。
+- 留保：w0, wa は記憶の値、CPL の未来延長に根拠なし、偶然の可能性大。

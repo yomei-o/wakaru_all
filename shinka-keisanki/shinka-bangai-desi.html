@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>宇宙の摩擦は 3 で止まるか ── DESI 型の暗黒エネルギーと、加速勾配法の臨界 ｜ 進化は計算機 番外編 95</title>
+<script>
+  window.MathJax = { tex:{inlineMath:[['\\(','\\)']],displayMath:[['$$','$$']]}, svg:{fontCache:'global'} };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" id="MathJax-script"></script>
+<style>
+  :root{
+    --ink:#16211a; --ink-soft:#4a5a4f;
+    --paper:#f1f6ef; --paper-edge:#d6e4d2;   /* 緑の紙：進化・集団 */
+    --side:#2f5a3c; --side-bg:#e5efe2;
+    --warn:#8a4b2f;
+    --calc:#2a6a45; --calc-bg:#e5efe2;
+    --rule:#cfe0ca; --hair:#a9c9a2;
+    --acc:#2f8a55;
+    --grid:#dbe9d6;
+    --c1:#c0603a; --c2:#2f6fb0; --c3:#2f8a55; --c4:#8a5cb0;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0;background:var(--paper-edge);color:var(--ink);
+    font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho",'Noto Serif JP',serif;
+    line-height:1.92;font-size:17px;letter-spacing:.01em;}
+  .sheet{max-width:770px;margin:32px auto;background:var(--paper);
+    padding:64px 70px 90px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 20px 60px rgba(0,0,0,.10);
+    border:1px solid var(--paper-edge);}
+  .sans,.series,.eyebrow,.byline,h2 .n,.aside,.caveat,.calc .tag,.fig .cap,.controls,.readout,.legend,table.dt,.keybox .lbl,.prob .lbl,details,.nav a,.foot,.hint,.btn{
+    font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",'Noto Sans JP',sans-serif;}
+  .series{font-size:12px;letter-spacing:.3em;color:var(--acc);margin:0 0 6px;font-weight:700;
+    display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;}
+  .series .ep{color:var(--ink-soft);letter-spacing:.14em;font-weight:600;font-size:11.5px;}
+  .eyebrow{font-size:12px;letter-spacing:.16em;color:var(--side);margin:0 0 22px;font-weight:600;}
+  h1{font-size:34px;line-height:1.3;margin:0 0 8px;font-weight:600;letter-spacing:.02em;}
+  h1 .sub{display:block;font-size:18px;color:var(--ink-soft);font-weight:400;margin-top:14px;letter-spacing:.05em;line-height:1.7;}
+  .byline{font-size:12.5px;color:var(--ink-soft);letter-spacing:.06em;margin-top:26px;padding-top:18px;
+    border-top:2px solid var(--ink);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+  h2{font-size:23px;font-weight:600;margin:54px 0 4px;letter-spacing:.03em;line-height:1.42;}
+  h2 .n{color:var(--acc);font-size:13.5px;letter-spacing:.12em;display:block;margin-bottom:3px;font-weight:600;}
+  h3{font-size:17px;font-weight:600;margin:28px 0 2px;letter-spacing:.02em;}
+  p{margin:15px 0;}
+  .lead{font-size:19px;line-height:1.85;}
+  em{font-style:normal;background:linear-gradient(transparent 62%, #c5e2bf 62%);padding:0 .05em;}
+  strong{font-weight:600;}
+  .aside{margin:24px 0;background:var(--side-bg);border-left:3px solid var(--side);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#1f3a28;}
+  .aside .tag,.caveat .tag,.calc .tag{display:block;font-size:11px;letter-spacing:.2em;font-weight:700;margin-bottom:7px;}
+  .aside .tag{color:var(--side);}
+  .caveat{margin:24px 0;background:#f6ede4;border-left:3px solid var(--warn);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#3f2a1c;}
+  .caveat .tag{color:var(--warn);}
+  .calc{margin:26px 0;background:var(--calc-bg);border:1px solid #c9dfc3;border-left:3px solid var(--calc);padding:18px 24px 8px;border-radius:2px;}
+  .calc .tag{color:var(--calc);}
+  .fig{margin:26px 0;padding:18px 20px 20px;background:#f8fbf7;border:1px solid var(--rule);border-radius:4px;}
+  .fig .cap{font-size:12.5px;color:var(--ink-soft);margin-bottom:10px;letter-spacing:.03em;}
+  .fig canvas{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--grid);border-radius:2px;touch-action:none;}
+  .controls{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:14px;font-size:13px;color:var(--ink-soft);}
+  .controls label{display:flex;flex-direction:column;gap:4px;min-width:220px;flex:1;}
+  .controls .val{color:var(--acc);font-weight:700;}
+  input[type=range]{width:100%;accent-color:var(--acc);}
+  .btn{font-size:13px;color:var(--acc);background:#eef6eb;border:1px solid var(--rule);border-radius:3px;padding:8px 14px;cursor:pointer;font-weight:600;}
+  .btn:hover{background:#e2efdd;}
+  .readout{font-size:13.5px;margin-top:10px;padding:9px 13px;border-radius:3px;font-weight:600;line-height:1.6;background:#e5efe2;color:#245c3a;}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--ink-soft);margin-top:8px;}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .swatch{width:12px;height:12px;border-radius:50%;display:inline-block;}
+  table.dt{width:100%;border-collapse:collapse;margin:22px 0;font-size:13.5px;}
+  table.dt th,table.dt td{border:1px solid var(--rule);padding:9px 12px;text-align:left;line-height:1.6;vertical-align:top;}
+  table.dt th{background:var(--side-bg);color:var(--side);font-weight:700;letter-spacing:.04em;font-size:12.5px;}
+  table.dt td .g{color:var(--acc);font-weight:700;}
+  .tw{overflow-x:auto;}
+  mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%;}
+  .divider{text-align:center;color:var(--hair);letter-spacing:1em;margin:46px 0;font-size:12px;}
+  .keybox{margin:30px 0;padding:20px 26px;border:1.5px solid var(--ink);background:#fcfefb;border-radius:2px;}
+  .keybox .lbl{font-size:11px;letter-spacing:.2em;color:var(--ink-soft);font-weight:700;margin-bottom:4px;}
+  .prob{margin:30px 0;padding:22px 26px 10px;border:1.5px dashed var(--acc);border-radius:2px;background:#eef6eb;}
+  .prob .lbl{font-size:11px;letter-spacing:.2em;color:var(--acc);font-weight:700;margin-bottom:10px;}
+  .prob ol{margin:0;padding-left:1.3em;} .prob li{margin:10px 0;}
+  details{margin-top:12px;font-size:14px;}
+  summary{cursor:pointer;color:var(--acc);font-weight:600;letter-spacing:.04em;}
+  details[open] summary{margin-bottom:8px;} .ans{color:#1f4f33;line-height:1.75;}
+  .record{margin:52px 0 8px;padding:30px 34px;border:1.5px solid var(--rule);border-radius:2px;background:linear-gradient(180deg,#fcfefb,#e8f1e5);}
+  .record h2{margin-top:0;} .record p:last-child{margin-bottom:0;}
+  .nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 0;}
+  .nav a{font-size:13px;color:var(--acc);text-decoration:none;padding:10px 16px;border:1px solid var(--rule);border-radius:3px;background:#eef6eb;font-weight:600;letter-spacing:.03em;}
+  .nav a:hover{background:#e2efdd;}
+  .foot{margin-top:56px;padding-top:20px;border-top:1px solid var(--rule);font-size:12px;color:var(--ink-soft);line-height:1.7;letter-spacing:.03em;}
+  .hint{max-width:770px;margin:18px auto 0;font-size:12.5px;color:#5a6a5e;text-align:center;letter-spacing:.05em;}
+  .toc a{color:var(--ink);text-decoration:none;display:block;padding:18px 22px;border:1px solid var(--rule);border-radius:3px;background:#fbfdfa;margin:14px 0;}
+  .toc a:hover{background:#eef6eb;}
+  .toc .no{font-size:12px;letter-spacing:.16em;color:var(--acc);font-weight:700;}
+  .toc .tt{font-size:20px;font-weight:600;display:block;margin:2px 0 4px;}
+  .toc .ds{font-size:14px;color:var(--ink-soft);line-height:1.75;display:block;}
+  .toc .hk{font-size:12.5px;color:var(--side);font-weight:700;display:block;margin-top:6px;}
+  @media print{
+    @page{size:A4;margin:18mm 16mm;}
+    body{background:#fff;font-size:11pt;line-height:1.72;}
+    .sheet{box-shadow:none;border:none;margin:0;max-width:none;padding:0;}
+    h1{font-size:24pt;} h1 .sub{font-size:12.5pt;}
+    h2{font-size:15pt;margin-top:24pt;break-after:avoid;}
+    .aside,.caveat,.calc,.keybox,.record,.prob,.fig,table.dt{break-inside:avoid;}
+    .controls,details,.no-print,.nav{display:none;}
+  }
+  @media (max-width:640px){ .sheet{padding:40px 16px 60px;margin:0;} h1{font-size:25px;} body{font-size:16px;} .controls label{min-width:100%;} }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="series"><span>進化は計算機</span><span class="ep">番外編 95 ／ 宇宙は学習している（10）</span></div>
+  <p class="eyebrow">86 の予想 C：「宇宙の摩擦 r = 3tH は、臨界の 3 に張りつくのか、越えていくのか」を既存の観測で試す</p>
+  <h1>宇宙の摩擦は 3 で止まるか
+    <span class="sub">86 で、宇宙の膨張の摩擦 r = 3tH はネステロフ法（加速勾配法）の摩擦 r/t と同じ形で、r = 3 が最適の臨界、つまり a ∝ t（c·t=一定）だと見た。宇宙定数（ΛCDM）なら r は 3 を越えて際限なく増える（a = 30 で 12.4）。ところが、DESI（2024〜2025）が示唆する「時間とともに薄まる暗黒エネルギー」（w0 ≈ −0.75、wa ≈ −0.86、記憶による目安）を未来へ延ばすと、r は最大 2.99 で止まって戻る。DESI の三つの組み合わせでは最大 r = 2.87、2.99、3.24 で、3 をはさむ。w0–wa 平面で「最大 r = 3」の線は DESI の示す領域を通る。偶然かもしれないが、「宇宙は最適化の臨界に留まる」という予想 C と整合する。</span>
+  </h1>
+  <div class="byline">
+    <span>道具：フリードマン方程式、CPL の状態方程式 w = w0 + wa(1 − a)、宇宙年齢の積分、Lean</span>
+    <span>\(r=3tH,\quad a\propto t^p\Rightarrow r=3p,\quad r=3\iff w_{\text{全体}}=-\tfrac13\)</span>
+  </div>
+
+  <p class="lead">86 で、宇宙の膨張の摩擦 3H = 3p/t がネステロフ法の摩擦 r/t と同じ形で、r = 3（a ∝ t）が「加速が保証される」臨界だと見ました。今の宇宙は r = 2.85 で、ΛCDM なら約 12.5 億年後に 3 を越え、その後は際限なく増えます。予想 C は「w(z) の精密な測定で、r が 3 を越えていくか 3 に張りつくかを区別できる」でした。その測定が、実はもう出始めています（<code>research/ml12_desi.py</code>）。</p>
+
+  <h2><span class="n">01</span>DESI 型の暗黒エネルギーでの r(t)</h2>
+  <div class="fig">
+    <div class="cap">図：宇宙の摩擦 r = 3tH の未来</div>
+    <canvas id="cv" width="680" height="260"></canvas>
+  </div>
+  <div class="tblwrap"><table>
+    <tr><th>模型（Ωm, w0, wa は記憶による目安）</th><th>t0H0</th><th>今の r</th><th>未来の最大 r</th></tr>
+    <tr><td>ΛCDM（0.315, −1, 0）</td><td>0.951</td><td>2.85</td><td>際限なし（a = 30 で 12.4）</td></tr>
+    <tr><td>DESI + CMB + DESY5（0.319, −0.75, −0.86）</td><td>0.939</td><td>2.81</td><td><strong>2.99</strong>（a = 1.39）</td></tr>
+    <tr><td>DESI + CMB + Pantheon+（0.311, −0.84, −0.57）</td><td>0.949</td><td>2.85</td><td>3.24（a = 1.69）</td></tr>
+    <tr><td>DESI + CMB + Union3（0.328, −0.67, −1.05）</td><td>0.927</td><td>2.78</td><td>2.87（a = 1.25）</td></tr>
+  </table></div>
+  <p>薄まる暗黒エネルギーでは、加速がいずれ止まるので、r は山を作って戻ります（その先は物質が主役の r = 2 に近づきます。ΛCDM の線は図の上へ突き抜けます）。その山の高さが、三つの組み合わせで 3 をはさんでいます。</p>
+
+  <h2><span class="n">02</span>w0–wa 平面での「最大 r」</h2>
+  <div class="tblwrap"><table>
+    <tr><th>w0 ＼ wa</th><th>−1.2</th><th>−0.8</th><th>−0.4</th><th>0</th></tr>
+    <tr><td>−1.00</td><td>3.29</td><td>3.43</td><td>3.84</td><td>12.4（ΛCDM）</td></tr>
+    <tr><td>−0.85</td><td>3.09</td><td>3.16</td><td>3.39</td><td>8.08</td></tr>
+    <tr><td>−0.75</td><td><strong>2.97</strong></td><td><strong>3.01</strong></td><td>3.15</td><td>6.31</td></tr>
+    <tr><td>−0.65</td><td>2.88</td><td>2.88</td><td>2.95</td><td>5.06</td></tr>
+  </table></div>
+  <p>（Ωm = 0.315、a ≤ 30 までの最大）。「最大 r = 3」の線は w0 ≈ −0.75 付近を通り、DESI が 2.8〜4σ で ΛCDM より好むとされる領域（w0 &gt; −1、wa &lt; 0）の中にあります。</p>
+
+  <h2><span class="n">03</span>読み方</h2>
+  <p>a ∝ t^p なら r = 3p で、r = 3 は宇宙全体の実効的な状態方程式 w = −1/3（加速も減速もしない）と同じです（Lean の <code>r3_iff</code>、<code>accel_iff</code>）。宇宙定数なら H が一定になり、r は必ず際限なく増えます（<code>lambda_runaway</code>）。予想 C の「3 に張りつく」は、「宇宙は最終的に a ∝ t に近づく」ということで、宇宙定数ではありえず、薄まる暗黒エネルギーを必要とします。</p>
+
+  <h2><span class="n">04</span>予想</h2>
+  <ul>
+    <li><strong>予想 C′（具体化）</strong>：宇宙の摩擦 r = 3tH は、ネステロフ法の臨界 3 を大きく越えない。暗黒エネルギーは宇宙定数ではなく、r が 3 を少し越えたところで加速を弱めるように薄まる。今後の DESI、Euclid、LSST の w0–wa の測定で、領域が「最大 r ≈ 3」の線に沿って縮むなら支持、ΛCDM（w0 = −1、wa = 0）に戻るなら否定。</li>
+  </ul>
+
+  <div class="caveat">
+    <span class="tag">正直な線</span>
+    <p style="margin-top:0;">DESI の w0、wa、Ωm の値は<strong>記憶によるおおよその値</strong>で、正確な公表値ではありません。DESI の「変化する暗黒エネルギー」の示唆も 2.8〜4σ 程度で確定していません。さらに、CPL の式 w = w0 + wa(1 − a) は今日までのデータに合わせた形で、<strong>未来（a &gt; 1）へ延ばす根拠はありません</strong>。ここで計算した「未来の最大 r」は、その式をそのまま延ばした場合の値です。</p>
+    <p style="margin-bottom:0;">三つの組み合わせが 3 をはさむのは偶然の可能性が十分あり、これは予想 C の証拠ではなく「矛盾しない」ことの確認です。新しいのは、ネステロフ法の臨界という見方で DESI の結果を読むという問いの立て方だけです。Lean で確かめたのは、r = 3 ⟺ w = −1/3、加速 ⟺ r &gt; 3、宇宙定数で r が際限なく増えることです。</p>
+  </div>
+
+  <div class="record">
+    <h2 style="border:none;"><span class="n">番外編 95 まとめ</span>DESI 型の暗黒エネルギーなら、r は 3 のあたりで止まる</h2>
+    <p>ΛCDM では r = 3tH は際限なく増える。DESI 型（記憶による値）を未来へ延ばすと最大 r = 2.87、2.99、3.24 で 3 をはさむ。w0–wa 平面の「最大 r = 3」の線は DESI の領域を通る。予想 C′：暗黒エネルギーは r ≈ 3 で加速を弱めるように薄まる。未来への延長と記憶による値という大きな留保つき。</p>
+  </div>
+
+  <div class="nav">
+    <a href="shinka-bangai-schedule.html">← 番外編 94：c·t=一定 は最適な学習率スケジュール</a>
+    <a href="index.html">目次へ</a>
+  </div>
+  <div class="foot">「進化は計算機」番外編 95。計算は research/ml12_desi.py、Lean は research/lean/DesiR.lean。</div>
+
+
+</div>
+<p class="hint no-print">印刷 / PDF 化：Ctrl+P。図は宇宙の大きさ a（横、対数、今日 = 1）と宇宙の摩擦 r = 3tH（縦）。灰：ΛCDM（3 を越えて増え続ける）、色：DESI 型の変化する暗黒エネルギー（3 のあたりで止まって戻る）。緑の点線 r = 3 はネステロフ法の臨界（86）。</p>
+<script>
+/* 共通：HiDPI canvas */
+function setupHiDPI(c){if(!c._w0){c._w0=c.width;c._h0=c.height;}var r=window.devicePixelRatio||1,w=c.clientWidth||c._w0,h=c._h0*w/c._w0;
+  c.width=Math.round(w*r);c.height=Math.round(h*r);var x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);return {ctx:x,w:w,h:h};}
+function randn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+</script>
+
+<script>
+(function(){
+var RR=[[[-1.301, 1.99], [-1.286, 1.991], [-1.271, 1.991], [-1.255, 1.991], [-1.24, 1.992], [-1.225, 1.992], [-1.21, 1.992], [-1.194, 1.992], [-1.179, 1.993], [-1.163, 1.993], [-1.148, 1.993], [-1.133, 1.994], [-1.117, 1.994], [-1.102, 1.994], [-1.086, 1.995], [-1.071, 1.995], [-1.055, 1.995], [-1.039, 1.995], [-1.024, 1.996], [-1.008, 1.996], [-0.992, 1.996], [-0.977, 1.997], [-0.961, 1.997], [-0.945, 1.997], [-0.929, 1.998], [-0.914, 1.998], [-0.898, 1.999], [-0.882, 1.999], [-0.866, 2.0], [-0.85, 2.0], [-0.834, 2.001], [-0.818, 2.002], [-0.802, 2.002], [-0.786, 2.003], [-0.77, 2.004], [-0.754, 2.005], [-0.738, 2.006], [-0.721, 2.007], [-0.705, 2.008], [-0.689, 2.01], [-0.673, 2.011], [-0.657, 2.013], [-0.64, 2.015], [-0.624, 2.017], [-0.608, 2.019], [-0.591, 2.022], [-0.575, 2.025], [-0.558, 2.028], [-0.542, 2.032], [-0.525, 2.036], [-0.509, 2.04], [-0.492, 2.045], [-0.476, 2.051], [-0.459, 2.057], [-0.442, 2.064], [-0.426, 2.072], [-0.409, 2.08], [-0.392, 2.09], [-0.376, 2.1], [-0.359, 2.112], [-0.342, 2.125], [-0.325, 2.14], [-0.308, 2.156], [-0.291, 2.173], [-0.274, 2.192], [-0.257, 2.214], [-0.24, 2.237], [-0.223, 2.263], [-0.206, 2.291], [-0.189, 2.321], [-0.172, 2.354], [-0.155, 2.39], [-0.138, 2.429], [-0.121, 2.471], [-0.103, 2.516], [-0.086, 2.564], [-0.069, 2.615], [-0.051, 2.67], [-0.034, 2.728], [-0.017, 2.79], [0.001, 2.854], [0.018, 2.922], [0.036, 2.994], [0.053, 3.068], [0.071, 3.146], [0.088, 3.227], [0.106, 3.311], [0.123, 3.397], [0.141, 3.486], [0.159, 3.578], [0.177, 3.673], [0.194, 3.769], [0.212, 3.869], [0.23, 3.97], [0.248, 4.073], [0.266, 4.178], [0.284, 4.285], [0.301, 4.393], [0.319, 4.503], [0.337, 4.615], [0.355, 4.728], [0.374, 4.842], [0.392, 4.957], [0.41, 5.073], [0.428, 5.191], [0.446, 5.309], [0.464, 5.428], [0.483, 5.549], [0.501, 5.67], [0.519, 5.791], [0.538, 5.914], [0.556, 6.037], [0.574, 6.16], [0.593, 6.285], [0.611, 6.409], [0.63, 6.535], [0.648, 6.66], [0.667, 6.787], [0.686, 6.913], [0.704, 7.04], [0.723, 7.168], [0.742, 7.296], [0.76, 7.424], [0.779, 7.553], [0.798, 7.681], [0.817, 7.811], [0.836, 7.94], [0.854, 8.07], [0.873, 8.2], [0.892, 8.331], [0.911, 8.461], [0.93, 8.593], [0.949, 8.724], [0.969, 8.855], [0.988, 8.987], [1.007, 9.119], [1.026, 9.252], [1.045, 9.385], [1.065, 9.517], [1.084, 9.651], [1.103, 9.784], [1.123, 9.918], [1.142, 10.052], [1.161, 10.186], [1.181, 10.32], [1.2, 10.455], [1.22, 10.59], [1.24, 10.725], [1.259, 10.86], [1.279, 10.996], [1.298, 11.132], [1.318, 11.268], [1.338, 11.404], [1.358, 11.541], [1.378, 11.678], [1.397, 11.815], [1.417, 11.952], [1.437, 12.09], [1.457, 12.228], [1.477, 12.366]], [[-1.301, 1.99], [-1.286, 1.991], [-1.271, 1.991], [-1.255, 1.991], [-1.24, 1.991], [-1.225, 1.992], [-1.21, 1.992], [-1.194, 1.992], [-1.179, 1.992], [-1.163, 1.993], [-1.148, 1.993], [-1.133, 1.993], [-1.117, 1.993], [-1.102, 1.994], [-1.086, 1.994], [-1.071, 1.994], [-1.055, 1.994], [-1.039, 1.995], [-1.024, 1.995], [-1.008, 1.995], [-0.992, 1.995], [-0.977, 1.995], [-0.961, 1.996], [-0.945, 1.996], [-0.929, 1.996], [-0.914, 1.996], [-0.898, 1.997], [-0.882, 1.997], [-0.866, 1.997], [-0.85, 1.997], [-0.834, 1.998], [-0.818, 1.998], [-0.802, 1.999], [-0.786, 1.999], [-0.77, 1.999], [-0.754, 2.0], [-0.738, 2.001], [-0.721, 2.001], [-0.705, 2.002], [-0.689, 2.003], [-0.673, 2.004], [-0.657, 2.006], [-0.64, 2.007], [-0.624, 2.009], [-0.608, 2.011], [-0.591, 2.013], [-0.575, 2.015], [-0.558, 2.018], [-0.542, 2.022], [-0.525, 2.026], [-0.509, 2.03], [-0.492, 2.035], [-0.476, 2.041], [-0.459, 2.048], [-0.442, 2.056], [-0.426, 2.065], [-0.409, 2.075], [-0.392, 2.086], [-0.376, 2.099], [-0.359, 2.113], [-0.342, 2.129], [-0.325, 2.147], [-0.308, 2.167], [-0.291, 2.189], [-0.274, 2.213], [-0.257, 2.239], [-0.24, 2.268], [-0.223, 2.299], [-0.206, 2.332], [-0.189, 2.367], [-0.172, 2.404], [-0.155, 2.443], [-0.138, 2.484], [-0.121, 2.525], [-0.103, 2.568], [-0.086, 2.611], [-0.069, 2.654], [-0.051, 2.697], [-0.034, 2.739], [-0.017, 2.78], [0.001, 2.818], [0.018, 2.854], [0.036, 2.887], [0.053, 2.916], [0.071, 2.941], [0.088, 2.961], [0.106, 2.976], [0.123, 2.986], [0.141, 2.989], [0.159, 2.986], [0.177, 2.977], [0.194, 2.96], [0.212, 2.937], [0.23, 2.907], [0.248, 2.869], [0.266, 2.825], [0.284, 2.775], [0.301, 2.718], [0.319, 2.655], [0.337, 2.587], [0.355, 2.514], [0.374, 2.437], [0.392, 2.356], [0.41, 2.274], [0.428, 2.189], [0.446, 2.104], [0.464, 2.019], [0.483, 1.936], [0.501, 1.855], [0.519, 1.778], [0.538, 1.705], [0.556, 1.639], [0.574, 1.579], [0.593, 1.527], [0.611, 1.483], [0.63, 1.448], [0.648, 1.423], [0.667, 1.408], [0.686, 1.402], [0.704, 1.403], [0.723, 1.413], [0.742, 1.428], [0.76, 1.448], [0.779, 1.471], [0.798, 1.496], [0.817, 1.523], [0.836, 1.549], [0.854, 1.576], [0.873, 1.601], [0.892, 1.626], [0.911, 1.649], [0.93, 1.671], [0.949, 1.692], [0.969, 1.712], [0.988, 1.73], [1.007, 1.747], [1.026, 1.764], [1.045, 1.779], [1.065, 1.793], [1.084, 1.806], [1.103, 1.819], [1.123, 1.831], [1.142, 1.842], [1.161, 1.852], [1.181, 1.862], [1.2, 1.871], [1.22, 1.879], [1.24, 1.887], [1.259, 1.894], [1.279, 1.901], [1.298, 1.908], [1.318, 1.914], [1.338, 1.92], [1.358, 1.925], [1.378, 1.93], [1.397, 1.934], [1.417, 1.939], [1.437, 1.943], [1.457, 1.947], [1.477, 1.95]], [[-1.301, 1.99], [-1.286, 1.99], [-1.271, 1.991], [-1.255, 1.991], [-1.24, 1.991], [-1.225, 1.992], [-1.21, 1.992], [-1.194, 1.992], [-1.179, 1.992], [-1.163, 1.993], [-1.148, 1.993], [-1.133, 1.993], [-1.117, 1.993], [-1.102, 1.994], [-1.086, 1.994], [-1.071, 1.994], [-1.055, 1.994], [-1.039, 1.995], [-1.024, 1.995], [-1.008, 1.995], [-0.992, 1.995], [-0.977, 1.996], [-0.961, 1.996], [-0.945, 1.996], [-0.929, 1.996], [-0.914, 1.997], [-0.898, 1.997], [-0.882, 1.997], [-0.866, 1.998], [-0.85, 1.998], [-0.834, 1.998], [-0.818, 1.999], [-0.802, 1.999], [-0.786, 2.0], [-0.77, 2.0], [-0.754, 2.001], [-0.738, 2.002], [-0.721, 2.003], [-0.705, 2.004], [-0.689, 2.005], [-0.673, 2.006], [-0.657, 2.008], [-0.64, 2.009], [-0.624, 2.011], [-0.608, 2.013], [-0.591, 2.016], [-0.575, 2.018], [-0.558, 2.022], [-0.542, 2.025], [-0.525, 2.029], [-0.509, 2.034], [-0.492, 2.039], [-0.476, 2.045], [-0.459, 2.052], [-0.442, 2.06], [-0.426, 2.068], [-0.409, 2.078], [-0.392, 2.089], [-0.376, 2.101], [-0.359, 2.115], [-0.342, 2.131], [-0.325, 2.148], [-0.308, 2.167], [-0.291, 2.188], [-0.274, 2.211], [-0.257, 2.236], [-0.24, 2.263], [-0.223, 2.293], [-0.206, 2.325], [-0.189, 2.359], [-0.172, 2.396], [-0.155, 2.435], [-0.138, 2.475], [-0.121, 2.518], [-0.103, 2.563], [-0.086, 2.609], [-0.069, 2.656], [-0.051, 2.704], [-0.034, 2.753], [-0.017, 2.801], [0.001, 2.85], [0.018, 2.898], [0.036, 2.944], [0.053, 2.989], [0.071, 3.031], [0.088, 3.072], [0.106, 3.108], [0.123, 3.142], [0.141, 3.171], [0.159, 3.196], [0.177, 3.216], [0.194, 3.23], [0.212, 3.239], [0.23, 3.242], [0.248, 3.238], [0.266, 3.228], [0.284, 3.212], [0.301, 3.188], [0.319, 3.158], [0.337, 3.121], [0.355, 3.077], [0.374, 3.027], [0.392, 2.97], [0.41, 2.908], [0.428, 2.839], [0.446, 2.765], [0.464, 2.687], [0.483, 2.604], [0.501, 2.518], [0.519, 2.428], [0.538, 2.337], [0.556, 2.244], [0.574, 2.15], [0.593, 2.057], [0.611, 1.964], [0.63, 1.874], [0.648, 1.786], [0.667, 1.703], [0.686, 1.624], [0.704, 1.551], [0.723, 1.485], [0.742, 1.426], [0.76, 1.376], [0.779, 1.335], [0.798, 1.304], [0.817, 1.283], [0.836, 1.273], [0.854, 1.272], [0.873, 1.28], [0.892, 1.296], [0.911, 1.318], [0.93, 1.345], [0.949, 1.375], [0.969, 1.407], [0.988, 1.439], [1.007, 1.472], [1.026, 1.504], [1.045, 1.534], [1.065, 1.564], [1.084, 1.592], [1.103, 1.618], [1.123, 1.642], [1.142, 1.666], [1.161, 1.687], [1.181, 1.708], [1.2, 1.727], [1.22, 1.744], [1.24, 1.761], [1.259, 1.777], [1.279, 1.791], [1.298, 1.805], [1.318, 1.818], [1.338, 1.83], [1.358, 1.841], [1.378, 1.852], [1.397, 1.862], [1.417, 1.871], [1.437, 1.879], [1.457, 1.887], [1.477, 1.895]], [[-1.301, 1.99], [-1.286, 1.991], [-1.271, 1.991], [-1.255, 1.991], [-1.24, 1.992], [-1.225, 1.992], [-1.21, 1.992], [-1.194, 1.992], [-1.179, 1.993], [-1.163, 1.993], [-1.148, 1.993], [-1.133, 1.993], [-1.117, 1.994], [-1.102, 1.994], [-1.086, 1.994], [-1.071, 1.994], [-1.055, 1.994], [-1.039, 1.995], [-1.024, 1.995], [-1.008, 1.995], [-0.992, 1.995], [-0.977, 1.995], [-0.961, 1.996], [-0.945, 1.996], [-0.929, 1.996], [-0.914, 1.996], [-0.898, 1.997], [-0.882, 1.997], [-0.866, 1.997], [-0.85, 1.997], [-0.834, 1.998], [-0.818, 1.998], [-0.802, 1.998], [-0.786, 1.999], [-0.77, 1.999], [-0.754, 2.0], [-0.738, 2.0], [-0.721, 2.001], [-0.705, 2.002], [-0.689, 2.003], [-0.673, 2.004], [-0.657, 2.005], [-0.64, 2.006], [-0.624, 2.008], [-0.608, 2.01], [-0.591, 2.012], [-0.575, 2.015], [-0.558, 2.018], [-0.542, 2.021], [-0.525, 2.025], [-0.509, 2.029], [-0.492, 2.035], [-0.476, 2.041], [-0.459, 2.048], [-0.442, 2.056], [-0.426, 2.065], [-0.409, 2.075], [-0.392, 2.087], [-0.376, 2.1], [-0.359, 2.115], [-0.342, 2.131], [-0.325, 2.15], [-0.308, 2.171], [-0.291, 2.193], [-0.274, 2.218], [-0.257, 2.245], [-0.24, 2.274], [-0.223, 2.305], [-0.206, 2.338], [-0.189, 2.373], [-0.172, 2.41], [-0.155, 2.448], [-0.138, 2.487], [-0.121, 2.526], [-0.103, 2.566], [-0.086, 2.606], [-0.069, 2.644], [-0.051, 2.682], [-0.034, 2.717], [-0.017, 2.751], [0.001, 2.781], [0.018, 2.807], [0.036, 2.829], [0.053, 2.846], [0.071, 2.858], [0.088, 2.865], [0.106, 2.865], [0.123, 2.859], [0.141, 2.846], [0.159, 2.827], [0.177, 2.8], [0.194, 2.767], [0.212, 2.727], [0.23, 2.68], [0.248, 2.627], [0.266, 2.568], [0.284, 2.504], [0.301, 2.436], [0.319, 2.363], [0.337, 2.287], [0.355, 2.209], [0.374, 2.13], [0.392, 2.051], [0.41, 1.973], [0.428, 1.896], [0.446, 1.823], [0.464, 1.755], [0.483, 1.691], [0.501, 1.635], [0.519, 1.585], [0.538, 1.544], [0.556, 1.512], [0.574, 1.489], [0.593, 1.474], [0.611, 1.468], [0.63, 1.47], [0.648, 1.478], [0.667, 1.492], [0.686, 1.51], [0.704, 1.53], [0.723, 1.553], [0.742, 1.576], [0.76, 1.6], [0.779, 1.623], [0.798, 1.646], [0.817, 1.667], [0.836, 1.688], [0.854, 1.708], [0.873, 1.726], [0.892, 1.743], [0.911, 1.76], [0.93, 1.775], [0.949, 1.789], [0.969, 1.803], [0.988, 1.815], [1.007, 1.827], [1.026, 1.838], [1.045, 1.849], [1.065, 1.858], [1.084, 1.868], [1.103, 1.876], [1.123, 1.884], [1.142, 1.892], [1.161, 1.899], [1.181, 1.905], [1.2, 1.911], [1.22, 1.917], [1.24, 1.923], [1.259, 1.928], [1.279, 1.932], [1.298, 1.937], [1.318, 1.941], [1.338, 1.945], [1.358, 1.949], [1.378, 1.952], [1.397, 1.955], [1.417, 1.958], [1.437, 1.961], [1.457, 1.963], [1.477, 1.966]]];
+  var cv=document.getElementById('cv'),c=cv.getContext('2d');
+  function draw(){
+    var W=cv.clientWidth||680,H=260;cv.width=W;cv.height=H;
+    var L=46,R=W-20,T=14,B=H-36,x0=-1.3,x1=Math.log10(30),y0=1,y1=5;
+    function X(v){return L+(v-x0)/(x1-x0)*(R-L);} function Y(v){return B-(Math.min(v,y1+1)-y0)/(y1-y0)*(B-T);}
+    c.clearRect(0,0,W,H);c.font='12px sans-serif';c.strokeStyle='#888';c.beginPath();c.moveTo(L,T);c.lineTo(L,B);c.lineTo(R,B);c.stroke();
+    c.fillStyle='#555';c.textAlign='center';[[-1,'0.1'],[0,'1（今日）'],[1,'10']].forEach(function(p){c.fillText(p[1],X(p[0]),B+16);});c.fillText('宇宙の大きさ a',(L+R)/2,B+30);
+    c.textAlign='right';[1,2,3,4,5].forEach(function(v){c.fillText(v,L-6,Y(v)+4);});
+    c.strokeStyle='#2f8a4a';c.setLineDash([5,4]);c.beginPath();c.moveTo(L,Y(3));c.lineTo(R,Y(3));c.stroke();c.setLineDash([]);
+    c.strokeStyle='#bbb';c.beginPath();c.moveTo(X(0),T);c.lineTo(X(0),B);c.stroke();
+    var col=['#999','#3a6fb0','#c08a2a','#c0603a'],lab=['ΛCDM','DESI+DESY5','DESI+Pantheon+','DESI+Union3'];
+    RR.forEach(function(s,j){c.save();c.beginPath();c.rect(L,T,R-L,B-T);c.clip();c.strokeStyle=col[j];c.lineWidth=j==1?3:2;c.beginPath();s.forEach(function(p,i){var x=X(p[0]),y=Y(p[1]);if(i)c.lineTo(x,y);else c.moveTo(x,y);});c.stroke();c.restore();
+      c.fillStyle=col[j];c.textAlign='left';c.fillText(lab[j],L+10,T+14+16*j);});
+    c.fillStyle='#2f8a4a';c.textAlign='right';c.fillText('r = 3（臨界）',R-4,Y(3)-5);
+  }
+  window.addEventListener('resize',draw);draw();
+})();
+</script>
+
+</body>
+</html>
