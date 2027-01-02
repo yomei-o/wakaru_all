@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>量子の基底状態は、拡散モデルのサンプリング ── 学習のノイズとモデルが、ネルソンの確率力学で一つになる ｜ 進化は計算機 番外編 101</title>
+<script>
+  window.MathJax = { tex:{inlineMath:[['\\(','\\)']],displayMath:[['$$','$$']]}, svg:{fontCache:'global'} };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" id="MathJax-script"></script>
+<style>
+  :root{
+    --ink:#16211a; --ink-soft:#4a5a4f;
+    --paper:#f1f6ef; --paper-edge:#d6e4d2;   /* 緑の紙：進化・集団 */
+    --side:#2f5a3c; --side-bg:#e5efe2;
+    --warn:#8a4b2f;
+    --calc:#2a6a45; --calc-bg:#e5efe2;
+    --rule:#cfe0ca; --hair:#a9c9a2;
+    --acc:#2f8a55;
+    --grid:#dbe9d6;
+    --c1:#c0603a; --c2:#2f6fb0; --c3:#2f8a55; --c4:#8a5cb0;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0;background:var(--paper-edge);color:var(--ink);
+    font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho",'Noto Serif JP',serif;
+    line-height:1.92;font-size:17px;letter-spacing:.01em;}
+  .sheet{max-width:770px;margin:32px auto;background:var(--paper);
+    padding:64px 70px 90px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 20px 60px rgba(0,0,0,.10);
+    border:1px solid var(--paper-edge);}
+  .sans,.series,.eyebrow,.byline,h2 .n,.aside,.caveat,.calc .tag,.fig .cap,.controls,.readout,.legend,table.dt,.keybox .lbl,.prob .lbl,details,.nav a,.foot,.hint,.btn{
+    font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",'Noto Sans JP',sans-serif;}
+  .series{font-size:12px;letter-spacing:.3em;color:var(--acc);margin:0 0 6px;font-weight:700;
+    display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;}
+  .series .ep{color:var(--ink-soft);letter-spacing:.14em;font-weight:600;font-size:11.5px;}
+  .eyebrow{font-size:12px;letter-spacing:.16em;color:var(--side);margin:0 0 22px;font-weight:600;}
+  h1{font-size:34px;line-height:1.3;margin:0 0 8px;font-weight:600;letter-spacing:.02em;}
+  h1 .sub{display:block;font-size:18px;color:var(--ink-soft);font-weight:400;margin-top:14px;letter-spacing:.05em;line-height:1.7;}
+  .byline{font-size:12.5px;color:var(--ink-soft);letter-spacing:.06em;margin-top:26px;padding-top:18px;
+    border-top:2px solid var(--ink);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+  h2{font-size:23px;font-weight:600;margin:54px 0 4px;letter-spacing:.03em;line-height:1.42;}
+  h2 .n{color:var(--acc);font-size:13.5px;letter-spacing:.12em;display:block;margin-bottom:3px;font-weight:600;}
+  h3{font-size:17px;font-weight:600;margin:28px 0 2px;letter-spacing:.02em;}
+  p{margin:15px 0;}
+  .lead{font-size:19px;line-height:1.85;}
+  em{font-style:normal;background:linear-gradient(transparent 62%, #c5e2bf 62%);padding:0 .05em;}
+  strong{font-weight:600;}
+  .aside{margin:24px 0;background:var(--side-bg);border-left:3px solid var(--side);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#1f3a28;}
+  .aside .tag,.caveat .tag,.calc .tag{display:block;font-size:11px;letter-spacing:.2em;font-weight:700;margin-bottom:7px;}
+  .aside .tag{color:var(--side);}
+  .caveat{margin:24px 0;background:#f6ede4;border-left:3px solid var(--warn);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#3f2a1c;}
+  .caveat .tag{color:var(--warn);}
+  .calc{margin:26px 0;background:var(--calc-bg);border:1px solid #c9dfc3;border-left:3px solid var(--calc);padding:18px 24px 8px;border-radius:2px;}
+  .calc .tag{color:var(--calc);}
+  .fig{margin:26px 0;padding:18px 20px 20px;background:#f8fbf7;border:1px solid var(--rule);border-radius:4px;}
+  .fig .cap{font-size:12.5px;color:var(--ink-soft);margin-bottom:10px;letter-spacing:.03em;}
+  .fig canvas{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--grid);border-radius:2px;touch-action:none;}
+  .controls{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:14px;font-size:13px;color:var(--ink-soft);}
+  .controls label{display:flex;flex-direction:column;gap:4px;min-width:220px;flex:1;}
+  .controls .val{color:var(--acc);font-weight:700;}
+  input[type=range]{width:100%;accent-color:var(--acc);}
+  .btn{font-size:13px;color:var(--acc);background:#eef6eb;border:1px solid var(--rule);border-radius:3px;padding:8px 14px;cursor:pointer;font-weight:600;}
+  .btn:hover{background:#e2efdd;}
+  .readout{font-size:13.5px;margin-top:10px;padding:9px 13px;border-radius:3px;font-weight:600;line-height:1.6;background:#e5efe2;color:#245c3a;}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--ink-soft);margin-top:8px;}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .swatch{width:12px;height:12px;border-radius:50%;display:inline-block;}
+  table.dt{width:100%;border-collapse:collapse;margin:22px 0;font-size:13.5px;}
+  table.dt th,table.dt td{border:1px solid var(--rule);padding:9px 12px;text-align:left;line-height:1.6;vertical-align:top;}
+  table.dt th{background:var(--side-bg);color:var(--side);font-weight:700;letter-spacing:.04em;font-size:12.5px;}
+  table.dt td .g{color:var(--acc);font-weight:700;}
+  .tw{overflow-x:auto;}
+  mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%;}
+  .divider{text-align:center;color:var(--hair);letter-spacing:1em;margin:46px 0;font-size:12px;}
+  .keybox{margin:30px 0;padding:20px 26px;border:1.5px solid var(--ink);background:#fcfefb;border-radius:2px;}
+  .keybox .lbl{font-size:11px;letter-spacing:.2em;color:var(--ink-soft);font-weight:700;margin-bottom:4px;}
+  .prob{margin:30px 0;padding:22px 26px 10px;border:1.5px dashed var(--acc);border-radius:2px;background:#eef6eb;}
+  .prob .lbl{font-size:11px;letter-spacing:.2em;color:var(--acc);font-weight:700;margin-bottom:10px;}
+  .prob ol{margin:0;padding-left:1.3em;} .prob li{margin:10px 0;}
+  details{margin-top:12px;font-size:14px;}
+  summary{cursor:pointer;color:var(--acc);font-weight:600;letter-spacing:.04em;}
+  details[open] summary{margin-bottom:8px;} .ans{color:#1f4f33;line-height:1.75;}
+  .record{margin:52px 0 8px;padding:30px 34px;border:1.5px solid var(--rule);border-radius:2px;background:linear-gradient(180deg,#fcfefb,#e8f1e5);}
+  .record h2{margin-top:0;} .record p:last-child{margin-bottom:0;}
+  .nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 0;}
+  .nav a{font-size:13px;color:var(--acc);text-decoration:none;padding:10px 16px;border:1px solid var(--rule);border-radius:3px;background:#eef6eb;font-weight:600;letter-spacing:.03em;}
+  .nav a:hover{background:#e2efdd;}
+  .foot{margin-top:56px;padding-top:20px;border-top:1px solid var(--rule);font-size:12px;color:var(--ink-soft);line-height:1.7;letter-spacing:.03em;}
+  .hint{max-width:770px;margin:18px auto 0;font-size:12.5px;color:#5a6a5e;text-align:center;letter-spacing:.05em;}
+  .toc a{color:var(--ink);text-decoration:none;display:block;padding:18px 22px;border:1px solid var(--rule);border-radius:3px;background:#fbfdfa;margin:14px 0;}
+  .toc a:hover{background:#eef6eb;}
+  .toc .no{font-size:12px;letter-spacing:.16em;color:var(--acc);font-weight:700;}
+  .toc .tt{font-size:20px;font-weight:600;display:block;margin:2px 0 4px;}
+  .toc .ds{font-size:14px;color:var(--ink-soft);line-height:1.75;display:block;}
+  .toc .hk{font-size:12.5px;color:var(--side);font-weight:700;display:block;margin-top:6px;}
+  @media print{
+    @page{size:A4;margin:18mm 16mm;}
+    body{background:#fff;font-size:11pt;line-height:1.72;}
+    .sheet{box-shadow:none;border:none;margin:0;max-width:none;padding:0;}
+    h1{font-size:24pt;} h1 .sub{font-size:12.5pt;}
+    h2{font-size:15pt;margin-top:24pt;break-after:avoid;}
+    .aside,.caveat,.calc,.keybox,.record,.prob,.fig,table.dt{break-inside:avoid;}
+    .controls,details,.no-print,.nav{display:none;}
+  }
+  @media (max-width:640px){ .sheet{padding:40px 16px 60px;margin:0;} h1{font-size:25px;} body{font-size:16px;} .controls label{min-width:100%;} }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="series"><span>進化は計算機</span><span class="ep">番外編 101 ／ 宇宙は学習している（15）</span></div>
+  <p class="eyebrow">100 の食い違いその 2：「不確定性は学習のノイズから（88）か、モデルそのものから（91）か」を一つにする</p>
+  <h1>量子の基底状態は、拡散モデルのサンプリング
+    <span class="sub">画像を作る AI（拡散モデル）は、データの分布 p の「スコア」∇ln p を学び、ノイズを加えながらスコアの向きに粒子を動かして（ランジュバン）サンプルを作る。91 で学習した波動関数 ψ のスコア ∇ln|ψ|² で、拡散の強さ D = ħ/2m の粒子を動かすと（ネルソンの確率力学）、広い雲から始めても粒子は |ψ|² に集まり（Δx² は 1% 以内）、浸透速度 u = D∇ln p から作った運動量の 2 乗平均は量子の ⟨p²⟩ と一致する（調和で Δx²⟨(mu)²⟩ = 0.248〜0.254、二重井戸 2.25、x⁴ 0.255）。逆に、粒子の位置だけから拡散モデルと同じスコアマッチングでスコアを学ぶと、損失の最小値 J* = −I_F/2 が量子の運動エネルギーを与え、E = K + ⟨V⟩ は 4 つのポテンシャルで基底エネルギーと 0.1〜1.2% で一致した。ノイズ（88）は拡散、モデル（91）はスコア、二つは同じ過程の両面だった。</span>
+  </h1>
+  <div class="byline">
+    <span>道具：ネルソンの確率力学、スコア ∇ln p、ランジュバン法、ヒュバリネンのスコアマッチング、Lean</span>
+    <span>\(dx=D\,\nabla\ln|\psi|^2\,dt+\sqrt{2D}\,dW,\ D=\tfrac{\hbar}{2m},\quad J^*=-\tfrac12I_F=-\tfrac{4m}{\hbar^2}K\)</span>
+  </div>
+
+  <p class="lead">88 では、学習のノイズから零点ゆらぎの形は出ましたが、不確定性関係は出ませんでした。91 では、モデルそのもの（波動関数）を学習させると不確定性関係が出ました。二つは別物でしょうか。実は、画像生成 AI の「拡散モデル」と、量子力学の古い定式化「ネルソンの確率力学」を使うと、一つにつながります（<code>research/ml17_score.py</code>、<code>ml17b_scorematch.py</code>）。</p>
+
+  <h2><span class="n">01</span>学習したモデルのスコアで、粒子を拡散させる</h2>
+  <p>91 の方法で各ポテンシャルの ψ を学習し、スコア s = ∇ln|ψ|² を作ります。2 万個の粒子をわざと広い雲（幅 3）から始め、dx = D·s dt + √(2D) dW（D = ħ/2m = 1/2）で 30 の時間だけ動かしました。</p>
+  <div class="tblwrap"><table>
+    <tr><th>ポテンシャル</th><th>Δx²（粒子）</th><th>Δx²（|ψ|²）</th><th>⟨(m u)²⟩（粒子）</th><th>⟨p²⟩（量子）</th><th>積</th></tr>
+    <tr><td>½·0.1 x²</td><td>1.595</td><td>1.581</td><td>0.160</td><td>0.158</td><td>0.254</td></tr>
+    <tr><td>½ x²</td><td>0.498</td><td>0.500</td><td>0.498</td><td>0.500</td><td>0.248</td></tr>
+    <tr><td>½·10 x²</td><td>0.158</td><td>0.158</td><td>1.584</td><td>1.580</td><td>0.251</td></tr>
+    <tr><td>二重井戸</td><td>3.241</td><td>3.254</td><td>0.695</td><td>0.703</td><td>2.25</td></tr>
+    <tr><td>x⁴</td><td>0.287</td><td>0.287</td><td>0.889</td><td>0.890</td><td>0.255</td></tr>
+  </table></div>
+  <p>スコアで動かすと流れ p·D·(p′/p) − D·p′ = 0 なので、分布は |ψ|² のまま止まります（Lean の <code>flux_zero</code>）。浸透速度 u = D·s の運動量 m u の 2 乗平均は、D = ħ/2m なら (ħ²/4)·I_F で、91 の ⟨p²⟩ そのものです（<code>osmotic</code>）。粒子の「ゆらぎ」（ノイズ）と「運動量」（モデルの鋭さ）が、同じ拡散の過程から同時に出ました。</p>
+
+  <h2><span class="n">02</span>粒子の位置だけから、拡散モデルの方法でエネルギーを学ぶ</h2>
+  <p>逆向きもできます。粒子の位置（データ）だけを見て、拡散モデルの学習に使われるスコアマッチング（ヒュバリネンの損失 J = E[½s² + s′]）でスコアを多項式で学びました。損失の最小値は J* = −I_F/2 で、量子の運動エネルギー K = ħ²I_F/(8m) に比例します（<code>loss_is_kinetic</code>、<code>hyvarinen</code>）。</p>
+  <div class="tblwrap"><table>
+    <tr><th>ポテンシャル</th><th>J*（学習）</th><th>−I_F/2（ψ）</th><th>E = K + ⟨V⟩（学習）</th><th>基底エネルギー（ψ）</th></tr>
+    <tr><td>½ x²</td><td>−1.012</td><td>−1.000</td><td>0.5002</td><td>0.4999</td></tr>
+    <tr><td>½·10 x²</td><td>−3.160</td><td>−3.161</td><td>1.5823</td><td>1.5806</td></tr>
+    <tr><td>二重井戸</td><td>−1.390</td><td>−1.407</td><td>0.8993</td><td>0.9003</td></tr>
+    <tr><td>x⁴</td><td>−1.757</td><td>−1.781</td><td>0.6687</td><td>0.6678</td></tr>
+  </table></div>
+  <p>最初は x⁴ で E = 22.6 と大外れしました。|ψ|² が計算機の桁（10⁻³⁰⁰）を下回る裾でスコアが 0 になり、そこに迷い込んだ粒子が自由に拡散していたためです。裾のスコアを端の値で延ばして直しました。</p>
+
+  <h2><span class="n">03</span>学習の言葉で</h2>
+  <ul>
+    <li><strong>量子の基底状態</strong>＝スコア ∇ln|ψ|² を学んだ拡散モデルが、温度 D = ħ/2m で生成するサンプルの分布。</li>
+    <li><strong>零点ゆらぎ</strong>（88）＝拡散のノイズ。<strong>運動量と不確定性</strong>（91）＝スコアの大きさ（フィッシャー情報）。</li>
+    <li><strong>運動エネルギー</strong>＝スコアマッチングの損失の最小値（符号と係数を除いて）。</li>
+  </ul>
+
+  <h2><span class="n">04</span>予想</h2>
+  <ul>
+    <li><strong>予想 T</strong>：宇宙の計算機が粒子の位置を決める仕組みは、拡散モデルと同じ「スコアに沿ったノイズつきの更新」であり、ħ/2m はその拡散の強さ（温度）である。100 の食い違いその 2 は解消し、「ノイズ」と「モデル」は同じ過程の拡散項とドリフト項だった。</li>
+  </ul>
+
+  <div class="caveat">
+    <span class="tag">正直な線</span>
+    <p style="margin-top:0;">ネルソンの確率力学（1966）、浸透速度とフィッシャー情報、ヒュバリネンのスコアマッチング（2005）、拡散モデル（Song–Ermon 2019、Ho ら 2020）、拡散モデルと確率力学やシュレーディンガー橋の関係は、どれも<strong>既知</strong>です。新しいのは、88 と 91 の食い違いを解くものとして並べ、自分で学習して数値で確かめたことだけです。</p>
+    <p style="margin-bottom:0;"><strong>限界</strong>：ここで扱ったのは 1 次元の基底状態（実の ψ）だけです。位相を持つ状態では、ネルソンの過程に「流れの速度」が加わります。また、ネルソンの過程の 2 時刻の相関は量子力学の相関と一致しないことが知られていて、確率力学を量子力学の完全な置き換えとみなすことには議論があります。Lean で確かめたのは、流れが 0 になること、浸透運動量の式、損失と運動エネルギーの関係、ヒュバリネンの損失が真のスコアで最小になる各点の代数です。</p>
+  </div>
+
+  <div class="record">
+    <h2 style="border:none;"><span class="n">番外編 101 まとめ</span>ノイズは拡散、モデルはスコア</h2>
+    <p>学習した ψ のスコアで D = ħ/2m の拡散：粒子は |ψ|² に集まり、浸透運動量 = 量子の ⟨p²⟩（積 0.248〜0.255）。粒子の位置からスコアマッチング：J* = −I_F/2 が運動エネルギー、E は基底エネルギーと 0.1〜1.2% で一致。量子の基底状態は拡散モデルのサンプリング。</p>
+  </div>
+
+  <div class="nav">
+    <a href="shinka-bangai-gakushuu-matome.html">← 番外編 100：宇宙は学習している（まとめ）</a>
+    <a href="index.html">目次へ</a>
+    <a href="shinka-bangai-nijou.html">番外編 102：なぜ確率は 2 乗か →</a>
+  </div>
+  <div class="foot">「進化は計算機」番外編 101。計算は research/ml17_score.py・ml17b_scorematch.py、Lean は research/lean/Score.lean。</div>
+
+</div>
+<p class="hint no-print">印刷 / PDF 化：Ctrl+P。表は、学習したモデル ψ のスコア ∇ln|ψ|² で粒子を拡散させた結果と、粒子の位置だけからスコアマッチングで学んだエネルギー。どちらも量子の値と 1% 前後で一致。</p>
+<script>
+/* 共通：HiDPI canvas */
+function setupHiDPI(c){if(!c._w0){c._w0=c.width;c._h0=c.height;}var r=window.devicePixelRatio||1,w=c.clientWidth||c._w0,h=c._h0*w/c._w0;
+  c.width=Math.round(w*r);c.height=Math.round(h*r);var x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);return {ctx:x,w:w,h:h};}
+function randn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+</script>
+
+</body>
+</html>

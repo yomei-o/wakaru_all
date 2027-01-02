@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>なぜ確率は振幅の「2 乗」か ── 確率を保つ更新が保つのは、2 乗の和だけ ｜ 進化は計算機 番外編 102</title>
+<script>
+  window.MathJax = { tex:{inlineMath:[['\\(','\\)']],displayMath:[['$$','$$']]}, svg:{fontCache:'global'} };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" id="MathJax-script"></script>
+<style>
+  :root{
+    --ink:#16211a; --ink-soft:#4a5a4f;
+    --paper:#f1f6ef; --paper-edge:#d6e4d2;   /* 緑の紙：進化・集団 */
+    --side:#2f5a3c; --side-bg:#e5efe2;
+    --warn:#8a4b2f;
+    --calc:#2a6a45; --calc-bg:#e5efe2;
+    --rule:#cfe0ca; --hair:#a9c9a2;
+    --acc:#2f8a55;
+    --grid:#dbe9d6;
+    --c1:#c0603a; --c2:#2f6fb0; --c3:#2f8a55; --c4:#8a5cb0;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0;background:var(--paper-edge);color:var(--ink);
+    font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho",'Noto Serif JP',serif;
+    line-height:1.92;font-size:17px;letter-spacing:.01em;}
+  .sheet{max-width:770px;margin:32px auto;background:var(--paper);
+    padding:64px 70px 90px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 20px 60px rgba(0,0,0,.10);
+    border:1px solid var(--paper-edge);}
+  .sans,.series,.eyebrow,.byline,h2 .n,.aside,.caveat,.calc .tag,.fig .cap,.controls,.readout,.legend,table.dt,.keybox .lbl,.prob .lbl,details,.nav a,.foot,.hint,.btn{
+    font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",'Noto Sans JP',sans-serif;}
+  .series{font-size:12px;letter-spacing:.3em;color:var(--acc);margin:0 0 6px;font-weight:700;
+    display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;}
+  .series .ep{color:var(--ink-soft);letter-spacing:.14em;font-weight:600;font-size:11.5px;}
+  .eyebrow{font-size:12px;letter-spacing:.16em;color:var(--side);margin:0 0 22px;font-weight:600;}
+  h1{font-size:34px;line-height:1.3;margin:0 0 8px;font-weight:600;letter-spacing:.02em;}
+  h1 .sub{display:block;font-size:18px;color:var(--ink-soft);font-weight:400;margin-top:14px;letter-spacing:.05em;line-height:1.7;}
+  .byline{font-size:12.5px;color:var(--ink-soft);letter-spacing:.06em;margin-top:26px;padding-top:18px;
+    border-top:2px solid var(--ink);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+  h2{font-size:23px;font-weight:600;margin:54px 0 4px;letter-spacing:.03em;line-height:1.42;}
+  h2 .n{color:var(--acc);font-size:13.5px;letter-spacing:.12em;display:block;margin-bottom:3px;font-weight:600;}
+  h3{font-size:17px;font-weight:600;margin:28px 0 2px;letter-spacing:.02em;}
+  p{margin:15px 0;}
+  .lead{font-size:19px;line-height:1.85;}
+  em{font-style:normal;background:linear-gradient(transparent 62%, #c5e2bf 62%);padding:0 .05em;}
+  strong{font-weight:600;}
+  .aside{margin:24px 0;background:var(--side-bg);border-left:3px solid var(--side);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#1f3a28;}
+  .aside .tag,.caveat .tag,.calc .tag{display:block;font-size:11px;letter-spacing:.2em;font-weight:700;margin-bottom:7px;}
+  .aside .tag{color:var(--side);}
+  .caveat{margin:24px 0;background:#f6ede4;border-left:3px solid var(--warn);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#3f2a1c;}
+  .caveat .tag{color:var(--warn);}
+  .calc{margin:26px 0;background:var(--calc-bg);border:1px solid #c9dfc3;border-left:3px solid var(--calc);padding:18px 24px 8px;border-radius:2px;}
+  .calc .tag{color:var(--calc);}
+  .fig{margin:26px 0;padding:18px 20px 20px;background:#f8fbf7;border:1px solid var(--rule);border-radius:4px;}
+  .fig .cap{font-size:12.5px;color:var(--ink-soft);margin-bottom:10px;letter-spacing:.03em;}
+  .fig canvas{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--grid);border-radius:2px;touch-action:none;}
+  .controls{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:14px;font-size:13px;color:var(--ink-soft);}
+  .controls label{display:flex;flex-direction:column;gap:4px;min-width:220px;flex:1;}
+  .controls .val{color:var(--acc);font-weight:700;}
+  input[type=range]{width:100%;accent-color:var(--acc);}
+  .btn{font-size:13px;color:var(--acc);background:#eef6eb;border:1px solid var(--rule);border-radius:3px;padding:8px 14px;cursor:pointer;font-weight:600;}
+  .btn:hover{background:#e2efdd;}
+  .readout{font-size:13.5px;margin-top:10px;padding:9px 13px;border-radius:3px;font-weight:600;line-height:1.6;background:#e5efe2;color:#245c3a;}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--ink-soft);margin-top:8px;}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .swatch{width:12px;height:12px;border-radius:50%;display:inline-block;}
+  table.dt{width:100%;border-collapse:collapse;margin:22px 0;font-size:13.5px;}
+  table.dt th,table.dt td{border:1px solid var(--rule);padding:9px 12px;text-align:left;line-height:1.6;vertical-align:top;}
+  table.dt th{background:var(--side-bg);color:var(--side);font-weight:700;letter-spacing:.04em;font-size:12.5px;}
+  table.dt td .g{color:var(--acc);font-weight:700;}
+  .tw{overflow-x:auto;}
+  mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%;}
+  .divider{text-align:center;color:var(--hair);letter-spacing:1em;margin:46px 0;font-size:12px;}
+  .keybox{margin:30px 0;padding:20px 26px;border:1.5px solid var(--ink);background:#fcfefb;border-radius:2px;}
+  .keybox .lbl{font-size:11px;letter-spacing:.2em;color:var(--ink-soft);font-weight:700;margin-bottom:4px;}
+  .prob{margin:30px 0;padding:22px 26px 10px;border:1.5px dashed var(--acc);border-radius:2px;background:#eef6eb;}
+  .prob .lbl{font-size:11px;letter-spacing:.2em;color:var(--acc);font-weight:700;margin-bottom:10px;}
+  .prob ol{margin:0;padding-left:1.3em;} .prob li{margin:10px 0;}
+  details{margin-top:12px;font-size:14px;}
+  summary{cursor:pointer;color:var(--acc);font-weight:600;letter-spacing:.04em;}
+  details[open] summary{margin-bottom:8px;} .ans{color:#1f4f33;line-height:1.75;}
+  .record{margin:52px 0 8px;padding:30px 34px;border:1.5px solid var(--rule);border-radius:2px;background:linear-gradient(180deg,#fcfefb,#e8f1e5);}
+  .record h2{margin-top:0;} .record p:last-child{margin-bottom:0;}
+  .nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 0;}
+  .nav a{font-size:13px;color:var(--acc);text-decoration:none;padding:10px 16px;border:1px solid var(--rule);border-radius:3px;background:#eef6eb;font-weight:600;letter-spacing:.03em;}
+  .nav a:hover{background:#e2efdd;}
+  .foot{margin-top:56px;padding-top:20px;border-top:1px solid var(--rule);font-size:12px;color:var(--ink-soft);line-height:1.7;letter-spacing:.03em;}
+  .hint{max-width:770px;margin:18px auto 0;font-size:12.5px;color:#5a6a5e;text-align:center;letter-spacing:.05em;}
+  .toc a{color:var(--ink);text-decoration:none;display:block;padding:18px 22px;border:1px solid var(--rule);border-radius:3px;background:#fbfdfa;margin:14px 0;}
+  .toc a:hover{background:#eef6eb;}
+  .toc .no{font-size:12px;letter-spacing:.16em;color:var(--acc);font-weight:700;}
+  .toc .tt{font-size:20px;font-weight:600;display:block;margin:2px 0 4px;}
+  .toc .ds{font-size:14px;color:var(--ink-soft);line-height:1.75;display:block;}
+  .toc .hk{font-size:12.5px;color:var(--side);font-weight:700;display:block;margin-top:6px;}
+  @media print{
+    @page{size:A4;margin:18mm 16mm;}
+    body{background:#fff;font-size:11pt;line-height:1.72;}
+    .sheet{box-shadow:none;border:none;margin:0;max-width:none;padding:0;}
+    h1{font-size:24pt;} h1 .sub{font-size:12.5pt;}
+    h2{font-size:15pt;margin-top:24pt;break-after:avoid;}
+    .aside,.caveat,.calc,.keybox,.record,.prob,.fig,table.dt{break-inside:avoid;}
+    .controls,details,.no-print,.nav{display:none;}
+  }
+  @media (max-width:640px){ .sheet{padding:40px 16px 60px;margin:0;} h1{font-size:25px;} body{font-size:16px;} .controls label{min-width:100%;} }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="series"><span>進化は計算機</span><span class="ep">番外編 102 ／ 宇宙は学習している（16）</span></div>
+  <p class="eyebrow">92 で重みは長さ 1 の複素数だった。では、確率はなぜ |振幅|¹ や |振幅|³ ではなく |振幅|² なのか</p>
+  <h1>なぜ確率は振幅の「2 乗」か
+    <span class="sub">16 成分の状態にランダムなユニタリ（確率を保つ更新）を 100 回かけて、Σ|ψ|^q を追った。q = 2 だけが 1.000000 のまま変わらず、q = 1 は 0.88〜1.04、q = 3 は 0.87〜1.30、q = 4 は 0.78〜2.30 とふらつく。いちばん小さな回転（2 成分の間の角 θ）でも、変化率は q = 1 で +0.200、q = 2 で 0、q = 3 で −0.288。確率の合計 1 を更新のたびに保てるのは 2 乗だけで、ボルンの規則は「確率を保つ更新」から決まる（Lean：回転は 2 乗の和を保ち、1 乗や 4 乗は 45° で 1 → √2、1 → 1/2）。</span>
+  </h1>
+  <div class="byline">
+    <span>道具：ランダムなユニタリ、回転、干渉、Lean</span>
+    <span>\(\sum|U\psi|^q=\sum|\psi|^q\ \ (\text{すべての }U)\iff q=2\)</span>
+  </div>
+
+  <p class="lead">61 で、虚数は「回転を覚えていて長さを保つ」ための道具でした。91 では、物理の時間の更新が確率を保つ回転（ユニタリ）で、92 では重みが長さ 1 の複素数でした。最後に残るのは、「確率 = |振幅|²」（ボルンの規則）の 2 です。これは量子力学で、ふつう公理として置かれます（<code>research/ml18_born.py</code>）。</p>
+
+  <h2><span class="n">01</span>どの q の和が保たれるか</h2>
+  <div class="fig">
+    <div class="cap">図：ランダムなユニタリを 100 回かけたときの Σ|ψ|^q（はじめを 1 に規格化）</div>
+    <canvas id="cv" width="680" height="200"></canvas>
+  </div>
+  <div class="tblwrap"><table>
+    <tr><th>q</th><th>1</th><th>1.5</th><th><strong>2</strong></th><th>3</th><th>4</th></tr>
+    <tr><td>100 回の間の最小〜最大</td><td>0.877〜1.037</td><td>0.901〜1.034</td><td><strong>1.000000〜1.000000</strong></td><td>0.873〜1.301</td><td>0.776〜2.297</td></tr>
+  </table></div>
+
+  <h2><span class="n">02</span>いちばん小さな更新で</h2>
+  <p>2 成分 (0.8, 0.6) を角 θ だけ回すと、Σ|ψ|^q の変化率は q = 1 で +0.200、q = 2 で 0.000、q = 3 で −0.288 でした。回転は 2 乗の和をちょうど保ちます（cos² + sin² = 1、Lean の <code>rot_preserves_sq</code>）。45° の回転で (1, 0) を回すと、1 乗の和は 1 → √2（<code>rot_breaks_abs</code>、<code>sqrt2_ne_one</code>）、4 乗の和は 1 → 1/2（<code>rot_breaks_fourth</code>）。</p>
+
+  <h2><span class="n">03</span>干渉と合わせて</h2>
+  <p>振幅 1/√2 ずつの二つの道を重ねると、足した側は 1、引いた側は 0 になります（打ち消し、89、92）。元の二つの確率の合計は、q = 2 なら 1 で、重ねた後の 1 と一致します。q = 1 なら 1.41 → 1、q = 3 なら 0.71 → 1 で、干渉のたびに確率の合計が変わってしまいます。<strong>打ち消し合える重みを使い、しかも確率の合計を保つには、2 乗しかない</strong>。</p>
+
+  <h2><span class="n">04</span>計算機の言葉で</h2>
+  <ul>
+    <li>宇宙の計算機は、重みを回転（ユニタリ）で更新する（91、92）。</li>
+    <li>回転がいつも保つのは、重みの 2 乗の和だけ。</li>
+    <li>だから「読み出し」の確率は 2 乗で決まる。ボルンの規則は追加の公理ではなく、更新の仕方から決まる読み出しの規則。</li>
+  </ul>
+
+  <h2><span class="n">05</span>予想</h2>
+  <ul>
+    <li><strong>予想 R</strong>：ボルンの規則の 2 は、宇宙の計算機が「確率を保つ回転」で更新していることの帰結であり、独立な法則ではない。回転以外の更新（長さを保たない）が少しでも混ざれば、2 乗からのずれ（三つの道の干渉の非ゼロ、ソーキンのパラメータ）として現れる。</li>
+  </ul>
+
+  <div class="caveat">
+    <span class="tag">正直な線</span>
+    <p style="margin-top:0;">ユニタリ変換で保たれるのが 2 ノルムだけであること、ボルンの規則をユニタリ性や対称性から導く試み（グリーソンの定理 1957、ズレックの「エンバリアンス」2005 など）、三つの道の干渉でボルンの規則を試す実験（ソーキンのパラメータ、Sinha ら 2010、ずれは 10⁻² 以下）は<strong>既知</strong>です。新しいのは、学習の連載の流れ（61、91、92）の最後の部品として並べたことだけです。</p>
+    <p style="margin-bottom:0;"><strong>限界</strong>：「すべてのユニタリで保たれる和は 2 乗だけ」は示せますが、それが「確率である」こと（読み出しの頻度がこの値になること）は別の仮定で、この導き方でも、測定の問題そのもの（なぜ一つの結果が出るか）は解けていません。Lean で確かめたのは、回転が 2 乗の和を保つことと、1 乗・4 乗の反例です。</p>
+  </div>
+
+  <div class="record">
+    <h2 style="border:none;"><span class="n">番外編 102 まとめ</span>回転が保つのは 2 乗の和だけ</h2>
+    <p>ランダムなユニタリ 100 回で Σ|ψ|^q が保たれるのは q = 2 だけ（1.000000）、q = 1、3、4 はふらつく。小さな回転での変化率も q = 2 だけ 0。打ち消し合いと確率の保存を両立するのは 2 乗だけ。</p>
+  </div>
+
+  <div class="nav">
+    <a href="shinka-bangai-score.html">← 番外編 101：量子の基底状態は拡散モデル</a>
+    <a href="index.html">目次へ</a>
+    <a href="shinka-bangai-kakiutsushi.html">番外編 103：客観的な事実は書き写された 1 ビット →</a>
+  </div>
+  <div class="foot">「進化は計算機」番外編 102。計算は research/ml18_born.py、Lean は research/lean/Born.lean。</div>
+
+
+</div>
+<p class="hint no-print">印刷 / PDF 化：Ctrl+P。図はランダムなユニタリを 100 回かけたときの Σ|ψ|^q（縦）。q = 2（青）だけが 1 のまま一直線、q = 1、3、4 はふらつく。</p>
+<script>
+/* 共通：HiDPI canvas */
+function setupHiDPI(c){if(!c._w0){c._w0=c.width;c._h0=c.height;}var r=window.devicePixelRatio||1,w=c.clientWidth||c._w0,h=c._h0*w/c._w0;
+  c.width=Math.round(w*r);c.height=Math.round(h*r);var x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);return {ctx:x,w:w,h:h};}
+function randn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+</script>
+
+<script>
+(function(){
+  function rng(s){return function(){s=(s*1103515245+12345)%2147483648;return s/2147483648;};}
+  var cv=document.getElementById('cv'),c=cv.getContext('2d');
+  var R=rng(7),n=8,qs=[1,2,3,4],col=['#999','#3a6fb0','#c08a2a','#c0603a'];
+  function gauss(){var u=R()||1e-9,v=R();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+  // 実の直交変換（回転の積）で十分
+  var series=qs.map(function(){return [];});
+  var psi=[];for(var i=0;i<n;i++)psi.push(gauss());
+  var nq=qs.map(function(q){var s=0;psi.forEach(function(x){s+=Math.pow(Math.abs(x),q);});return Math.pow(s,1/q);});
+  var ps=qs.map(function(q,j){return psi.map(function(x){return x/nq[j];});});
+  for(var t=0;t<100;t++){
+    for(var k=0;k<12;k++){var a=Math.floor(R()*n),b=Math.floor(R()*n);if(a==b)continue;var th=2*Math.PI*R(),cs=Math.cos(th),sn=Math.sin(th);
+      ps.forEach(function(p){var x=p[a],y=p[b];p[a]=cs*x-sn*y;p[b]=sn*x+cs*y;});}
+    ps.forEach(function(p,j){var s=0;p.forEach(function(x){s+=Math.pow(Math.abs(x),qs[j]);});series[j].push(s);});
+  }
+  function draw(){
+    var W=cv.clientWidth||680,H=200;cv.width=W;cv.height=H;
+    var L=46,Rt=W-20,T=14,B=H-34;function X(t){return L+t/99*(Rt-L);} function Y(v){return B-(Math.min(v,2.5)-0.5)/2*(B-T);}
+    c.clearRect(0,0,W,H);c.font='12px sans-serif';c.strokeStyle='#888';c.beginPath();c.moveTo(L,T);c.lineTo(L,B);c.lineTo(Rt,B);c.stroke();
+    c.fillStyle='#555';c.textAlign='center';[0,25,50,75,100].forEach(function(t){c.fillText(t,X(Math.min(t,99)),B+16);});c.fillText('更新の回数（この図はページ内で計算した例）',(L+Rt)/2,B+30);
+    c.textAlign='right';[0.5,1,1.5,2,2.5].forEach(function(v){c.fillText(v,L-6,Y(v)+4);});
+    series.forEach(function(s,j){c.strokeStyle=col[j];c.lineWidth=j==1?3:1.6;c.beginPath();s.forEach(function(v,i){if(i)c.lineTo(X(i),Y(v));else c.moveTo(X(i),Y(v));});c.stroke();
+      c.fillStyle=col[j];c.textAlign='left';c.fillText('q = '+qs[j],L+10+60*j,T+12);});
+  }
+  window.addEventListener('resize',draw);draw();
+})();
+</script>
+
+</body>
+</html>
