@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>波動関数は、学習されたモデル ── 不確定性はクラメール–ラオ、物理の時間は学習率を 90° 回したもの ｜ 進化は計算機 番外編 91</title>
+<script>
+  window.MathJax = { tex:{inlineMath:[['\\(','\\)']],displayMath:[['$$','$$']]}, svg:{fontCache:'global'} };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" id="MathJax-script"></script>
+<style>
+  :root{
+    --ink:#16211a; --ink-soft:#4a5a4f;
+    --paper:#f1f6ef; --paper-edge:#d6e4d2;   /* 緑の紙：進化・集団 */
+    --side:#2f5a3c; --side-bg:#e5efe2;
+    --warn:#8a4b2f;
+    --calc:#2a6a45; --calc-bg:#e5efe2;
+    --rule:#cfe0ca; --hair:#a9c9a2;
+    --acc:#2f8a55;
+    --grid:#dbe9d6;
+    --c1:#c0603a; --c2:#2f6fb0; --c3:#2f8a55; --c4:#8a5cb0;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0;background:var(--paper-edge);color:var(--ink);
+    font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho",'Noto Serif JP',serif;
+    line-height:1.92;font-size:17px;letter-spacing:.01em;}
+  .sheet{max-width:770px;margin:32px auto;background:var(--paper);
+    padding:64px 70px 90px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 20px 60px rgba(0,0,0,.10);
+    border:1px solid var(--paper-edge);}
+  .sans,.series,.eyebrow,.byline,h2 .n,.aside,.caveat,.calc .tag,.fig .cap,.controls,.readout,.legend,table.dt,.keybox .lbl,.prob .lbl,details,.nav a,.foot,.hint,.btn{
+    font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",'Noto Sans JP',sans-serif;}
+  .series{font-size:12px;letter-spacing:.3em;color:var(--acc);margin:0 0 6px;font-weight:700;
+    display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;}
+  .series .ep{color:var(--ink-soft);letter-spacing:.14em;font-weight:600;font-size:11.5px;}
+  .eyebrow{font-size:12px;letter-spacing:.16em;color:var(--side);margin:0 0 22px;font-weight:600;}
+  h1{font-size:34px;line-height:1.3;margin:0 0 8px;font-weight:600;letter-spacing:.02em;}
+  h1 .sub{display:block;font-size:18px;color:var(--ink-soft);font-weight:400;margin-top:14px;letter-spacing:.05em;line-height:1.7;}
+  .byline{font-size:12.5px;color:var(--ink-soft);letter-spacing:.06em;margin-top:26px;padding-top:18px;
+    border-top:2px solid var(--ink);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+  h2{font-size:23px;font-weight:600;margin:54px 0 4px;letter-spacing:.03em;line-height:1.42;}
+  h2 .n{color:var(--acc);font-size:13.5px;letter-spacing:.12em;display:block;margin-bottom:3px;font-weight:600;}
+  h3{font-size:17px;font-weight:600;margin:28px 0 2px;letter-spacing:.02em;}
+  p{margin:15px 0;}
+  .lead{font-size:19px;line-height:1.85;}
+  em{font-style:normal;background:linear-gradient(transparent 62%, #c5e2bf 62%);padding:0 .05em;}
+  strong{font-weight:600;}
+  .aside{margin:24px 0;background:var(--side-bg);border-left:3px solid var(--side);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#1f3a28;}
+  .aside .tag,.caveat .tag,.calc .tag{display:block;font-size:11px;letter-spacing:.2em;font-weight:700;margin-bottom:7px;}
+  .aside .tag{color:var(--side);}
+  .caveat{margin:24px 0;background:#f6ede4;border-left:3px solid var(--warn);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#3f2a1c;}
+  .caveat .tag{color:var(--warn);}
+  .calc{margin:26px 0;background:var(--calc-bg);border:1px solid #c9dfc3;border-left:3px solid var(--calc);padding:18px 24px 8px;border-radius:2px;}
+  .calc .tag{color:var(--calc);}
+  .fig{margin:26px 0;padding:18px 20px 20px;background:#f8fbf7;border:1px solid var(--rule);border-radius:4px;}
+  .fig .cap{font-size:12.5px;color:var(--ink-soft);margin-bottom:10px;letter-spacing:.03em;}
+  .fig canvas{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--grid);border-radius:2px;touch-action:none;}
+  .controls{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:14px;font-size:13px;color:var(--ink-soft);}
+  .controls label{display:flex;flex-direction:column;gap:4px;min-width:220px;flex:1;}
+  .controls .val{color:var(--acc);font-weight:700;}
+  input[type=range]{width:100%;accent-color:var(--acc);}
+  .btn{font-size:13px;color:var(--acc);background:#eef6eb;border:1px solid var(--rule);border-radius:3px;padding:8px 14px;cursor:pointer;font-weight:600;}
+  .btn:hover{background:#e2efdd;}
+  .readout{font-size:13.5px;margin-top:10px;padding:9px 13px;border-radius:3px;font-weight:600;line-height:1.6;background:#e5efe2;color:#245c3a;}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--ink-soft);margin-top:8px;}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .swatch{width:12px;height:12px;border-radius:50%;display:inline-block;}
+  table.dt{width:100%;border-collapse:collapse;margin:22px 0;font-size:13.5px;}
+  table.dt th,table.dt td{border:1px solid var(--rule);padding:9px 12px;text-align:left;line-height:1.6;vertical-align:top;}
+  table.dt th{background:var(--side-bg);color:var(--side);font-weight:700;letter-spacing:.04em;font-size:12.5px;}
+  table.dt td .g{color:var(--acc);font-weight:700;}
+  .tw{overflow-x:auto;}
+  mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%;}
+  .divider{text-align:center;color:var(--hair);letter-spacing:1em;margin:46px 0;font-size:12px;}
+  .keybox{margin:30px 0;padding:20px 26px;border:1.5px solid var(--ink);background:#fcfefb;border-radius:2px;}
+  .keybox .lbl{font-size:11px;letter-spacing:.2em;color:var(--ink-soft);font-weight:700;margin-bottom:4px;}
+  .prob{margin:30px 0;padding:22px 26px 10px;border:1.5px dashed var(--acc);border-radius:2px;background:#eef6eb;}
+  .prob .lbl{font-size:11px;letter-spacing:.2em;color:var(--acc);font-weight:700;margin-bottom:10px;}
+  .prob ol{margin:0;padding-left:1.3em;} .prob li{margin:10px 0;}
+  details{margin-top:12px;font-size:14px;}
+  summary{cursor:pointer;color:var(--acc);font-weight:600;letter-spacing:.04em;}
+  details[open] summary{margin-bottom:8px;} .ans{color:#1f4f33;line-height:1.75;}
+  .record{margin:52px 0 8px;padding:30px 34px;border:1.5px solid var(--rule);border-radius:2px;background:linear-gradient(180deg,#fcfefb,#e8f1e5);}
+  .record h2{margin-top:0;} .record p:last-child{margin-bottom:0;}
+  .nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 0;}
+  .nav a{font-size:13px;color:var(--acc);text-decoration:none;padding:10px 16px;border:1px solid var(--rule);border-radius:3px;background:#eef6eb;font-weight:600;letter-spacing:.03em;}
+  .nav a:hover{background:#e2efdd;}
+  .foot{margin-top:56px;padding-top:20px;border-top:1px solid var(--rule);font-size:12px;color:var(--ink-soft);line-height:1.7;letter-spacing:.03em;}
+  .hint{max-width:770px;margin:18px auto 0;font-size:12.5px;color:#5a6a5e;text-align:center;letter-spacing:.05em;}
+  .toc a{color:var(--ink);text-decoration:none;display:block;padding:18px 22px;border:1px solid var(--rule);border-radius:3px;background:#fbfdfa;margin:14px 0;}
+  .toc a:hover{background:#eef6eb;}
+  .toc .no{font-size:12px;letter-spacing:.16em;color:var(--acc);font-weight:700;}
+  .toc .tt{font-size:20px;font-weight:600;display:block;margin:2px 0 4px;}
+  .toc .ds{font-size:14px;color:var(--ink-soft);line-height:1.75;display:block;}
+  .toc .hk{font-size:12.5px;color:var(--side);font-weight:700;display:block;margin-top:6px;}
+  @media print{
+    @page{size:A4;margin:18mm 16mm;}
+    body{background:#fff;font-size:11pt;line-height:1.72;}
+    .sheet{box-shadow:none;border:none;margin:0;max-width:none;padding:0;}
+    h1{font-size:24pt;} h1 .sub{font-size:12.5pt;}
+    h2{font-size:15pt;margin-top:24pt;break-after:avoid;}
+    .aside,.caveat,.calc,.keybox,.record,.prob,.fig,table.dt{break-inside:avoid;}
+    .controls,details,.no-print,.nav{display:none;}
+  }
+  @media (max-width:640px){ .sheet{padding:40px 16px 60px;margin:0;} h1{font-size:25px;} body{font-size:16px;} .controls label{min-width:100%;} }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="series"><span>進化は計算機</span><span class="ep">番外編 91 ／ 宇宙は学習している（6）</span></div>
+  <p class="eyebrow">88 で出なかった不確定性関係は、学習のノイズではなく「推定の限界」から出た</p>
+  <h1>波動関数は、学習されたモデル
+    <span class="sub">格子の上の振幅 ψ をモデルとし、損失を「ポテンシャル ＋ (ħ²/8m)·フィッシャー情報（滑らかさの正則化）」として、確率を保ったまま勾配降下で学習させた。学習後のモデルは量子の基底状態そのもので、調和ポテンシャルでは Δx²Δp² = 0.2500、位置の分散 × フィッシャー情報 = 1.0000（4 桁一致）。x⁴、二重井戸、箱でも ≥ 1/4 が成り立ち、等号はガウスのときだけ。不確定性関係は、統計の推定の限界（クラメール–ラオ、コーシー–シュワルツから）の言い換えだった。さらに、同じ更新で学習率に角度 θ をつけると、θ = 0 で学習（振動せず底へ）、θ = π/2 でシュレーディンガー方程式（エネルギーを保って振動）、その間は減衰する振動になり、減る速さ 2cosθ・周期 2π/sinθ が理論と 3 桁一致。物理の時間の流れは、学習率を 90° 回した学習である。</span>
+  </h1>
+  <div class="byline">
+    <span>道具：射影つき勾配降下、フィッシャー情報、クラメール–ラオの不等式、複素の学習率、Lean</span>
+    <span>\(\mathrm{Var}(x)\cdot I_F\ge1\ \Rightarrow\ \Delta x\,\Delta p\ge\tfrac{\hbar}{2},\quad \dot\psi=-e^{i\theta}(H-\langle H\rangle)\psi\)</span>
+  </div>
+
+  <p class="lead">88 では、学習のノイズから零点ゆらぎの形は出ましたが、不確定性関係は出ませんでした。そこで見方を変えます。揺れているパラメータではなく、<strong>学習されたモデルそのもの</strong>を波動関数とみなします（<code>research/ml8_cramer_rao.py</code>、<code>ml8b_complex_lr.py</code>）。</p>
+
+  <h2><span class="n">01</span>損失 ＝ ポテンシャル ＋ フィッシャー情報</h2>
+  <p>モデルは格子の上の振幅 ψ(x)、確率は p = ψ²。量子の運動エネルギー (ħ²/2m)∫ψ'² は、確率 p のフィッシャー情報 I_F = ∫p'²/p を使うと (ħ²/8m)·I_F と書けます。フィッシャー情報は、分布がどれだけ鋭いか（場所を推定しやすいか）の量で、機械学習では自然勾配の計量として出てきます。</p>
+  <p style="text-align:center">\(\text{損失}=\langle V\rangle+\dfrac{\hbar^2}{8m}I_F(p)\)　（確率の合計 1 を保って最小化）</p>
+  <p>第 1 項は「データ（ポテンシャル）に合わせて、分布を谷底に集めたい」、第 2 項は「分布を鋭くしすぎない」という滑らかさの正則化です。ħ²/(8m) がその強さで、重いほど正則化が弱く、鋭い分布が許されます。</p>
+
+  <h2><span class="n">02</span>学習させると、不確定性関係が出る</h2>
+  <div class="tblwrap"><table>
+    <tr><th>ポテンシャル</th><th>Δx²</th><th>Δp²</th><th>Δx²Δp²</th><th>Var·I_F</th></tr>
+    <tr><td>½kx²、k = 0.1</td><td>1.5811（量子 1.5811）</td><td>0.1581（0.1581）</td><td><strong>0.2500</strong></td><td><strong>1.0000</strong></td></tr>
+    <tr><td>½kx²、k = 1</td><td>0.4999（0.5）</td><td>0.4998（0.5）</td><td><strong>0.2499</strong></td><td><strong>1.0000</strong></td></tr>
+    <tr><td>½kx²、k = 10</td><td>0.1581（0.1581）</td><td>1.5794（1.5811）</td><td><strong>0.2496</strong></td><td><strong>1.0000</strong></td></tr>
+    <tr><td>x⁴</td><td colspan="2">—</td><td>0.2557 ≥ 1/4</td><td>1.024 ≥ 1</td></tr>
+    <tr><td>二重井戸</td><td colspan="2">—</td><td>2.288 ≥ 1/4</td><td>9.16 ≥ 1</td></tr>
+    <tr><td>箱</td><td colspan="2">—</td><td>0.307 ≥ 1/4</td><td>1.23 ≥ 1</td></tr>
+  </table></div>
+  <p>学習法を Adam に替えても同じ基底状態に着きました（Δx²Δp² = 0.2499）。不確定性は学習法のノイズではなく、<strong>行き着く先（損失の最小）の性質</strong>です。</p>
+  <p>理由はクラメール–ラオの不等式です。部分積分で Σ(x − μ)p' = −1 なので、コーシー–シュワルツから 1 ≤ Var(x)·I_F（Lean の <code>cr</code>）。実の振幅では ⟨p²⟩ = ħ²I_F/4 なので、<strong>Δx²·Δp² ≥ ħ²/4</strong>（<code>heisenberg</code>）。等号はガウスのとき（<code>gauss_equality</code>）。「場所を鋭く推定できる分布ほど、フィッシャー情報（＝運動量）が大きい」という推定の限界が、そのままハイゼンベルクの関係でした。最初は x⁴ で学習率が大きすぎて発散したので、いちばん硬い方向に合わせて学習率を決め直しています。</p>
+
+  <h2><span class="n">03</span>物理の時間は、学習率を 90° 回したもの</h2>
+  <div class="fig">
+    <div class="cap">図：中心を x = 3 にずらした波束の動き ⟨x⟩(t)。学習率の角度 θ を変える</div>
+    <canvas id="cv" width="680" height="240"></canvas>
+  </div>
+  <p>確率を保つ同じ更新 dψ/dt = −e^{iθ}(H − ⟨H⟩)ψ で、学習率に角度 θ をつけました。H を対角化して厳密に解いています（最初はルンゲ–クッタで刻みが粗すぎて発散しました）。</p>
+  <div class="tblwrap"><table>
+    <tr><th>θ</th><th>振る舞い</th><th>⟨x⟩ の周期（理論 2π/sinθ）</th><th>余分なエネルギーの減る速さ（理論 2cosθ）</th></tr>
+    <tr><td>0</td><td>振動せずに底へ（学習）</td><td>—</td><td>1.999（2.000）</td></tr>
+    <tr><td>π/4</td><td>減衰する振動</td><td>8.890（8.886）</td><td>1.414（1.414）</td></tr>
+    <tr><td>3π/8</td><td>弱く減衰する振動</td><td>6.800（6.801）</td><td>0.765（0.765）</td></tr>
+    <tr><td>π/2</td><td>エネルギーを保って振動（物理）</td><td>6.300（6.283）</td><td>0.000（0.000）</td></tr>
+  </table></div>
+  <p>係数の大きさは exp(−cosθ·E·t) で、θ = π/2 なら減りません（<code>complex_rate</code>、<code>physics_conserves</code>）。どの θ でも Δx²Δp² = 0.2500 のままでした。<strong>学習（虚時間）と物理（実時間）は、学習率の向きが 90° 違うだけの同じ計算</strong>で、その間は 89 の「摩擦のある積み上げ」です。</p>
+
+  <h2><span class="n">04</span>予想</h2>
+  <ul>
+    <li><strong>予想 I</strong>：宇宙の状態（波動関数）は、「ポテンシャル ＋ フィッシャー情報の正則化」を確率を保って学習しているモデルであり、ħ²/(8m) は正則化の強さである。不確定性関係は、そのモデルの推定の限界（クラメール–ラオ）である。</li>
+    <li><strong>予想 J</strong>：物理の時間は、学習率を虚数の向きに向けた学習である（61 の「虚数は回転を覚えている」）。角度がわずかに π/2 からずれていれば、宇宙はとてもゆっくり基底状態へ「学習」していることになり、自発的な崩壊（波動関数の収縮の模型）やエネルギーの非保存として現れうる。</li>
+  </ul>
+
+  <div class="caveat">
+    <span class="tag">正直な線</span>
+    <p style="margin-top:0;">量子の運動エネルギーがフィッシャー情報で書けること、クラメール–ラオからハイゼンベルクの関係が出ること（Frieden の「極値物理情報」、Stam 1959 など）、虚時間発展が基底状態への勾配降下であること（量子自然勾配、Stokes ら 2020）、複素時間の発展は、どれも<strong>既知</strong>です。新しいのは、88 の失敗から「ノイズではなくモデルそのもの」へ見方を移し、学習の言葉で一続きに並べて数値と Lean で確かめたことだけです。</p>
+    <p><strong>限界</strong>：実の振幅（基底状態）では ⟨p²⟩ = ħ²I_F/4 ですが、位相を持つ一般の状態では運動量に位相の寄与が加わります。ハイゼンベルクの関係そのものは一般に成り立ちますが、ここで示したのは実の振幅の場合です。予想 J の「わずかなずれ」は、エネルギー保存の精密な検証で強く制限されていて、今のところ証拠はありません。</p>
+    <p style="margin-bottom:0;">Lean で確かめたのは、離散のクラメール–ラオ（コーシー–シュワルツから）、ハイゼンベルクへの書き換え、ガウスでの等号、複素の学習率の大きさ exp(−cosθ·E·t) と θ = π/2 での保存です。</p>
+  </div>
+
+  <div class="record">
+    <h2 style="border:none;"><span class="n">番外編 91 まとめ</span>不確定性は推定の限界、時間は回した学習率</h2>
+    <p>損失 ⟨V⟩ + (ħ²/8m)I_F を確率を保って学習すると基底状態になり、Δx²Δp² = 0.2500、Var·I_F = 1.0000。一般のポテンシャルでも ≥ 1/4（クラメール–ラオ）。学習率に角度 θ をつけると、0 で学習、π/2 でシュレーディンガー方程式、その間は減衰振動（2cosθ、2π/sinθ が 3 桁一致）。</p>
+  </div>
+
+  <div class="nav">
+    <a href="shinka-bangai-gakushuuritsu.html">← 番外編 90：宇宙の学習率とヒッグスの谷</a>
+    <a href="index.html">目次へ</a>
+  </div>
+  <div class="foot">「進化は計算機」番外編 91。計算は research/ml8_cramer_rao.py・ml8b_complex_lr.py、Lean は research/lean/CramerRao.lean。</div>
+
+
+</div>
+<p class="hint no-print">印刷 / PDF 化：Ctrl+P。図は時間（横）とずらした波束の中心 ⟨x⟩（縦）。学習率の角度 θ = 0（灰、振動せずに底へ＝学習）、π/4、3π/8、π/2（青、減らずに振動＝物理）。</p>
+<script>
+/* 共通：HiDPI canvas */
+function setupHiDPI(c){if(!c._w0){c._w0=c.width;c._h0=c.height;}var r=window.devicePixelRatio||1,w=c.clientWidth||c._w0,h=c._h0*w/c._w0;
+  c.width=Math.round(w*r);c.height=Math.round(h*r);var x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);return {ctx:x,w:w,h:h};}
+function randn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+</script>
+
+<script>
+(function(){
+var XT=[[3.0, 2.854, 2.715, 2.582, 2.456, 2.336, 2.223, 2.114, 2.011, 1.913, 1.82, 1.731, 1.647, 1.566, 1.49, 1.417, 1.348, 1.282, 1.22, 1.16, 1.104, 1.05, 0.999, 0.95, 0.904, 0.86, 0.818, 0.778, 0.74, 0.704, 0.67, 0.637, 0.606, 0.576, 0.548, 0.522, 0.496, 0.472, 0.449, 0.427, 0.406, 0.386, 0.368, 0.35, 0.333, 0.316, 0.301, 0.286, 0.272, 0.259, 0.246, 0.234, 0.223, 0.212, 0.202, 0.192, 0.183, 0.174, 0.165, 0.157, 0.15, 0.142, 0.135, 0.129, 0.122, 0.116, 0.111, 0.105, 0.1, 0.095, 0.091, 0.086, 0.082, 0.078, 0.074, 0.071, 0.067, 0.064, 0.061, 0.058, 0.055, 0.052, 0.05, 0.047, 0.045, 0.043, 0.041, 0.039, 0.037, 0.035, 0.033, 0.032, 0.03, 0.029, 0.027, 0.026, 0.025, 0.024, 0.022, 0.021, 0.02, 0.019, 0.018, 0.017, 0.017, 0.016, 0.015, 0.014, 0.014, 0.013, 0.012, 0.012, 0.011, 0.011, 0.01, 0.01, 0.009, 0.009, 0.008, 0.008, 0.007, 0.007, 0.007, 0.006, 0.006, 0.006, 0.006, 0.005, 0.005, 0.005, 0.005, 0.004, 0.004, 0.004, 0.004, 0.004, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0], [3.0, 2.894, 2.788, 2.683, 2.578, 2.475, 2.372, 2.271, 2.171, 2.073, 1.977, 1.882, 1.789, 1.698, 1.61, 1.523, 1.439, 1.357, 1.277, 1.2, 1.125, 1.053, 0.983, 0.915, 0.85, 0.787, 0.726, 0.668, 0.613, 0.559, 0.508, 0.459, 0.413, 0.368, 0.326, 0.286, 0.247, 0.211, 0.177, 0.145, 0.114, 0.086, 0.059, 0.034, 0.01, -0.012, -0.032, -0.051, -0.069, -0.085, -0.1, -0.113, -0.126, -0.137, -0.147, -0.156, -0.164, -0.172, -0.178, -0.183, -0.188, -0.192, -0.195, -0.197, -0.199, -0.2, -0.201, -0.201, -0.2, -0.2, -0.198, -0.197, -0.195, -0.192, -0.19, -0.187, -0.184, -0.18, -0.176, -0.173, -0.169, -0.165, -0.16, -0.156, -0.152, -0.147, -0.143, -0.138, -0.134, -0.129, -0.125, -0.12, -0.115, -0.111, -0.106, -0.102, -0.098, -0.093, -0.089, -0.085, -0.081, -0.077, -0.073, -0.069, -0.065, -0.062, -0.058, -0.055, -0.052, -0.048, -0.045, -0.042, -0.039, -0.036, -0.034, -0.031, -0.029, -0.026, -0.024, -0.022, -0.02, -0.018, -0.016, -0.014, -0.012, -0.011, -0.009, -0.008, -0.006, -0.005, -0.004, -0.002, -0.001, -0.0, 0.001, 0.001, 0.002, 0.003, 0.004, 0.004, 0.005, 0.005, 0.006, 0.006, 0.007, 0.007, 0.007, 0.008, 0.008, 0.008, 0.008, 0.008, 0.009, 0.009, 0.009, 0.009, 0.009, 0.009, 0.009, 0.009, 0.008, 0.008, 0.008, 0.008, 0.008, 0.008, 0.008, 0.008, 0.007, 0.007, 0.007, 0.007, 0.007, 0.007, 0.006, 0.006, 0.006, 0.006, 0.006, 0.005, 0.005, 0.005, 0.005, 0.005, 0.004, 0.004, 0.004, 0.004, 0.004, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.003, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.002, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.001, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0], [3.0, 2.94, 2.875, 2.806, 2.732, 2.654, 2.573, 2.488, 2.401, 2.311, 2.218, 2.124, 2.028, 1.931, 1.832, 1.733, 1.634, 1.534, 1.434, 1.334, 1.235, 1.137, 1.039, 0.943, 0.847, 0.754, 0.662, 0.572, 0.484, 0.397, 0.314, 0.232, 0.153, 0.077, 0.003, -0.068, -0.136, -0.201, -0.263, -0.322, -0.379, -0.432, -0.482, -0.529, -0.573, -0.614, -0.652, -0.687, -0.719, -0.748, -0.774, -0.797, -0.818, -0.835, -0.85, -0.863, -0.872, -0.879, -0.884, -0.887, -0.887, -0.885, -0.881, -0.874, -0.866, -0.857, -0.845, -0.832, -0.817, -0.801, -0.783, -0.764, -0.744, -0.723, -0.701, -0.678, -0.654, -0.63, -0.605, -0.579, -0.553, -0.527, -0.5, -0.473, -0.446, -0.419, -0.391, -0.364, -0.337, -0.31, -0.284, -0.257, -0.232, -0.206, -0.181, -0.156, -0.132, -0.109, -0.086, -0.064, -0.042, -0.022, -0.001, 0.018, 0.036, 0.054, 0.071, 0.087, 0.103, 0.117, 0.131, 0.144, 0.156, 0.167, 0.177, 0.187, 0.196, 0.203, 0.211, 0.217, 0.222, 0.227, 0.231, 0.235, 0.237, 0.239, 0.241, 0.241, 0.241, 0.241, 0.24, 0.238, 0.236, 0.233, 0.23, 0.227, 0.222, 0.218, 0.213, 0.208, 0.203, 0.197, 0.191, 0.185, 0.178, 0.172, 0.165, 0.158, 0.151, 0.144, 0.136, 0.129, 0.122, 0.114, 0.107, 0.099, 0.092, 0.085, 0.078, 0.07, 0.063, 0.056, 0.05, 0.043, 0.036, 0.03, 0.024, 0.018, 0.012, 0.006, 0.001, -0.005, -0.01, -0.015, -0.019, -0.024, -0.028, -0.032, -0.035, -0.039, -0.042, -0.045, -0.048, -0.051, -0.053, -0.055, -0.057, -0.059, -0.06, -0.062, -0.063, -0.064, -0.065, -0.065, -0.065, -0.066, -0.066, -0.066, -0.065, -0.065, -0.064, -0.064, -0.063, -0.062, -0.061, -0.059, -0.058, -0.057, -0.055, -0.054, -0.052, -0.05, -0.049, -0.047, -0.045, -0.043, -0.041, -0.039, -0.037, -0.035, -0.033, -0.031, -0.029, -0.027, -0.025, -0.023, -0.021, -0.019, -0.017, -0.015, -0.014, -0.012, -0.01, -0.008, -0.007, -0.005, -0.003, -0.002, -0.0, 0.001, 0.003], [3.0, 2.996, 2.985, 2.966, 2.94, 2.907, 2.866, 2.818, 2.764, 2.702, 2.633, 2.558, 2.477, 2.39, 2.296, 2.197, 2.093, 1.983, 1.868, 1.749, 1.626, 1.498, 1.367, 1.233, 1.095, 0.955, 0.812, 0.668, 0.521, 0.374, 0.226, 0.077, -0.073, -0.222, -0.37, -0.517, -0.664, -0.808, -0.951, -1.091, -1.229, -1.364, -1.495, -1.622, -1.746, -1.865, -1.98, -2.09, -2.194, -2.294, -2.387, -2.475, -2.556, -2.632, -2.7, -2.762, -2.817, -2.865, -2.906, -2.939, -2.966, -2.985, -2.996, -3.0, -2.996, -2.985, -2.967, -2.941, -2.908, -2.867, -2.82, -2.765, -2.704, -2.635, -2.561, -2.479, -2.392, -2.299, -2.2, -2.096, -1.986, -1.872, -1.752, -1.629, -1.502, -1.371, -1.236, -1.099, -0.959, -0.816, -0.671, -0.525, -0.378, -0.229, -0.08, 0.069, 0.218, 0.366, 0.514, 0.66, 0.805, 0.947, 1.088, 1.225, 1.36, 1.491, 1.619, 1.743, 1.862, 1.977, 2.087, 2.192, 2.291, 2.385, 2.473, 2.554, 2.63, 2.698, 2.76, 2.816, 2.864, 2.905, 2.939, 2.965, 2.984, 2.996, 3.0, 2.997, 2.986, 2.967, 2.942, 2.909, 2.868, 2.821, 2.767, 2.705, 2.637, 2.563, 2.482, 2.394, 2.301, 2.203, 2.098, 1.989, 1.875, 1.756, 1.632, 1.505, 1.374, 1.24, 1.102, 0.962, 0.82, 0.675, 0.529, 0.382, 0.233, 0.084, -0.065, -0.214, -0.362, -0.51, -0.656, -0.801, -0.943, -1.084, -1.222, -1.356, -1.488, -1.616, -1.739, -1.859, -1.974, -2.084, -2.189, -2.288, -2.382, -2.47, -2.552, -2.628, -2.696, -2.759, -2.814, -2.862, -2.904, -2.938, -2.964, -2.984, -2.995, -3.0, -2.997, -2.986, -2.968, -2.942, -2.91, -2.87, -2.822, -2.768, -2.707, -2.639, -2.565, -2.484, -2.397, -2.304, -2.205, -2.101, -1.992, -1.878, -1.759, -1.636, -1.508, -1.378, -1.243, -1.106, -0.966, -0.824, -0.679, -0.533, -0.386, -0.237, -0.088, 0.061, 0.21, 0.358, 0.506, 0.652, 0.797, 0.94, 1.08, 1.218, 1.353, 1.484, 1.612, 1.736, 1.856, 1.971, 2.081, 2.186, 2.286, 2.38, 2.468]];
+  var cv=document.getElementById('cv'),c=cv.getContext('2d');
+  function draw(){
+    var W=cv.clientWidth||680,H=240;cv.width=W;cv.height=H;
+    var L=46,R=W-20,T=14,B=H-34;
+    function X(t){return L+t/12*(R-L);} function Y(v){return (T+B)/2-v/3.3*(B-T)/2;}
+    c.clearRect(0,0,W,H);c.font='12px sans-serif';c.strokeStyle='#888';c.beginPath();c.moveTo(L,T);c.lineTo(L,B);c.moveTo(L,Y(0));c.lineTo(R,Y(0));c.stroke();
+    c.fillStyle='#555';c.textAlign='center';[0,3,6,9,12].forEach(function(t){c.fillText(t,X(t),B+16);});c.fillText('時間',(L+R)/2,B+30);
+    c.textAlign='right';[-3,0,3].forEach(function(v){c.fillText(v,L-6,Y(v)+4);});
+    var col=['#999','#2f8a4a','#c08a2a','#3a6fb0'],lab=['θ = 0（学習）','θ = π/4','θ = 3π/8','θ = π/2（物理）'];
+    XT.forEach(function(s,j){c.strokeStyle=col[j];c.lineWidth=2.2;c.beginPath();s.forEach(function(v,i){var x=X(12*i/(s.length-1)),y=Y(v);if(i)c.lineTo(x,y);else c.moveTo(x,y);});c.stroke();
+      c.fillStyle=col[j];c.textAlign='left';c.fillText(lab[j],R-110,T+14+16*j);});
+  }
+  window.addEventListener('resize',draw);draw();
+})();
+</script>
+
+</body>
+</html>
