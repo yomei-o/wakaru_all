@@ -689,3 +689,6 @@ L = L0 + aθ²/2、ĝ = (1/Nσ)Σ L(θ+σε_i) ε_i（ベースラインなし�
 ## 106. 時間と更新回数（番外 87、2027-01-02）
 - ml5b_horizon.py：今日 R/ℓ_P = 8.49e60、N = 2.27e122、E = 4.247e60 E_P = √N/(2√π)（一致）。ML の更新 0.180√N / ティック。パドマナバン ½N T_H は E の 0.500（E = N T_H）。
 - TimeCount.lean：age_from_ops、energy_sqrt_bits、global_vs_local、budget。sorry 0、標準公理。
+
+## 107. 零点ゆらぎ ＝ RMSprop（番外 88 としてページ化、2027-01-02）
+- 104 の ml1・ml3 と AdamZP.lean をまとめた。

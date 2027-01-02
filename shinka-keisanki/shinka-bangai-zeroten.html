@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>零点ゆらぎは、適応的な学習率のノイズと同じ形 ── RMSprop が ħ/(2√(mk)) を出す ｜ 進化は計算機 番外編 88</title>
+<script>
+  window.MathJax = { tex:{inlineMath:[['\\(','\\)']],displayMath:[['$$','$$']]}, svg:{fontCache:'global'} };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" id="MathJax-script"></script>
+<style>
+  :root{
+    --ink:#16211a; --ink-soft:#4a5a4f;
+    --paper:#f1f6ef; --paper-edge:#d6e4d2;   /* 緑の紙：進化・集団 */
+    --side:#2f5a3c; --side-bg:#e5efe2;
+    --warn:#8a4b2f;
+    --calc:#2a6a45; --calc-bg:#e5efe2;
+    --rule:#cfe0ca; --hair:#a9c9a2;
+    --acc:#2f8a55;
+    --grid:#dbe9d6;
+    --c1:#c0603a; --c2:#2f6fb0; --c3:#2f8a55; --c4:#8a5cb0;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0;background:var(--paper-edge);color:var(--ink);
+    font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho",'Noto Serif JP',serif;
+    line-height:1.92;font-size:17px;letter-spacing:.01em;}
+  .sheet{max-width:770px;margin:32px auto;background:var(--paper);
+    padding:64px 70px 90px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 20px 60px rgba(0,0,0,.10);
+    border:1px solid var(--paper-edge);}
+  .sans,.series,.eyebrow,.byline,h2 .n,.aside,.caveat,.calc .tag,.fig .cap,.controls,.readout,.legend,table.dt,.keybox .lbl,.prob .lbl,details,.nav a,.foot,.hint,.btn{
+    font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",'Noto Sans JP',sans-serif;}
+  .series{font-size:12px;letter-spacing:.3em;color:var(--acc);margin:0 0 6px;font-weight:700;
+    display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;}
+  .series .ep{color:var(--ink-soft);letter-spacing:.14em;font-weight:600;font-size:11.5px;}
+  .eyebrow{font-size:12px;letter-spacing:.16em;color:var(--side);margin:0 0 22px;font-weight:600;}
+  h1{font-size:34px;line-height:1.3;margin:0 0 8px;font-weight:600;letter-spacing:.02em;}
+  h1 .sub{display:block;font-size:18px;color:var(--ink-soft);font-weight:400;margin-top:14px;letter-spacing:.05em;line-height:1.7;}
+  .byline{font-size:12.5px;color:var(--ink-soft);letter-spacing:.06em;margin-top:26px;padding-top:18px;
+    border-top:2px solid var(--ink);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+  h2{font-size:23px;font-weight:600;margin:54px 0 4px;letter-spacing:.03em;line-height:1.42;}
+  h2 .n{color:var(--acc);font-size:13.5px;letter-spacing:.12em;display:block;margin-bottom:3px;font-weight:600;}
+  h3{font-size:17px;font-weight:600;margin:28px 0 2px;letter-spacing:.02em;}
+  p{margin:15px 0;}
+  .lead{font-size:19px;line-height:1.85;}
+  em{font-style:normal;background:linear-gradient(transparent 62%, #c5e2bf 62%);padding:0 .05em;}
+  strong{font-weight:600;}
+  .aside{margin:24px 0;background:var(--side-bg);border-left:3px solid var(--side);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#1f3a28;}
+  .aside .tag,.caveat .tag,.calc .tag{display:block;font-size:11px;letter-spacing:.2em;font-weight:700;margin-bottom:7px;}
+  .aside .tag{color:var(--side);}
+  .caveat{margin:24px 0;background:#f6ede4;border-left:3px solid var(--warn);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#3f2a1c;}
+  .caveat .tag{color:var(--warn);}
+  .calc{margin:26px 0;background:var(--calc-bg);border:1px solid #c9dfc3;border-left:3px solid var(--calc);padding:18px 24px 8px;border-radius:2px;}
+  .calc .tag{color:var(--calc);}
+  .fig{margin:26px 0;padding:18px 20px 20px;background:#f8fbf7;border:1px solid var(--rule);border-radius:4px;}
+  .fig .cap{font-size:12.5px;color:var(--ink-soft);margin-bottom:10px;letter-spacing:.03em;}
+  .fig canvas{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--grid);border-radius:2px;touch-action:none;}
+  .controls{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:14px;font-size:13px;color:var(--ink-soft);}
+  .controls label{display:flex;flex-direction:column;gap:4px;min-width:220px;flex:1;}
+  .controls .val{color:var(--acc);font-weight:700;}
+  input[type=range]{width:100%;accent-color:var(--acc);}
+  .btn{font-size:13px;color:var(--acc);background:#eef6eb;border:1px solid var(--rule);border-radius:3px;padding:8px 14px;cursor:pointer;font-weight:600;}
+  .btn:hover{background:#e2efdd;}
+  .readout{font-size:13.5px;margin-top:10px;padding:9px 13px;border-radius:3px;font-weight:600;line-height:1.6;background:#e5efe2;color:#245c3a;}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--ink-soft);margin-top:8px;}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .swatch{width:12px;height:12px;border-radius:50%;display:inline-block;}
+  table.dt{width:100%;border-collapse:collapse;margin:22px 0;font-size:13.5px;}
+  table.dt th,table.dt td{border:1px solid var(--rule);padding:9px 12px;text-align:left;line-height:1.6;vertical-align:top;}
+  table.dt th{background:var(--side-bg);color:var(--side);font-weight:700;letter-spacing:.04em;font-size:12.5px;}
+  table.dt td .g{color:var(--acc);font-weight:700;}
+  .tw{overflow-x:auto;}
+  mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%;}
+  .divider{text-align:center;color:var(--hair);letter-spacing:1em;margin:46px 0;font-size:12px;}
+  .keybox{margin:30px 0;padding:20px 26px;border:1.5px solid var(--ink);background:#fcfefb;border-radius:2px;}
+  .keybox .lbl{font-size:11px;letter-spacing:.2em;color:var(--ink-soft);font-weight:700;margin-bottom:4px;}
+  .prob{margin:30px 0;padding:22px 26px 10px;border:1.5px dashed var(--acc);border-radius:2px;background:#eef6eb;}
+  .prob .lbl{font-size:11px;letter-spacing:.2em;color:var(--acc);font-weight:700;margin-bottom:10px;}
+  .prob ol{margin:0;padding-left:1.3em;} .prob li{margin:10px 0;}
+  details{margin-top:12px;font-size:14px;}
+  summary{cursor:pointer;color:var(--acc);font-weight:600;letter-spacing:.04em;}
+  details[open] summary{margin-bottom:8px;} .ans{color:#1f4f33;line-height:1.75;}
+  .record{margin:52px 0 8px;padding:30px 34px;border:1.5px solid var(--rule);border-radius:2px;background:linear-gradient(180deg,#fcfefb,#e8f1e5);}
+  .record h2{margin-top:0;} .record p:last-child{margin-bottom:0;}
+  .nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 0;}
+  .nav a{font-size:13px;color:var(--acc);text-decoration:none;padding:10px 16px;border:1px solid var(--rule);border-radius:3px;background:#eef6eb;font-weight:600;letter-spacing:.03em;}
+  .nav a:hover{background:#e2efdd;}
+  .foot{margin-top:56px;padding-top:20px;border-top:1px solid var(--rule);font-size:12px;color:var(--ink-soft);line-height:1.7;letter-spacing:.03em;}
+  .hint{max-width:770px;margin:18px auto 0;font-size:12.5px;color:#5a6a5e;text-align:center;letter-spacing:.05em;}
+  .toc a{color:var(--ink);text-decoration:none;display:block;padding:18px 22px;border:1px solid var(--rule);border-radius:3px;background:#fbfdfa;margin:14px 0;}
+  .toc a:hover{background:#eef6eb;}
+  .toc .no{font-size:12px;letter-spacing:.16em;color:var(--acc);font-weight:700;}
+  .toc .tt{font-size:20px;font-weight:600;display:block;margin:2px 0 4px;}
+  .toc .ds{font-size:14px;color:var(--ink-soft);line-height:1.75;display:block;}
+  .toc .hk{font-size:12.5px;color:var(--side);font-weight:700;display:block;margin-top:6px;}
+  @media print{
+    @page{size:A4;margin:18mm 16mm;}
+    body{background:#fff;font-size:11pt;line-height:1.72;}
+    .sheet{box-shadow:none;border:none;margin:0;max-width:none;padding:0;}
+    h1{font-size:24pt;} h1 .sub{font-size:12.5pt;}
+    h2{font-size:15pt;margin-top:24pt;break-after:avoid;}
+    .aside,.caveat,.calc,.keybox,.record,.prob,.fig,table.dt{break-inside:avoid;}
+    .controls,details,.no-print,.nav{display:none;}
+  }
+  @media (max-width:640px){ .sheet{padding:40px 16px 60px;margin:0;} h1{font-size:25px;} body{font-size:16px;} .controls label{min-width:100%;} }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="series"><span>進化は計算機</span><span class="ep">番外編 88 ／ 宇宙は学習している（3）</span></div>
+  <p class="eyebrow">学習が止まらずに揺れ続ける大きさは、量子の零点ゆらぎと同じ法則に従うか</p>
+  <h1>零点ゆらぎは、適応的な学習率のノイズと同じ形
+    <span class="sub">本物のミニバッチ学習（線形回帰＋ラベルのノイズ）で、学習が収束した後も止まらないゆらぎを、損失の曲率 k の方向ごとに測った。一定のノイズでは k⁻¹（古典の熱）、普通の SGD では k⁰、<strong>RMSprop（勾配の大きさで歩幅を割る）では k^(−0.496)</strong> で、量子の調和振動子の零点ゆらぎ ħ/(2√(mk)) と同じ指数になった。係数も理論 η√(σ²/B)/(2√k) と平均 3% で一致し、方向ごとのエネルギーは ω = √k に比例する（ħω/2 の形）。学習率を 4 倍にすると 4.29 倍で、量子と対応させると質量 ∝ 1/学習率²。ただし不確定性関係 Δx·Δp = 一定は出ず、硬すぎる方向では法則が破れる。</span>
+  </h1>
+  <div class="byline">
+    <span>道具：ミニバッチ SGD・RMSprop・Adam の定常分布、Lean</span>
+    <span>\(\langle\delta w^2\rangle=\dfrac{\eta\sqrt{\sigma^2/B}}{2\sqrt k}\ \leftrightarrow\ \dfrac{\hbar}{2\sqrt{mk}}\)</span>
+  </div>
+
+  <p class="lead">機械学習で、損失が底に着いた後もパラメータは止まりません。ミニバッチごとに勾配がばらつくので、底のまわりで揺れ続けます。量子力学でも、調和振動子は一番低い状態でも止まらず、零点ゆらぎを持ちます。この二つの「止まらない揺れ」は、同じ法則に従うのでしょうか（<code>research/ml1_zeropoint.py</code>、<code>ml3_uncert.py</code>）。</p>
+
+  <h2><span class="n">01</span>三つの法則</h2>
+  <p>曲率 k のばねの位置のゆらぎは、揺らす仕組みで法則が変わります。</p>
+  <div class="tblwrap"><table>
+    <tr><th>揺らし方</th><th>ゆらぎ ⟨x²⟩</th><th>エネルギー ½k⟨x²⟩</th></tr>
+    <tr><td>古典の熱（温度 T）</td><td>T/k ∝ k⁻¹</td><td>一定（等分配）</td></tr>
+    <tr><td><strong>量子の零点</strong>（質量 m）</td><td><strong>ħ/(2√(mk)) ∝ k^(−1/2)</strong></td><td><strong>∝ √k = ω</strong>（ħω/4）</td></tr>
+    <tr><td>？</td><td>∝ k⁰</td><td>∝ k</td></tr>
+  </table></div>
+  <p>量子は、古典の熱と「曲率によらない」のちょうど真ん中にいます。</p>
+
+  <h2><span class="n">02</span>本物のミニバッチ学習で測る</h2>
+  <div class="fig">
+    <div class="cap">図：曲率 k の方向ごとの止まらないゆらぎ（16 方向、30 万ステップの平均）</div>
+    <canvas id="cv" width="680" height="250"></canvas>
+  </div>
+  <p>入力の分散（＝損失の曲率）を 0.01〜100 に広げた 16 次元の線形回帰を、ラベルにノイズを入れたミニバッチ（8 個）で学習させ、収束後のゆらぎを測りました。</p>
+  <div class="tblwrap"><table>
+    <tr><th>学習法</th><th>⟨δw²⟩ ∝ k^p</th><th>エネルギー ∝ k^q</th><th>似ているもの</th></tr>
+    <tr><td>一定のノイズを足す</td><td>−0.965</td><td>+0.035</td><td>古典の熱</td></tr>
+    <tr><td>SGD</td><td>+0.037</td><td>+1.037</td><td>—</td></tr>
+    <tr><td><strong>RMSprop</strong></td><td><strong>−0.496</strong></td><td><strong>+0.504</strong></td><td><strong>量子の零点</strong></td></tr>
+    <tr><td>Adam</td><td>−0.476</td><td>+0.524</td><td>ほぼ量子の零点</td></tr>
+  </table></div>
+  <p>仕組みは二段です。(1) ミニバッチの勾配のノイズは、その方向の曲率に比例して大きい（分散 σ²k/B）。普通の SGD ではこれが打ち消し合い、ゆらぎは曲率によらなくなります（Lean の <code>sgd</code>）。(2) RMSprop は歩幅を勾配の大きさ √(σ²k/B) で割るので、ゆらぎは η√(σ²/B)/(2√k) になります（<code>rmsprop</code>）。係数も測定と平均 1.03 倍で一致しました。</p>
+
+  <h2><span class="n">03</span>量子と対応させると</h2>
+  <ul>
+    <li><strong>ħ/√m ＝ η·σ/√B</strong>：学習率 × ミニバッチのノイズの大きさが、量子の「ħ/√質量」に当たる。</li>
+    <li><strong>質量 ∝ 1/学習率²</strong>：学習率を 4 倍にすると、ゆらぎは 4.29 倍（理論 4）。重いものほど更新が小刻み、は 53 の「重い計算は更新が遅い」と同じ向きです（<code>mass_lr</code>）。</li>
+    <li><strong>ħ が宇宙で一つ</strong>：全方向に同じ ħ が効くのは、学習率とミニバッチの大きさが全方向で共通であることに当たる。</li>
+  </ul>
+
+  <h2><span class="n">04</span>出なかったもの</h2>
+  <ul>
+    <li><strong>不確定性関係</strong>：量子では運動量のゆらぎが k^(+1/2) で、Δx·Δp が曲率によらず一定です。Adam の慣性を運動量とみなすと k⁰、慣性つき SGD では k^(+1) で、どちらも合いません。歩幅の割り方（勾配の大きさの q 乗で割る）を一つ選ぶだけでは、位置（−q = −1/2）と運動量（1 − 2q = +1/2）を同時に満たせないことも式で分かります。</li>
+    <li><strong>硬すぎる方向</strong>：曲率が k ≈ (σ²/B)/η² の 1/10 を超えると法則が破れ、ゆらぎは歩幅で決まる床に張りつきます（k = 10¹⁰ で理論の 32 倍）。零点のエネルギーが止まる「切断」にはならず、むしろ増えます。</li>
+    <li><strong>ベルの不等式の破れ</strong>：古典的なノイズなので、84 で見た量子の相関は出ません。</li>
+  </ul>
+
+  <h2><span class="n">05</span>予想</h2>
+  <ul>
+    <li><strong>予想 F</strong>：量子の零点ゆらぎは、宇宙の更新が「方向ごとに勾配の大きさで歩幅を割る」適応型であることの痕跡である。このとき ħ は学習率とミニバッチのノイズの組で決まり、質量は学習率の 2 乗に反比例する。</li>
+    <li><strong>予想 F の足りないところ</strong>：位相（61 の虚数）を持つ状態で、確率を保つ（ユニタリな）適応型の更新があれば、不確定性関係とベルの破れまで出せるかもしれない。これが次の課題。</li>
+  </ul>
+
+  <div class="caveat">
+    <span class="tag">正直な線</span>
+    <p style="margin-top:0;">SGD の定常分布、勾配のノイズが曲率（ヘッセ行列）に比例すること（Zhu ら 2019 など）、ネルソンの確率力学（量子 ＝ 拡散係数 ħ/2m の拡散）は<strong>既知</strong>です。RMSprop の定常ゆらぎが k^(−1/2) になって量子の零点と同じ形になる、という対応そのものが既にあるかは確認できていません。自分の数値と Lean で確かめた、という段階です。</p>
+    <p style="margin-bottom:0;"><strong>限界</strong>：対応は「位置のゆらぎの形」だけで、不確定性関係も干渉もベルの破れも出ていません。一つの線形回帰の実験で、ほかの損失やネットワークで同じになるかは未確認です。Lean で確かめたのは、3 つの法則の代数と、質量と学習率の関係だけです。</p>
+  </div>
+
+  <div class="record">
+    <h2 style="border:none;"><span class="n">番外編 88 まとめ</span>RMSprop のゆらぎ ＝ 零点ゆらぎの形</h2>
+    <p>ミニバッチ学習の止まらないゆらぎは、一定のノイズで k⁻¹、SGD で k⁰、RMSprop で k^(−0.496)（量子の零点 k^(−1/2)）。係数は理論と 3% で一致、ħ/√m ＝ ησ/√B、質量 ∝ 1/η²。不確定性関係は出ず（一つの割り方では位置と運動量を同時に満たせない）、硬い方向で破れる。</p>
+  </div>
+
+  <div class="nav">
+    <a href="shinka-bangai-koushin.html">← 番外編 87：時間と更新回数</a>
+    <a href="index.html">目次へ</a>
+  </div>
+  <div class="foot">「進化は計算機」番外編 88。計算は research/ml1_zeropoint.py・ml3_uncert.py、Lean は research/lean/AdamZP.lean。</div>
+
+
+</div>
+<p class="hint no-print">印刷 / PDF 化：Ctrl+P。図は曲率 k（横、対数）と止まらないゆらぎ ⟨δw²⟩（縦、対数）。灰 = 一定のノイズ（傾き −1、古典の熱）、緑 = SGD（傾き 0）、青 = RMSprop（傾き −1/2、量子の零点）、紫 = Adam。</p>
+<script>
+/* 共通：HiDPI canvas */
+function setupHiDPI(c){if(!c._w0){c._w0=c.width;c._h0=c.height;}var r=window.devicePixelRatio||1,w=c.clientWidth||c._w0,h=c._h0*w/c._w0;
+  c.width=Math.round(w*r);c.height=Math.round(h*r);var x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);return {ctx:x,w:w,h:h};}
+function randn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+</script>
+
+<script>
+(function(){
+var Z=[[0.01, 0.01848, 0.03415, 0.0631, 0.1166, 0.2154, 0.3981, 0.7356, 1.359, 2.512, 4.642, 8.577, 15.85, 29.29, 54.12, 100.0], [0.004473, 0.006761, 0.003864, 0.002517, 0.00116, 0.0006406, 0.0003186, 0.0001761, 9.382e-05, 5e-05, 2.753e-05, 1.499e-05, 7.95e-06, 4.382e-06, 2.42e-06, 1.387e-06], [8.761e-05, 8.011e-05, 0.0001412, 0.0001178, 0.0001188, 0.0001324, 0.0001284, 0.000113, 0.0001309, 0.0001277, 0.0001251, 0.0001302, 0.000132, 0.0001325, 0.000138, 0.0001462], [0.0005151, 0.0002016, 0.0001443, 0.0001884, 8.557e-05, 7.156e-05, 5.839e-05, 4.596e-05, 3.221e-05, 2.19e-05, 1.724e-05, 1.23e-05, 8.381e-06, 7.169e-06, 5.154e-06, 3.627e-06], [0.0001939, 0.0003368, 0.0001678, 0.0001134, 0.0001234, 5.287e-05, 5.285e-05, 4.035e-05, 2.705e-05, 2.085e-05, 1.374e-05, 1.053e-05, 9.915e-06, 6.981e-06, 4.928e-06, 3.575e-06]];
+  var cv=document.getElementById('cv'),c=cv.getContext('2d'),lg=Math.log10;
+  function draw(){
+    var W=cv.clientWidth||680,H=250;cv.width=W;cv.height=H;
+    var L=56,R=W-20,T=14,B=H-40;
+    function X(k){return L+(lg(k)+2)/4*(R-L);} function Y(v){return B-(lg(v)+7)/(lg(0.02)+7)*(B-T);}
+    c.clearRect(0,0,W,H);c.font='12px sans-serif';c.strokeStyle='#888';c.beginPath();c.moveTo(L,T);c.lineTo(L,B);c.lineTo(R,B);c.stroke();
+    c.fillStyle='#555';c.textAlign='center';[0.01,0.1,1,10,100].forEach(function(k){c.fillText(k,X(k),B+16);});c.fillText('曲率 k',(L+R)/2,B+32);
+    c.textAlign='right';[1e-6,1e-5,1e-4,1e-3,1e-2].forEach(function(v){c.fillText(v.toExponential(0),L-6,Y(v)+4);});
+    var col=['#999','#2f8a4a','#3a6fb0','#8a5bb0'],lab=['一定のノイズ −0.97','SGD +0.04','RMSprop −0.50','Adam −0.48'];
+    for(var j=1;j<=4;j++){c.strokeStyle=col[j-1];c.fillStyle=col[j-1];c.lineWidth=2;c.beginPath();for(var i=0;i<Z[0].length;i++){var x=X(Z[0][i]),y=Y(Z[j][i]);if(i)c.lineTo(x,y);else c.moveTo(x,y);}c.stroke();
+      var pos=[[0.03,3e-3],[10,2.5e-4],[0.3,2e-5],[0.3,7e-6]];c.textAlign='left';c.fillText(lab[j-1],X(pos[j-1][0]),Y(pos[j-1][1]));}
+  }
+  window.addEventListener('resize',draw);draw();
+})();
+</script>
+
+</body>
+</html>
