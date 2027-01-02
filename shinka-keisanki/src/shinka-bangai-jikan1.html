@@ -1,0 +1,78 @@
+<!--title:なぜ時間は 1 次元か ── 「次を計算する」ことができる、ただ一つの数 ｜ 進化は計算機 番外編 97|hint:印刷 / PDF 化：Ctrl+P。図は格子の細かさ（横）と、τ = 1 だけ更新した後の最大値（縦、対数）。時間 1 つ（青）は一定、時間 0 や 2 つ（赤、橙）は格子を細かくすると爆発する。-->
+  <div class="series"><span>進化は計算機</span><span class="ep">番外編 97 ／ 宇宙は学習している（12）</span></div>
+  <p class="eyebrow">96 で空間は 3 次元だった。では時間は、なぜ 1 次元なのか</p>
+  <h1>なぜ時間は 1 次元か
+    <span class="sub">「今の状態から次を計算する」更新を、時間の数が 0（ラプラス型）、1（波）、2（超双曲型）の三つで格子の上に作り、1e−10 の丸め誤差を入れて τ = 1 だけ更新した。時間が 1 つなら、格子を 16 から 256 まで細かくしても結果は 0.53〜0.54 で変わらない。時間が 0 や 2 つだと、64 までは平気に見えるが、128 で 10⁷、256 で 10²⁴ に爆発する。細かいモードほど速く伸びる（伸び率 ∝ 1/格子の幅）ので、解像度を上げるほど計算が壊れる（アダマールの不適切問題）。計算機が安定に「次」を計算できるのは時間が 1 つのときだけで、96 と合わせて 3 + 1 次元になる。</span>
+  </h1>
+  <div class="byline">
+    <span>道具：リープフロッグ法、フーリエのモード、アダマールの適切性、Lean</span>
+    <span>\(\omega^2=k_x^2\ (\text{時間 }1)\quad \omega^2=k_x^2-k_s^2\ (\text{時間 }2)\Rightarrow e^{\sqrt{k_s^2-k_x^2}\,\tau}\)</span>
+  </div>
+
+  <p class="lead">87 で、時間は「更新の回数」だと考えました。更新とは、今の状態から次の状態を計算することです。時間の方向が 2 つあったら、あるいは 1 つもなかったら、その計算はできるでしょうか（<code>research/ml14_time_dim.py</code>）。</p>
+
+  <h2><span class="n">01</span>三つの更新</h2>
+  <ul>
+    <li><strong>時間 1 つ、空間 1 つ</strong>（波）：u_ττ = u_xx</li>
+    <li><strong>時間 0、空間 2 つ</strong>（ラプラス型）：一方向を「更新の向き」にすると u_ττ = −u_xx</li>
+    <li><strong>時間 2 つ、空間 1 つ</strong>（超双曲型）：一方の時間 τ で更新し、もう一方の時間 s は状態として持つ。u_ττ = u_xx − u_ss</li>
+  </ul>
+  <p>最初は大きさ 1 の滑らかな波に、計算機の丸め誤差ほどの 1e−10 のでたらめを足して、τ = 1 まで更新しました。</p>
+
+  <h2><span class="n">02</span>格子を細かくすると</h2>
+  <div class="fig">
+    <div class="cap">図：格子の細かさと、τ = 1 後の最大値</div>
+    <canvas id="cv" width="680" height="230"></canvas>
+  </div>
+  <div class="tblwrap"><table>
+    <tr><th>時間の数</th><th>16</th><th>32</th><th>64</th><th>128</th><th>256</th></tr>
+    <tr><td><strong>1</strong></td><td>0.528</td><td>0.524</td><td>0.539</td><td>0.539</td><td>0.539</td></tr>
+    <tr><td>0</td><td>1.56</td><td>1.57</td><td>1.55</td><td>1.3 × 10⁷</td><td>4.1 × 10²⁴</td></tr>
+    <tr><td>2</td><td>1.00</td><td>1.00</td><td>1.01</td><td>6.3 × 10⁶</td><td>2.1 × 10²⁴</td></tr>
+  </table></div>
+  <p>時間が 1 つなら、モードは e^{ikτ} で回るだけで大きさは変わりません（Lean の <code>wave_bounded</code>）。時間が 0 や 2 つだと、細かいモードが e^{kτ} で伸び、格子の最大の k は 1/格子の幅に比例するので、解像度を上げるほど際限なく速く壊れます（<code>ill_posed</code>、<code>two_times_grow</code>）。64 までは平気に見えるのは、丸め誤差 1e−10 が e^{k} で育って 1 に届くまでの猶予です。</p>
+
+  <h2><span class="n">03</span>計算機の言葉で</h2>
+  <p>宇宙の計算機は、解像度（プランクの目盛り）がとても細かいはずです。時間が 2 つあると、いちばん細かい目盛りの丸め誤差が、一瞬で宇宙全体を壊します。「今から次を計算する」が、解像度によらず安定にできるのは時間が 1 つのときだけです。96 の「空間 3」と合わせて、<strong>3 + 1 次元は、くっきり届き、記憶が壊れず、次を安定に計算できる、ただ一つの組み合わせ</strong>です。</p>
+
+  <h2><span class="n">04</span>予想</h2>
+  <ul>
+    <li><strong>予想 O</strong>：時間が 1 次元なのは、宇宙の計算機の更新が、解像度によらず安定な（適切な）初期値問題であるための条件である。91 の「物理の時間は学習率を 90° 回したもの」と合わせると、時間の向きは一つの複素数の角度で決まり、二つ目の時間を入れる場所がない。</li>
+  </ul>
+
+  <div class="caveat">
+    <span class="tag">正直な線</span>
+    <p style="margin-top:0;">アダマールの適切性（1902）、時間が 2 つ以上あると初期値問題が不適切になるという議論（Tegmark 1997「On the dimensionality of spacetime」など）は<strong>既知</strong>です。新しいのは、それを格子の計算機で丸め誤差から直接見せ、「解像度を上げるほど壊れる」という計算機の言葉で言い直したことだけです。</p>
+    <p style="margin-bottom:0;"><strong>限界</strong>：時間が 2 つでも、特別な制約（データをある部分空間に限る）を課せば適切になる場合があることが知られています。ここで示したのは「一般の初期値では壊れる」ことだけです。Lean で確かめたのは、時間 1 つのモードの大きさが 1、伸び率 e^{kτ} がどんな上限も越えること、2 つ目の時間のモードの ω² が負になることです。</p>
+  </div>
+
+  <div class="record">
+    <h2 style="border:none;"><span class="n">番外編 97 まとめ</span>次を計算できるのは、時間が 1 つのときだけ</h2>
+    <p>時間 1 つ：格子 16〜256 で 0.53〜0.54（一定）。時間 0、2 つ：128 で 10⁷、256 で 10²⁴ に爆発（伸び率 ∝ 1/格子の幅）。96 と合わせて 3 + 1 次元。</p>
+  </div>
+
+  <div class="nav">
+    <a href="shinka-bangai-3jigen.html">← 番外編 96：なぜ 3 次元か</a>
+    <a href="index.html">目次へ</a>
+  </div>
+  <div class="foot">「進化は計算機」番外編 97。計算は research/ml14_time_dim.py、Lean は research/lean/TimeDim.lean。</div>
+
+<!--SCRIPT-->
+<script>
+(function(){
+  var N=[16,32,64,128,256],D=[[0.528,0.524,0.539,0.539,0.539],[1.56,1.57,1.55,1.28e7,4.09e24],[1.0,1.0,1.01,6.34e6,2.08e24]];
+  var cv=document.getElementById('cv'),c=cv.getContext('2d');
+  function draw(){
+    var W=cv.clientWidth||680,H=230;cv.width=W;cv.height=H;
+    var L=54,Rt=W-20,T=14,B=H-34;
+    function X(n){return L+(Math.log2(n)-4)/4*(Rt-L);} function Y(v){return B-(Math.log10(v)+1)/26*(B-T);}
+    c.clearRect(0,0,W,H);c.font='12px sans-serif';c.strokeStyle='#888';c.beginPath();c.moveTo(L,T);c.lineTo(L,B);c.lineTo(Rt,B);c.stroke();
+    c.fillStyle='#555';c.textAlign='center';N.forEach(function(n){c.fillText(n,X(n),B+16);});c.fillText('格子の細かさ',(L+Rt)/2,B+30);
+    c.textAlign='right';[0,10,20].forEach(function(v){c.fillText('1e'+v,L-6,Y(Math.pow(10,v))+4);});
+    var col=['#3a6fb0','#c0603a','#c08a2a'],lab=['時間 1 つ','時間 0','時間 2 つ'];
+    D.forEach(function(s,j){c.strokeStyle=col[j];c.fillStyle=col[j];c.lineWidth=j==0?3:2;c.beginPath();s.forEach(function(v,i){var x=X(N[i]),y=Y(v);if(i)c.lineTo(x,y);else c.moveTo(x,y);});c.stroke();
+      s.forEach(function(v,i){c.beginPath();c.arc(X(N[i]),Y(v),3,0,7);c.fill();});c.textAlign='left';c.fillText(lab[j],L+10,T+14+16*j);});
+  }
+  window.addEventListener('resize',draw);draw();
+})();
+</script>
