@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>宇宙の膨張は、加速勾配法の摩擦だった ── c·t=一定 はネステロフ法の臨界 ｜ 進化は計算機 番外編 86</title>
+<script>
+  window.MathJax = { tex:{inlineMath:[['\\(','\\)']],displayMath:[['$$','$$']]}, svg:{fontCache:'global'} };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" id="MathJax-script"></script>
+<style>
+  :root{
+    --ink:#16211a; --ink-soft:#4a5a4f;
+    --paper:#f1f6ef; --paper-edge:#d6e4d2;   /* 緑の紙：進化・集団 */
+    --side:#2f5a3c; --side-bg:#e5efe2;
+    --warn:#8a4b2f;
+    --calc:#2a6a45; --calc-bg:#e5efe2;
+    --rule:#cfe0ca; --hair:#a9c9a2;
+    --acc:#2f8a55;
+    --grid:#dbe9d6;
+    --c1:#c0603a; --c2:#2f6fb0; --c3:#2f8a55; --c4:#8a5cb0;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0;background:var(--paper-edge);color:var(--ink);
+    font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho",'Noto Serif JP',serif;
+    line-height:1.92;font-size:17px;letter-spacing:.01em;}
+  .sheet{max-width:770px;margin:32px auto;background:var(--paper);
+    padding:64px 70px 90px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 20px 60px rgba(0,0,0,.10);
+    border:1px solid var(--paper-edge);}
+  .sans,.series,.eyebrow,.byline,h2 .n,.aside,.caveat,.calc .tag,.fig .cap,.controls,.readout,.legend,table.dt,.keybox .lbl,.prob .lbl,details,.nav a,.foot,.hint,.btn{
+    font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",'Noto Sans JP',sans-serif;}
+  .series{font-size:12px;letter-spacing:.3em;color:var(--acc);margin:0 0 6px;font-weight:700;
+    display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;}
+  .series .ep{color:var(--ink-soft);letter-spacing:.14em;font-weight:600;font-size:11.5px;}
+  .eyebrow{font-size:12px;letter-spacing:.16em;color:var(--side);margin:0 0 22px;font-weight:600;}
+  h1{font-size:34px;line-height:1.3;margin:0 0 8px;font-weight:600;letter-spacing:.02em;}
+  h1 .sub{display:block;font-size:18px;color:var(--ink-soft);font-weight:400;margin-top:14px;letter-spacing:.05em;line-height:1.7;}
+  .byline{font-size:12.5px;color:var(--ink-soft);letter-spacing:.06em;margin-top:26px;padding-top:18px;
+    border-top:2px solid var(--ink);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+  h2{font-size:23px;font-weight:600;margin:54px 0 4px;letter-spacing:.03em;line-height:1.42;}
+  h2 .n{color:var(--acc);font-size:13.5px;letter-spacing:.12em;display:block;margin-bottom:3px;font-weight:600;}
+  h3{font-size:17px;font-weight:600;margin:28px 0 2px;letter-spacing:.02em;}
+  p{margin:15px 0;}
+  .lead{font-size:19px;line-height:1.85;}
+  em{font-style:normal;background:linear-gradient(transparent 62%, #c5e2bf 62%);padding:0 .05em;}
+  strong{font-weight:600;}
+  .aside{margin:24px 0;background:var(--side-bg);border-left:3px solid var(--side);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#1f3a28;}
+  .aside .tag,.caveat .tag,.calc .tag{display:block;font-size:11px;letter-spacing:.2em;font-weight:700;margin-bottom:7px;}
+  .aside .tag{color:var(--side);}
+  .caveat{margin:24px 0;background:#f6ede4;border-left:3px solid var(--warn);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#3f2a1c;}
+  .caveat .tag{color:var(--warn);}
+  .calc{margin:26px 0;background:var(--calc-bg);border:1px solid #c9dfc3;border-left:3px solid var(--calc);padding:18px 24px 8px;border-radius:2px;}
+  .calc .tag{color:var(--calc);}
+  .fig{margin:26px 0;padding:18px 20px 20px;background:#f8fbf7;border:1px solid var(--rule);border-radius:4px;}
+  .fig .cap{font-size:12.5px;color:var(--ink-soft);margin-bottom:10px;letter-spacing:.03em;}
+  .fig canvas{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--grid);border-radius:2px;touch-action:none;}
+  .controls{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:14px;font-size:13px;color:var(--ink-soft);}
+  .controls label{display:flex;flex-direction:column;gap:4px;min-width:220px;flex:1;}
+  .controls .val{color:var(--acc);font-weight:700;}
+  input[type=range]{width:100%;accent-color:var(--acc);}
+  .btn{font-size:13px;color:var(--acc);background:#eef6eb;border:1px solid var(--rule);border-radius:3px;padding:8px 14px;cursor:pointer;font-weight:600;}
+  .btn:hover{background:#e2efdd;}
+  .readout{font-size:13.5px;margin-top:10px;padding:9px 13px;border-radius:3px;font-weight:600;line-height:1.6;background:#e5efe2;color:#245c3a;}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--ink-soft);margin-top:8px;}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .swatch{width:12px;height:12px;border-radius:50%;display:inline-block;}
+  table.dt{width:100%;border-collapse:collapse;margin:22px 0;font-size:13.5px;}
+  table.dt th,table.dt td{border:1px solid var(--rule);padding:9px 12px;text-align:left;line-height:1.6;vertical-align:top;}
+  table.dt th{background:var(--side-bg);color:var(--side);font-weight:700;letter-spacing:.04em;font-size:12.5px;}
+  table.dt td .g{color:var(--acc);font-weight:700;}
+  .tw{overflow-x:auto;}
+  mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%;}
+  .divider{text-align:center;color:var(--hair);letter-spacing:1em;margin:46px 0;font-size:12px;}
+  .keybox{margin:30px 0;padding:20px 26px;border:1.5px solid var(--ink);background:#fcfefb;border-radius:2px;}
+  .keybox .lbl{font-size:11px;letter-spacing:.2em;color:var(--ink-soft);font-weight:700;margin-bottom:4px;}
+  .prob{margin:30px 0;padding:22px 26px 10px;border:1.5px dashed var(--acc);border-radius:2px;background:#eef6eb;}
+  .prob .lbl{font-size:11px;letter-spacing:.2em;color:var(--acc);font-weight:700;margin-bottom:10px;}
+  .prob ol{margin:0;padding-left:1.3em;} .prob li{margin:10px 0;}
+  details{margin-top:12px;font-size:14px;}
+  summary{cursor:pointer;color:var(--acc);font-weight:600;letter-spacing:.04em;}
+  details[open] summary{margin-bottom:8px;} .ans{color:#1f4f33;line-height:1.75;}
+  .record{margin:52px 0 8px;padding:30px 34px;border:1.5px solid var(--rule);border-radius:2px;background:linear-gradient(180deg,#fcfefb,#e8f1e5);}
+  .record h2{margin-top:0;} .record p:last-child{margin-bottom:0;}
+  .nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 0;}
+  .nav a{font-size:13px;color:var(--acc);text-decoration:none;padding:10px 16px;border:1px solid var(--rule);border-radius:3px;background:#eef6eb;font-weight:600;letter-spacing:.03em;}
+  .nav a:hover{background:#e2efdd;}
+  .foot{margin-top:56px;padding-top:20px;border-top:1px solid var(--rule);font-size:12px;color:var(--ink-soft);line-height:1.7;letter-spacing:.03em;}
+  .hint{max-width:770px;margin:18px auto 0;font-size:12.5px;color:#5a6a5e;text-align:center;letter-spacing:.05em;}
+  .toc a{color:var(--ink);text-decoration:none;display:block;padding:18px 22px;border:1px solid var(--rule);border-radius:3px;background:#fbfdfa;margin:14px 0;}
+  .toc a:hover{background:#eef6eb;}
+  .toc .no{font-size:12px;letter-spacing:.16em;color:var(--acc);font-weight:700;}
+  .toc .tt{font-size:20px;font-weight:600;display:block;margin:2px 0 4px;}
+  .toc .ds{font-size:14px;color:var(--ink-soft);line-height:1.75;display:block;}
+  .toc .hk{font-size:12.5px;color:var(--side);font-weight:700;display:block;margin-top:6px;}
+  @media print{
+    @page{size:A4;margin:18mm 16mm;}
+    body{background:#fff;font-size:11pt;line-height:1.72;}
+    .sheet{box-shadow:none;border:none;margin:0;max-width:none;padding:0;}
+    h1{font-size:24pt;} h1 .sub{font-size:12.5pt;}
+    h2{font-size:15pt;margin-top:24pt;break-after:avoid;}
+    .aside,.caveat,.calc,.keybox,.record,.prob,.fig,table.dt{break-inside:avoid;}
+    .controls,details,.no-print,.nav{display:none;}
+  }
+  @media (max-width:640px){ .sheet{padding:40px 16px 60px;margin:0;} h1{font-size:25px;} body{font-size:16px;} .controls label{min-width:100%;} }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="series"><span>進化は計算機</span><span class="ep">番外編 86 ／ 宇宙は学習している（1）</span></div>
+  <p class="eyebrow">膨張する宇宙を転がる場の方程式と、機械学習の加速勾配法の方程式は、同じ形をしている</p>
+  <h1>宇宙の膨張は、加速勾配法の摩擦だった
+    <span class="sub">宇宙を転がる場の方程式 φ'' + 3Hφ' + V' = 0 は、a ∝ t^p の宇宙で摩擦 r/t（r = 3p）をもつ。機械学習のネステロフの加速勾配法の連続極限 x'' + (3/t)x' + ∇f = 0（Su–Boyd–Candès 2016）は r = 3、つまり p = 1 ＝ a ∝ t ＝ c·t=一定 の宇宙そのもの。r = 3 は、凸関数すべてで t⁻² の収束を保証する最小の摩擦（臨界）で、リャプノフ関数が単調に減るのは r ≥ 3 だけ（Lean で証明、数値で確認）。実際の宇宙の有効摩擦 r = 3tH は、放射の時代 1.5、物質の時代 2、今日 2.85 で、約 12.5 億年後（年齢 150.5 億年）に臨界の 3 を超える。有名な偶然 t₀H₀ ≈ 1 は、「宇宙はいま、ネステロフ法の臨界を通過しているところ」と言い換えられる。</span>
+  </h1>
+  <div class="byline">
+    <span>道具：ネステロフ法の連続極限、リャプノフ関数、ΛCDM の H(t)、Lean</span>
+    <span>\(\ddot\phi+3H\dot\phi+V'(\phi)=0\ \leftrightarrow\ \ddot x+\tfrac{3}{t}\dot x+\nabla f(x)=0\)</span>
+  </div>
+
+  <p class="lead">「宇宙は機械学習と同じ構造の計算機」という見方で物理を組み直すと、いちばん最初にぶつかる問いは「宇宙は何を最適化していて、どの最適化法を使っているのか」です。場がポテンシャルの坂を転がり落ちる運動は、損失関数を下る学習とそっくりです。では、膨張する宇宙の「摩擦」は、どの学習法に当たるのでしょうか（<code>research/ml4_nesterov.py</code>、<code>ml4b_nesterov.py</code>）。</p>
+
+  <h2><span class="n">01</span>同じ方程式</h2>
+  <p>膨張する宇宙の中のスカラー場は、φ'' + 3Hφ' + V'(φ) = 0 に従います。3Hφ' は、宇宙が膨らむことで生じる摩擦（ハッブル摩擦）です。スケール因子が a ∝ t^p なら H = p/t なので、摩擦は <strong>r/t（r = 3p）</strong> の形になります。</p>
+  <p>一方、機械学習でよく使われるネステロフの加速勾配法は、慣性係数 (k−1)/(k+2) ≈ 1 − 3/k で過去の歩みを引き継ぎます。刻みを細かくした極限は x'' + (3/t)x' + ∇f(x) = 0 で（Su–Boyd–Candès 2016）、摩擦はちょうど <strong>3/t</strong> です。</p>
+  <div class="tblwrap"><table>
+    <tr><th>宇宙</th><th>a ∝ t^p</th><th>摩擦 r = 3p</th><th>学習法としては</th></tr>
+    <tr><td>インフレーション（スローロール）</td><td>指数関数</td><td>大（一定の 3H が支配）</td><td>学習率 1/(3H) の普通の勾配降下（3Hφ' = −V'）</td></tr>
+    <tr><td>放射の時代</td><td>1/2</td><td>1.5</td><td>臨界より弱い加速法（保証 t^−1）</td></tr>
+    <tr><td>物質の時代</td><td>2/3</td><td>2</td><td>臨界より弱い加速法（保証 t^−4/3）</td></tr>
+    <tr><td><strong>c·t=一定</strong></td><td><strong>1</strong></td><td><strong>3</strong></td><td><strong>ネステロフ法そのもの（臨界、保証 t^−2）</strong></td></tr>
+    <tr><td>宇宙定数の時代（遠い未来）</td><td>指数関数</td><td>→ ∞（3H 一定）</td><td>摩擦一定の重球法（ポリャク）</td></tr>
+  </table></div>
+
+  <h2><span class="n">02</span>r = 3 は臨界</h2>
+  <p>摩擦 r/t の方程式には、次のリャプノフ関数があります（Su–Boyd–Candès）。</p>
+  <p style="text-align:center">\(\mathcal E=\dfrac{2t^2}{r-1}(f-f^*)+(r-1)\Big|x+\dfrac{t\dot x}{r-1}-x^*\Big|^2\)</p>
+  <p>運動方程式を代入すると dℰ/dt = (4t/(r−1))(f − f*) − 2t∇f·(x − x*) になり（Lean の <code>dE</code>、<code>field_simp</code> と <code>ring</code> で恒等式）、凸性を使うと dℰ/dt ≤ 2t(3 − r)/(r − 1)·(f − f*) です。<strong>r ≥ 3 ならどんな凸関数でも ℰ は増えず</strong>（<code>critical</code>）、f − f* ≤ ℰ(0)(r−1)/(2t²) の t⁻² の収束が保証されます。r &lt; 3 では保証は t^(−2r/3) に落ちます（Attouch ら 2019）。</p>
+  <p>強凸でない凸関数 f = log cosh x で確かめると、ℰ が増えた区間は、r = 1.5（放射）で 1191 区間中 1191、r = 2（物質）で 1182、<strong>r = 3（c·t=一定）で 0</strong>、r = 4.5 で 0 でした。終わりの t²(f − f*) は、1170、33.5、1.18、0.0002 です。</p>
+
+  <h2><span class="n">03</span>実際の宇宙は、いま臨界を通過している</h2>
+  <div class="fig">
+    <div class="cap">図：宇宙の年齢と有効摩擦 r = 3tH（平坦 ΛCDM、Ωm = 0.315、放射込み）。赤の破線 = ネステロフの臨界 3</div>
+    <canvas id="cv" width="680" height="250"></canvas>
+  </div>
+  <p>実際の宇宙の「摩擦の強さ」を、有効な r = 3tH で測りました。放射の時代は 1.5、物質の時代は 2.0、宇宙定数が効き始めて上がり、<strong>今日 2.85</strong>（t₀H₀ = 0.951）。<strong>臨界の 3 を超えるのは z = −0.081、宇宙の年齢 150.5 億年</strong>、今から約 12.5 億年後です。その後は摩擦がどんどん強くなり、重球法から普通の勾配降下のような「押し込まれた」動きへ移ります。</p>
+  <p>宇宙論では、t₀H₀ がほぼ 1 なのは「なぜ今なのか」問題の一つで、c·t=一定 の宇宙（a ∝ t）なら厳密に 1 です（わかる c·t=一定）。これを学習の言葉で言い直すと、<strong>宇宙はいま、加速勾配法として最適な摩擦のちょうど手前にいる</strong>、になります。</p>
+
+  <h2><span class="n">04</span>ここから出る予想</h2>
+  <ul>
+    <li><strong>予想 A（c·t=一定 の意味）</strong>：c·t=一定 の宇宙は、「場の値を凸な坂の底へ運ぶのに、最悪の場合でも t⁻² を保証する最も弱い摩擦」の宇宙である。これは数学的な事実（上の定理）の言い換えで、予想の部分は「宇宙の歴史の平均がここにいることに意味がある」こと。</li>
+    <li><strong>予想 B（一致の読み替え）</strong>：t₀H₀ ≈ 1（r ≈ 3）は偶然ではなく、観測者がいる時代（構造ができた後、宇宙定数に押し込まれる前）が、膨張という最適化の「加速が効く最後の時期」に重なることの表れである。</li>
+    <li><strong>予想 C（ずれの予言）</strong>：宇宙定数が定数ではなく c·t=一定 に向かう成分をもつなら、r(t) は 3 に張りつく。DESI などの w(z) の測定で、r(t) = 3tH が 3 を素直に超えていくか（ΛCDM）、3 の近くに留まるか（c·t=一定 型）を区別できる。</li>
+  </ul>
+
+  <div class="caveat">
+    <span class="tag">正直な線</span>
+    <p style="margin-top:0;">ハッブル摩擦、ネステロフ法の連続極限（Su–Boyd–Candès 2016）、r = 3 の臨界性（同、Attouch ら 2018・2019）は、それぞれの分野で<strong>既知</strong>です。二つを結びつけた記述が既にあるかは確認できていません（似た指摘はありえます）。新しいのは、実際の宇宙の r(t) = 3tH を追って、臨界の通過時期（z = −0.081、150.5 億年）を出したこと、t₀H₀ ≈ 1 をこの言葉で読み替えたことです。</p>
+    <p><strong>限界</strong>：宇宙の場は凸な坂を転がるとは限らず（インフレーションの坂、ヒッグスの準安定な谷）、臨界性の保証は凸関数に対するものです。また、ハッブル摩擦は「膨張の結果」で、宇宙が最適化のために摩擦を選んだわけではありません。予想 A・B は解釈で、予想 C だけが観測で試せる形をしています（ただし ΛCDM との差は小さい）。</p>
+    <p style="margin-bottom:0;">Lean で確かめたのは、リャプノフ関数の微分の恒等式（<code>dE</code>）、r ≥ 3 で ≤ 0（<code>critical</code>）、r = 3p の臨界が p = 1（<code>crit_p</code>）です。</p>
+  </div>
+
+  <div class="prob">
+    <div class="lbl">練習問題</div>
+    <p>インフレーションの終わり（ε = 1）は、学習の言葉では何に当たるでしょうか（答えの例：摩擦が弱まり、普通の勾配降下から、谷底で振動する慣性つきの動きへ移る瞬間。その振動が再加熱＝学習の「余分な運動エネルギーを熱として捨てる」段階）。</p>
+  </div>
+
+  <div class="record">
+    <h2 style="border:none;"><span class="n">番外編 86 まとめ</span>c·t=一定 はネステロフの臨界</h2>
+    <p>膨張宇宙の場の方程式の摩擦は r/t（r = 3p）。ネステロフ法の極限は r = 3 ＝ a ∝ t ＝ c·t=一定。r ≥ 3 でだけリャプノフ関数が単調（Lean、数値）。実際の宇宙の r = 3tH は放射 1.5、物質 2、今日 2.85、年齢 150.5 億年で 3 を超える。t₀H₀ ≈ 1 は「いま臨界を通過中」。予想 C（r が 3 に張りつくか）は w(z) の測定で試せる。</p>
+  </div>
+
+  <div class="nav">
+    <a href="shinka-bangai-kirakira.html">← 番外編 85：初期の宇宙はキラキラしていたか</a>
+    <a href="index.html">目次へ</a>
+  </div>
+  <div class="foot">「進化は計算機」番外編 86。計算は research/ml4_nesterov.py・ml4b_nesterov.py、Lean は research/lean/Nesterov.lean。</div>
+
+
+</div>
+<p class="hint no-print">印刷 / PDF 化：Ctrl+P。図は宇宙の年齢（横、対数、Gyr）と有効摩擦 r = 3tH（縦）。赤の破線がネステロフの臨界 r = 3（c·t=一定、a ∝ t）。放射の時代 1.5、物質の時代 2、今日 2.85、約 12.5 億年後に 3 を超える。</p>
+<script>
+/* 共通：HiDPI canvas */
+function setupHiDPI(c){if(!c._w0){c._w0=c.width;c._h0=c.height;}var r=window.devicePixelRatio||1,w=c.clientWidth||c._w0,h=c._h0*w/c._w0;
+  c.width=Math.round(w*r);c.height=Math.round(h*r);var x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);return {ctx:x,w:w,h:h};}
+function randn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+</script>
+
+<script>
+(function(){
+var RC=[[7.6805e-14,1.5000],[7.7579e-14,1.5000],[7.8360e-14,1.5000],[7.9149e-14,1.5000],[7.9946e-14,1.5000],[8.0751e-14,1.5000],[8.1564e-14,1.5000],[8.2385e-14,1.5000],[8.3214e-14,1.5000],[8.4052e-14,1.5000],[8.4899e-14,1.5000],[8.5753e-14,1.5000],[8.6617e-14,1.5000],[8.7489e-14,1.5000],[8.9260e-14,1.5000],[9.0159e-14,1.5000],[9.1983e-14,1.5000],[9.3845e-14,1.5000],[9.5744e-14,1.5000],[9.8666e-14,1.5000],[1.0066e-13,1.5000],[1.0373e-13,1.5000],[1.0690e-13,1.5000],[1.1016e-13,1.5000],[1.1467e-13,1.5000],[1.1935e-13,1.5000],[1.2548e-13,1.5000],[1.3062e-13,1.5000],[1.3871e-13,1.5000],[1.4730e-13,1.5000],[1.5643e-13,1.5000],[1.6779e-13,1.5000],[1.8179e-13,1.5000],[1.9895e-13,1.5000],[2.1772e-13,1.5000],[2.4066e-13,1.5000],[2.7141e-13,1.5000],[3.0608e-13,1.5000],[3.5216e-13,1.5000],[4.0927e-13,1.5000],[4.8043e-13,1.5000],[5.7537e-13,1.5000],[7.0302e-13,1.5000],[8.7637e-13,1.5000],[1.1146e-12,1.5000],[1.4462e-12,1.5000],[1.9338e-12,1.5000],[2.6381e-12,1.5001],[3.7461e-12,1.5001],[5.4817e-12,1.5001],[8.2660e-12,1.5001],[1.3105e-11,1.5001],[2.1843e-11,1.5001],[3.7897e-11,1.5002],[6.9124e-11,1.5003],[1.3524e-10,1.5004],[2.8095e-10,1.5005],[6.2599e-10,1.5008],[1.5108e-09,1.5012],[3.9489e-09,1.5020],[1.1400e-08,1.5033],[3.6682e-08,1.5059],[1.3002e-07,1.5111],[5.2096e-07,1.5217],[2.3603e-06,1.5443],[1.1961e-05,1.5905],[6.5927e-05,1.6731],[3.8829e-04,1.7868],[2.3942e-03,1.8923],[1.6144e-02,1.9581],[1.2499e-01,1.9872],[1.1628e+00,2.0034],[1.1412e+01,2.5981],[13.773,2.8498],[15.05,3.0],[20.13,3.672],[24.95,4.392],[31.95,5.514]];
+  var cv=document.getElementById('cv'),c=cv.getContext('2d'),lg=Math.log10;
+  function draw(){
+    var W=cv.clientWidth||680,H=250;cv.width=W;cv.height=H;
+    var L=50,R=W-20,T=14,B=H-40;
+    function X(g){return L+(lg(g)+11)/(lg(50)+11)*(R-L);} function Y(r){return B-(r-1)/(6-1)*(B-T);}
+    c.clearRect(0,0,W,H);c.font='12px sans-serif';c.strokeStyle='#888';c.beginPath();c.moveTo(L,T);c.lineTo(L,B);c.lineTo(R,B);c.stroke();
+    c.fillStyle='#555';c.textAlign='center';[-10,-8,-6,-4,-2,0,1].forEach(function(e){c.fillText('10^'+e,X(Math.pow(10,e)),B+16);});c.fillText('宇宙の年齢（Gyr）',(L+R)/2,B+32);
+    c.textAlign='right';[1,2,3,4,5,6].forEach(function(r){c.fillText(r,L-6,Y(r)+4);});
+    c.strokeStyle='#c0603a';c.setLineDash([5,4]);c.beginPath();c.moveTo(L,Y(3));c.lineTo(R,Y(3));c.stroke();c.setLineDash([]);
+    c.strokeStyle='#3a6fb0';c.lineWidth=2.5;c.beginPath();RC.forEach(function(p,i){if(p[1]>6.2)return;var x=X(p[0]),y=Y(p[1]);if(i)c.lineTo(x,y);else c.moveTo(x,y);});c.stroke();c.lineWidth=1;
+    c.fillStyle='#c0603a';c.beginPath();c.arc(X(13.77),Y(2.85),5,0,7);c.fill();c.textAlign='right';c.fillText('今日 2.85',X(13.77)-8,Y(2.85)+16);
+    c.fillStyle='#c0603a';c.beginPath();c.arc(X(15.05),Y(3),4,0,7);c.stroke();c.textAlign='left';c.fillText('ネステロフの臨界 r = 3（c·t=一定）',X(1e-10),Y(3)-6);
+    c.fillStyle='#3a6fb0';c.fillText('放射 1.5',X(1e-10),Y(1.5)+16);c.fillText('物質 2',X(1e-3),Y(2)+16);
+  }
+  window.addEventListener('resize',draw);draw();
+})();
+</script>
+
+</body>
+</html>
