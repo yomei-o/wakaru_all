@@ -1,0 +1,94 @@
+<!--title:繰り込み群は、解像度を落として学び直すこと ── イジング模型の臨界点を「学び直しで変わらない重み」として求める ｜ 進化は計算機 番外編 93|hint:印刷 / PDF 化：Ctrl+P。図は元の結合 K（横）と、2 倍粗くして学び直した結合 K'（縦）。灰の点線 K' = K との交点が固定点（臨界点）。橙：最近接だけを学ぶ、青：一致法。縦の緑線はオンサーガーの厳密値 0.4407。-->
+  <div class="series"><span>進化は計算機</span><span class="ep">番外編 93 ／ 宇宙は学習している（8）</span></div>
+  <p class="eyebrow">66 の「結合定数が走る」は、解像度ごとに学び直した重みの変化だったのか</p>
+  <h1>繰り込み群は、解像度を落として学び直すこと
+    <span class="sub">2 次元イジング模型のサンプルを作り、2×2 の多数決で解像度を半分に落として、その粗いサンプルから結合 K' を最尤法で学び直した。学び直しても重みが変わらない点（固定点）が臨界点で、最近接の結合だけを学ぶと K* = 0.457（オンサーガーの厳密値 0.4407 から 4% ずれ）、ν = 0.85。斜めとプラケットの結合も学ぶと重みが分散し、単純な換算では 0.377 へずれる（切り捨ての誤差が両側から挟む）。切り捨てのない「一致法」（64 の格子を 3 回まとめた 8×8 と、32 の格子を 2 回まとめた 8×8 の統計を合わせる）では K* = 0.438（0.6%）、ν = 1.07（厳密 1）。臨界点は「どの解像度で学び直しても同じモデル」、つまり縮尺を持たない学習済みモデルである。</span>
+  </h1>
+  <div class="byline">
+    <span>道具：メトロポリス法、多数決のブロック化、擬似尤度の最尤法、スウェンセンの一致法、Lean</span>
+    <span>\(K\mapsto K'(K),\quad K'(K^*)=K^*,\quad \nu=\dfrac{\ln b}{\ln(dK'/dK)}\)</span>
+  </div>
+
+  <p class="lead">66 で、力の強さ（結合定数）は見る解像度（エネルギー）で変わることを計算しました。学習の言葉では、<strong>解像度を落としたデータから、同じ形のモデルを学び直すと、重みが変わる</strong>ということのはずです。いちばん簡単な場の模型、2 次元イジング模型で実際にやってみます（<code>research/ml10_rg_learn.py</code>、<code>ml10b_rg_multi.py</code>、<code>ml10c_match.py</code>）。</p>
+
+  <h2><span class="n">01</span>粗くして、学び直す</h2>
+  <p>64×64 のマスに ±1 のスピンを置き、隣どうしが揃うほど確率が高い（結合 K）サンプルを 150 枚作ります。元のサンプルから K を学び直すと、ちゃんと元の値に戻ります（0.300 → 0.3005、0.440 → 0.4400）。次に、2×2 を多数決で 1 マスにまとめて 32×32 にし、同じ形（最近接の結合だけ）のモデルを学び直します。</p>
+  <div class="fig">
+    <div class="cap">図：元の結合 K と、2 倍粗くして学び直した結合 K'</div>
+    <canvas id="cv" width="680" height="280"></canvas>
+  </div>
+  <div class="tblwrap"><table>
+    <tr><th>K</th><th>0.30</th><th>0.40</th><th>0.44</th><th>0.46</th><th>0.50</th></tr>
+    <tr><td>学び直した K'</td><td>0.190</td><td>0.337</td><td>0.419</td><td>0.464</td><td>0.545</td></tr>
+    <tr><td>向き</td><td colspan="3">弱まる（粗く見るとバラバラ）</td><td colspan="2">強まる（粗く見ると揃う）</td></tr>
+  </table></div>
+  <p>弱い結合は粗くするほど弱く、強い結合は強くなります。その境目、<strong>学び直しても重みが変わらない点</strong> K* = 0.457 が臨界点です。傾き dK'/dK = 2.26 から、相関長の指数 ν = ln2/ln2.26 = 0.85 が出ます（Lean の <code>iterate_dev</code>、<code>corr_consistent</code>）。</p>
+
+  <h2><span class="n">02</span>モデルの形を切り捨てた誤差</h2>
+  <p>4% のずれは、粗いサンプルを「最近接だけ」の狭いモデルで学んだせいです。斜めの結合 K2 とプラケット（4 つの積）K4 も学ばせると、重みは K1 = 0.368、K2 = 0.065、K4 = −0.014（K = 0.44）に分かれました。斜めを最近接に換算した K1 + 2K2 で固定点を探すと 0.377 になり、今度は反対側へずれます。モデルの形の切り捨てが、両側から真の値を挟んでいます。</p>
+
+  <h2><span class="n">03</span>切り捨てない学び直し（一致法）</h2>
+  <p>モデルの形を決めずに、「同じ最終解像度での統計」を合わせます。64 の格子（結合 K）を 3 回まとめた 8×8 と、32 の格子（結合 K'）を 2 回まとめた 8×8 で、最近接の相関、斜めの相関、磁化の大きさが一致する K' を探します。</p>
+  <div class="tblwrap"><table>
+    <tr><th>合わせた量</th><th>固定点 K*</th><th>ν</th></tr>
+    <tr><td>最近接の相関</td><td><strong>0.4381</strong></td><td>1.071</td></tr>
+    <tr><td>斜めの相関</td><td>0.4382</td><td>1.077</td></tr>
+    <tr><td>|磁化|</td><td>0.4365</td><td>1.060</td></tr>
+    <tr><td>厳密（オンサーガー 1944）</td><td>0.4407</td><td>1</td></tr>
+  </table></div>
+  <p>三つの量がそろって 0.6〜1% 以内で厳密値に届き、ν も 1 に 7% まで近づきました。</p>
+
+  <h2><span class="n">04</span>学習の言葉でまとめると</h2>
+  <ul>
+    <li><strong>結合定数の走り（66）</strong>：解像度ごとに学び直した重み。</li>
+    <li><strong>臨界点</strong>：どの解像度で学び直しても同じ重みになるモデル（縮尺を持たない）。学び直しの不安定な固定点で、わずかなずれは粗くするほど拡大する（<code>unstable</code>）。</li>
+    <li><strong>指数 ν</strong>：学び直しの「感度」（dK'/dK）と解像度の比 b の対数の比。</li>
+    <li><strong>モデルの形の切り捨て</strong>：粗い解像度では、元になかった結合（斜め、4 体）が必要になる。少ない重みで学ぶと固定点がずれる。</li>
+  </ul>
+
+  <h2><span class="n">05</span>予想</h2>
+  <ul>
+    <li><strong>予想 L</strong>：宇宙の結合定数の値は、宇宙の計算機がいまの解像度で「学び直した」重みであり、その走り（66、73）は解像度を変えたときの学び直しの流れである。統一（66〜69）は、細かい解像度での重みが一つにまとまること。</li>
+    <li><strong>予想 L′</strong>：この見方では、解像度を落とすと必ず新しい種類の結合が必要になる（02）。標準模型の「繰り込み不可能な」高次の項（5 次元のニュートリノ質量の項など）は、細かい解像度の学び直しの切り捨て誤差の名残である。</li>
+  </ul>
+
+  <div class="caveat">
+    <span class="tag">正直な線</span>
+    <p style="margin-top:0;">繰り込み群（Kadanoff 1966、Wilson 1971）、モンテカルロ繰り込み群と一致法（Swendsen 1979）、繰り込み群と深層学習の対応（Mehta–Schwab 2014 など）、有効場の理論で高次の項が抑えられること（ワインバーグ）は、どれも<strong>既知</strong>です。新しいのは、自分で作ったサンプルで「学び直し」として実行し、切り捨ての誤差が両側から挟むことまで数値で確かめたことだけです。予想 L、L′ は既知の物理の読み替えで、新しい予言ではありません。</p>
+    <p style="margin-bottom:0;"><strong>限界</strong>：格子は 64（一致法）までで、サンプルも 150〜200 枚なので、固定点には ±0.003 程度の統計のぶれがあります。ν = 1.07 のずれは、小さな格子での補正と、1 回の変換での線形化の粗さです。Lean で確かめたのは、線形化した学び直しの反復、不安定性、ν = ln b/ln λ と相関長の整合です。</p>
+  </div>
+
+  <div class="record">
+    <h2 style="border:none;"><span class="n">番外編 93 まとめ</span>臨界点は、学び直しで変わらないモデル</h2>
+    <p>2×2 で粗くして結合を学び直す：最近接だけで K* = 0.457、ν = 0.85。斜めを入れると逆側 0.377。一致法で K* = 0.438（厳密 0.4407）、ν = 1.07（厳密 1）。結合定数の走りは解像度ごとの学び直し、臨界点は縮尺のないモデル。</p>
+  </div>
+
+  <div class="nav">
+    <a href="shinka-bangai-omomi.html">← 番外編 92：宇宙のモデルの重みは振幅</a>
+    <a href="index.html">目次へ</a>
+  </div>
+  <div class="foot">「進化は計算機」番外編 93。計算は research/ml10_rg_learn.py・ml10b_rg_multi.py・ml10c_match.py、Lean は research/lean/RGLearn.lean。</div>
+
+<!--SCRIPT-->
+<script>
+(function(){
+var A=[[0.3, 0.1899], [0.36, 0.2725], [0.4, 0.3371], [0.42, 0.3728], [0.44, 0.4191], [0.46, 0.4642], [0.5, 0.5448]];
+var C=[[0.4, 0.3607], [0.42, 0.3998], [0.43, 0.4231], [0.44, 0.4416], [0.45, 0.4625], [0.46, 0.4742], [0.48, 0.5142]];
+  var cv=document.getElementById('cv'),c=cv.getContext('2d');
+  function draw(){
+    var W=cv.clientWidth||680,H=280;cv.width=W;cv.height=H;
+    var L=54,R=W-20,T=14,B=H-36,x0=0.28,x1=0.52,y0=0.17,y1=0.56;
+    function X(v){return L+(v-x0)/(x1-x0)*(R-L);} function Y(v){return B-(v-y0)/(y1-y0)*(B-T);}
+    c.clearRect(0,0,W,H);c.font='12px sans-serif';c.strokeStyle='#888';c.beginPath();c.moveTo(L,T);c.lineTo(L,B);c.lineTo(R,B);c.stroke();
+    c.fillStyle='#555';c.textAlign='center';[0.3,0.35,0.4,0.45,0.5].forEach(function(v){c.fillText(v.toFixed(2),X(v),B+16);});c.fillText('元の結合 K',(L+R)/2,B+30);
+    c.textAlign='right';[0.2,0.3,0.4,0.5].forEach(function(v){c.fillText(v.toFixed(1),L-6,Y(v)+4);});
+    c.strokeStyle='#aaa';c.setLineDash([4,3]);c.beginPath();c.moveTo(X(0.28),Y(0.28));c.lineTo(X(0.52),Y(0.52));c.stroke();
+    c.strokeStyle='#2f8a4a';c.beginPath();c.moveTo(X(0.4407),T);c.lineTo(X(0.4407),B);c.stroke();c.setLineDash([]);
+    [[A,'#c08a2a','最近接だけ学ぶ'],[C,'#3a6fb0','一致法']].forEach(function(s,j){c.strokeStyle=s[1];c.fillStyle=s[1];c.lineWidth=2;c.beginPath();
+      s[0].forEach(function(p,i){var x=X(p[0]),y=Y(p[1]);if(i)c.lineTo(x,y);else c.moveTo(x,y);});c.stroke();
+      s[0].forEach(function(p){c.beginPath();c.arc(X(p[0]),Y(p[1]),3,0,7);c.fill();});c.textAlign='left';c.fillText(s[2],L+10,T+14+16*j);});
+    c.fillStyle='#2f8a4a';c.fillText('厳密 0.4407',X(0.4407)+4,B-6);c.fillStyle='#888';c.fillText("K' = K",X(0.5)-10,Y(0.52)-4);
+  }
+  window.addEventListener('resize',draw);draw();
+})();
+</script>
