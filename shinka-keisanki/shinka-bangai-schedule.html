@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>c·t=一定 は、最適な学習率スケジュール ── 光が 1 回に進む距離 ∝ 1/t は、ロビンス–モンローの境目 ｜ 進化は計算機 番外編 94</title>
+<script>
+  window.MathJax = { tex:{inlineMath:[['\\(','\\)']],displayMath:[['$$','$$']]}, svg:{fontCache:'global'} };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" id="MathJax-script"></script>
+<style>
+  :root{
+    --ink:#16211a; --ink-soft:#4a5a4f;
+    --paper:#f1f6ef; --paper-edge:#d6e4d2;   /* 緑の紙：進化・集団 */
+    --side:#2f5a3c; --side-bg:#e5efe2;
+    --warn:#8a4b2f;
+    --calc:#2a6a45; --calc-bg:#e5efe2;
+    --rule:#cfe0ca; --hair:#a9c9a2;
+    --acc:#2f8a55;
+    --grid:#dbe9d6;
+    --c1:#c0603a; --c2:#2f6fb0; --c3:#2f8a55; --c4:#8a5cb0;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{margin:0;background:var(--paper-edge);color:var(--ink);
+    font-family:"Hiragino Mincho ProN","Yu Mincho","YuMincho",'Noto Serif JP',serif;
+    line-height:1.92;font-size:17px;letter-spacing:.01em;}
+  .sheet{max-width:770px;margin:32px auto;background:var(--paper);
+    padding:64px 70px 90px;box-shadow:0 1px 0 rgba(0,0,0,.04),0 20px 60px rgba(0,0,0,.10);
+    border:1px solid var(--paper-edge);}
+  .sans,.series,.eyebrow,.byline,h2 .n,.aside,.caveat,.calc .tag,.fig .cap,.controls,.readout,.legend,table.dt,.keybox .lbl,.prob .lbl,details,.nav a,.foot,.hint,.btn{
+    font-family:"Hiragino Kaku Gothic ProN","Yu Gothic",'Noto Sans JP',sans-serif;}
+  .series{font-size:12px;letter-spacing:.3em;color:var(--acc);margin:0 0 6px;font-weight:700;
+    display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px;}
+  .series .ep{color:var(--ink-soft);letter-spacing:.14em;font-weight:600;font-size:11.5px;}
+  .eyebrow{font-size:12px;letter-spacing:.16em;color:var(--side);margin:0 0 22px;font-weight:600;}
+  h1{font-size:34px;line-height:1.3;margin:0 0 8px;font-weight:600;letter-spacing:.02em;}
+  h1 .sub{display:block;font-size:18px;color:var(--ink-soft);font-weight:400;margin-top:14px;letter-spacing:.05em;line-height:1.7;}
+  .byline{font-size:12.5px;color:var(--ink-soft);letter-spacing:.06em;margin-top:26px;padding-top:18px;
+    border-top:2px solid var(--ink);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;}
+  h2{font-size:23px;font-weight:600;margin:54px 0 4px;letter-spacing:.03em;line-height:1.42;}
+  h2 .n{color:var(--acc);font-size:13.5px;letter-spacing:.12em;display:block;margin-bottom:3px;font-weight:600;}
+  h3{font-size:17px;font-weight:600;margin:28px 0 2px;letter-spacing:.02em;}
+  p{margin:15px 0;}
+  .lead{font-size:19px;line-height:1.85;}
+  em{font-style:normal;background:linear-gradient(transparent 62%, #c5e2bf 62%);padding:0 .05em;}
+  strong{font-weight:600;}
+  .aside{margin:24px 0;background:var(--side-bg);border-left:3px solid var(--side);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#1f3a28;}
+  .aside .tag,.caveat .tag,.calc .tag{display:block;font-size:11px;letter-spacing:.2em;font-weight:700;margin-bottom:7px;}
+  .aside .tag{color:var(--side);}
+  .caveat{margin:24px 0;background:#f6ede4;border-left:3px solid var(--warn);padding:16px 22px;font-size:14.5px;line-height:1.8;color:#3f2a1c;}
+  .caveat .tag{color:var(--warn);}
+  .calc{margin:26px 0;background:var(--calc-bg);border:1px solid #c9dfc3;border-left:3px solid var(--calc);padding:18px 24px 8px;border-radius:2px;}
+  .calc .tag{color:var(--calc);}
+  .fig{margin:26px 0;padding:18px 20px 20px;background:#f8fbf7;border:1px solid var(--rule);border-radius:4px;}
+  .fig .cap{font-size:12.5px;color:var(--ink-soft);margin-bottom:10px;letter-spacing:.03em;}
+  .fig canvas{width:100%;height:auto;display:block;background:#fff;border:1px solid var(--grid);border-radius:2px;touch-action:none;}
+  .controls{display:flex;flex-wrap:wrap;gap:16px;align-items:center;margin-top:14px;font-size:13px;color:var(--ink-soft);}
+  .controls label{display:flex;flex-direction:column;gap:4px;min-width:220px;flex:1;}
+  .controls .val{color:var(--acc);font-weight:700;}
+  input[type=range]{width:100%;accent-color:var(--acc);}
+  .btn{font-size:13px;color:var(--acc);background:#eef6eb;border:1px solid var(--rule);border-radius:3px;padding:8px 14px;cursor:pointer;font-weight:600;}
+  .btn:hover{background:#e2efdd;}
+  .readout{font-size:13.5px;margin-top:10px;padding:9px 13px;border-radius:3px;font-weight:600;line-height:1.6;background:#e5efe2;color:#245c3a;}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--ink-soft);margin-top:8px;}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .swatch{width:12px;height:12px;border-radius:50%;display:inline-block;}
+  table.dt{width:100%;border-collapse:collapse;margin:22px 0;font-size:13.5px;}
+  table.dt th,table.dt td{border:1px solid var(--rule);padding:9px 12px;text-align:left;line-height:1.6;vertical-align:top;}
+  table.dt th{background:var(--side-bg);color:var(--side);font-weight:700;letter-spacing:.04em;font-size:12.5px;}
+  table.dt td .g{color:var(--acc);font-weight:700;}
+  .tw{overflow-x:auto;}
+  mjx-container{overflow-x:auto;overflow-y:hidden;max-width:100%;}
+  .divider{text-align:center;color:var(--hair);letter-spacing:1em;margin:46px 0;font-size:12px;}
+  .keybox{margin:30px 0;padding:20px 26px;border:1.5px solid var(--ink);background:#fcfefb;border-radius:2px;}
+  .keybox .lbl{font-size:11px;letter-spacing:.2em;color:var(--ink-soft);font-weight:700;margin-bottom:4px;}
+  .prob{margin:30px 0;padding:22px 26px 10px;border:1.5px dashed var(--acc);border-radius:2px;background:#eef6eb;}
+  .prob .lbl{font-size:11px;letter-spacing:.2em;color:var(--acc);font-weight:700;margin-bottom:10px;}
+  .prob ol{margin:0;padding-left:1.3em;} .prob li{margin:10px 0;}
+  details{margin-top:12px;font-size:14px;}
+  summary{cursor:pointer;color:var(--acc);font-weight:600;letter-spacing:.04em;}
+  details[open] summary{margin-bottom:8px;} .ans{color:#1f4f33;line-height:1.75;}
+  .record{margin:52px 0 8px;padding:30px 34px;border:1.5px solid var(--rule);border-radius:2px;background:linear-gradient(180deg,#fcfefb,#e8f1e5);}
+  .record h2{margin-top:0;} .record p:last-child{margin-bottom:0;}
+  .nav{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:24px 0 0;}
+  .nav a{font-size:13px;color:var(--acc);text-decoration:none;padding:10px 16px;border:1px solid var(--rule);border-radius:3px;background:#eef6eb;font-weight:600;letter-spacing:.03em;}
+  .nav a:hover{background:#e2efdd;}
+  .foot{margin-top:56px;padding-top:20px;border-top:1px solid var(--rule);font-size:12px;color:var(--ink-soft);line-height:1.7;letter-spacing:.03em;}
+  .hint{max-width:770px;margin:18px auto 0;font-size:12.5px;color:#5a6a5e;text-align:center;letter-spacing:.05em;}
+  .toc a{color:var(--ink);text-decoration:none;display:block;padding:18px 22px;border:1px solid var(--rule);border-radius:3px;background:#fbfdfa;margin:14px 0;}
+  .toc a:hover{background:#eef6eb;}
+  .toc .no{font-size:12px;letter-spacing:.16em;color:var(--acc);font-weight:700;}
+  .toc .tt{font-size:20px;font-weight:600;display:block;margin:2px 0 4px;}
+  .toc .ds{font-size:14px;color:var(--ink-soft);line-height:1.75;display:block;}
+  .toc .hk{font-size:12.5px;color:var(--side);font-weight:700;display:block;margin-top:6px;}
+  @media print{
+    @page{size:A4;margin:18mm 16mm;}
+    body{background:#fff;font-size:11pt;line-height:1.72;}
+    .sheet{box-shadow:none;border:none;margin:0;max-width:none;padding:0;}
+    h1{font-size:24pt;} h1 .sub{font-size:12.5pt;}
+    h2{font-size:15pt;margin-top:24pt;break-after:avoid;}
+    .aside,.caveat,.calc,.keybox,.record,.prob,.fig,table.dt{break-inside:avoid;}
+    .controls,details,.no-print,.nav{display:none;}
+  }
+  @media (max-width:640px){ .sheet{padding:40px 16px 60px;margin:0;} h1{font-size:25px;} body{font-size:16px;} .controls label{min-width:100%;} }
+</style>
+</head>
+<body>
+<div class="sheet">
+  <div class="series"><span>進化は計算機</span><span class="ep">番外編 94 ／ 宇宙は学習している（9）</span></div>
+  <p class="eyebrow">時間と更新回数の関係（87）の続き：1 回の更新の歩幅は、時間とともにどう変わるべきか</p>
+  <h1>c·t=一定 は、最適な学習率スケジュール
+    <span class="sub">c·t=一定 の見方では、光が 1 回の更新で進む距離（歩幅）は c ∝ 1/t。機械学習では、学習率を 1/t で落とすのがロビンス–モンロー（1951）の最適なスケジュールとして知られている。ノイズのある谷で学習率 ∝ 1/t^α を試すと、誤差は α ≤ 1 では t^(−α) で減り、α = 1 で最速の 1/t（指数 0.977〜1.011）、α を 1 より大きくすると途中で止まって学べない（α = 1.2 で 0.28、1.5 で 0.02）。Σ歩幅 = ∞（どこまでも届く）と Σ歩幅² &lt; ∞（ノイズが溜まりきらない）を両方満たすのは 1/2 &lt; α ≤ 1 で（Lean）、α = 1 はその端。係数を 1/曲率 にすると誤差はクラメール–ラオの下限（91）にちょうど届く（0.93〜1.00）。過去の側でも、1/t は共形時間 ln t を過去に無限にし、ΛCDM で 3 万個に分かれる空（地平線問題）をつなぐ。</span>
+  </h1>
+  <div class="byline">
+    <span>道具：確率的勾配降下、ロビンス–モンロー条件、p 級数、共形時間、Lean</span>
+    <span>\(\eta_t=\dfrac{a}{t^{\alpha}},\quad \sum\eta=\infty,\ \sum\eta^2<\infty\iff \tfrac12<\alpha\le1\)</span>
+  </div>
+
+  <p class="lead">「わかる c·t=一定」では、光速 c と宇宙の年齢 t の積を一定として書きます。87 では、時間は更新の回数で数えるしかないことを見ました。すると c は「1 回の更新で情報が進む距離」、つまり<strong>宇宙の計算機の歩幅（学習率）</strong>で、c·t=一定 は「歩幅を 1/t で小さくしていく」という意味になります。これは、機械学習でいちばん有名な学習率の落とし方です（<code>research/ml11_schedule.py</code>）。</p>
+
+  <h2><span class="n">01</span>歩幅の落とし方を比べる</h2>
+  <p>ノイズのある 2 次の谷（曲率 k = 1、勾配のノイズ σ = 1）を、400 本の独立な学習で 20 万回まで回しました。</p>
+  <div class="fig">
+    <div class="cap">図：学習率 ∝ 1/t^α での誤差 ⟨w²⟩ の減り方</div>
+    <canvas id="cv" width="680" height="260"></canvas>
+  </div>
+  <div class="tblwrap"><table>
+    <tr><th>α</th><th>誤差の減り方</th><th>Σ歩幅（20 万回まで）</th><th>Σ歩幅²</th></tr>
+    <tr><td>0.3</td><td>t^−0.30</td><td>7338</td><td>328</td></tr>
+    <tr><td>0.5</td><td>t^−0.50</td><td>893</td><td>12.8</td></tr>
+    <tr><td>0.7</td><td>t^−0.70</td><td>127</td><td>3.1</td></tr>
+    <tr><td>0.9</td><td>t^−0.94</td><td>24.5</td><td>1.9</td></tr>
+    <tr><td><strong>1.0（c·t=一定）</strong></td><td><strong>t^−0.98〜1.01</strong></td><td>12.8（ln t で増え続ける）</td><td>1.64</td></tr>
+    <tr><td>1.2</td><td>t^−0.28（止まりかける）</td><td>5.2（有限に近づく）</td><td>1.38</td></tr>
+    <tr><td>1.5</td><td>t^−0.02（止まる）</td><td>2.6</td><td>1.20</td></tr>
+  </table></div>
+  <p>ゆっくり落とす（α &lt; 1）とノイズで揺れ続け、速く落とす（α &gt; 1）と谷底に着く前に歩幅が尽きます。その境目 α = 1 が最速です。条件「Σ歩幅 = ∞ かつ Σ歩幅² &lt; ∞」は 1/2 &lt; α ≤ 1 とちょうど同じで（Lean の <code>robbins_monro</code>）、1/t はその端、1 より少しでも速く落とすと和が有限になります（<code>ct_const_is_edge</code>）。</p>
+
+  <h2><span class="n">02</span>係数は、クラメール–ラオの下限に届く</h2>
+  <div class="tblwrap"><table>
+    <tr><th>歩幅 a/t の係数 a</th><th>誤差の減り方（理論 min(1, 2ak)）</th><th>t·⟨w²⟩（理論 σ²a²/(2ak − 1)）</th></tr>
+    <tr><td>0.25</td><td>t^−0.50（0.50）</td><td>遅い</td></tr>
+    <tr><td>0.5</td><td>t^−0.97（1、対数の補正）</td><td>—</td></tr>
+    <tr><td><strong>1 = 1/k</strong></td><td>t^−1.006（1）</td><td><strong>0.93（1.00 ＝ 下限）</strong></td></tr>
+    <tr><td>2</td><td>t^−1.011（1）</td><td>1.14（1.33）</td></tr>
+  </table></div>
+  <p>係数を 1/曲率 にすると、漸近の誤差は σ²/(k²t)。これは t 個のデータからの推定の限界（クラメール–ラオ、91）そのもので、それより良い推定はできません（<code>best_coeff</code>、<code>best_coeff_eq</code>）。「1/t で歩幅を落とす」は、ただ速いだけでなく、<strong>情報を取りこぼさない</strong>落とし方です。</p>
+
+  <h2><span class="n">03</span>過去の側：地平線問題</h2>
+  <p>光が過去から今までに何回「隣へ伝わったか」は共形時間 η = ∫dt/a で数えます。標準の宇宙（ΛCDM）では過去の η は有限で、再結合のときの地平線は空で 1.16° にしかならず、空は約 3 万個の「互いに一度も連絡していない」領域に分かれます。それなのに宇宙背景放射の温度は 10 万分の 1 でそろっていて、これが地平線問題です（ふつうはインフレーション、83 で解きます）。c ∝ 1/t（共形な見方では a ∝ t）なら η = ln t で、過去に向かって無限になります。<strong>未来にも過去にも、更新回数は無限</strong>です。</p>
+
+  <h2><span class="n">04</span>予想</h2>
+  <ul>
+    <li><strong>予想 M</strong>：c·t=一定 は、宇宙の計算機が情報を取りこぼさない最適な学習率スケジュール（ロビンス–モンローの境目）で進んでいることを表す。86（加速勾配法の臨界摩擦 r = 3）と同じ「a ∝ t は最適化の境目」という結論が、別の道から出た。</li>
+    <li><strong>予想 M′</strong>：宇宙の時間の自然な目盛りは ln t（共形時間）で、宇宙年齢の e 倍ごとに同じ回数の更新が行われる。87 の「時間は更新回数」と合わせると、宇宙の「今」は、始まりから無限回の後でも、終わりまで無限回の前でもある。</li>
+  </ul>
+
+  <div class="caveat">
+    <span class="tag">正直な線</span>
+    <p style="margin-top:0;">ロビンス–モンロー条件（1951）、1/t の学習率で誤差が 1/t になること、係数 1/k で漸近的に有効（クラメール–ラオに届く）になること、共形時間と地平線問題、a ∝ t の宇宙（ミルン宇宙や「惰性で膨張する宇宙」）で地平線問題が消えることは、どれも<strong>既知</strong>です。新しいのは、c·t=一定 の c を「歩幅」と読み、これらを一つにつなげたことだけです。</p>
+    <p><strong>限界</strong>：a ∝ t の宇宙は、観測（超新星の距離、背景放射、元素合成）では標準の ΛCDM より合いが悪いとされています。ただし c·t=一定 は共形な書き換えなので、比（無次元量）の予言は標準の宇宙と同じで、「a ∝ t」は見方であって別の宇宙ではありません（85）。この見方で地平線問題が「消える」のか「言い換わるだけ」なのかは、まだ決着していません。</p>
+    <p style="margin-bottom:0;">Lean で確かめたのは、ロビンス–モンロー条件 ⟺ 1/2 &lt; α ≤ 1（p 級数の収束から）、1/t がその端であること、最良の係数で漸近の誤差が σ²/k² になることです。</p>
+  </div>
+
+  <div class="record">
+    <h2 style="border:none;"><span class="n">番外編 94 まとめ</span>光の歩幅 ∝ 1/t は、取りこぼさない学習</h2>
+    <p>学習率 ∝ 1/t^α：α = 1 で誤差が最速の 1/t、α &gt; 1 で止まる。ロビンス–モンロー条件 ⟺ 1/2 &lt; α ≤ 1、1/t は端。係数 1/k でクラメール–ラオの下限に到達（0.93〜1.00）。過去の側でも ln t が無限になり、地平線問題（ΛCDM で 3 万領域）がつながる。</p>
+  </div>
+
+  <div class="nav">
+    <a href="shinka-bangai-kurikomi.html">← 番外編 93：繰り込み群は、学び直すこと</a>
+    <a href="index.html">目次へ</a>
+  </div>
+  <div class="foot">「進化は計算機」番外編 94。計算は research/ml11_schedule.py、Lean は research/lean/Schedule.lean。</div>
+
+
+</div>
+<p class="hint no-print">印刷 / PDF 化：Ctrl+P。図は更新回数 t（横、対数）と誤差 ⟨w²⟩（縦、対数）。学習率 ∝ 1/t^α。α = 1（青、c·t=一定）がいちばん速く 1/t で減る。α = 1.5（赤）は早く止まりすぎて学べない。</p>
+<script>
+/* 共通：HiDPI canvas */
+function setupHiDPI(c){if(!c._w0){c._w0=c.width;c._h0=c.height;}var r=window.devicePixelRatio||1,w=c.clientWidth||c._w0,h=c._h0*w/c._w0;
+  c.width=Math.round(w*r);c.height=Math.round(h*r);var x=c.getContext('2d');x.setTransform(r,0,0,r,0,0);return {ctx:x,w:w,h:h};}
+function randn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+</script>
+
+<script>
+(function(){
+var TS=[10, 12, 16, 21, 27, 35, 45, 59, 76, 98, 126, 163, 210, 271, 349, 451, 581, 749, 966, 1245, 1605, 2069, 2668, 3439, 4433, 5715, 7368, 9498, 12243, 15783, 20346, 26228, 33810, 43584, 56184, 72426, 93364, 120355, 155148, 200000];
+var E=[[0.21, 0.182, 0.151, 0.123, 0.103, 0.0874, 0.0797, 0.065, 0.059, 0.0573, 0.0445, 0.0414, 0.0356, 0.0348, 0.0294, 0.026, 0.0197, 0.0162, 0.0142, 0.0147, 0.0131, 0.00995, 0.0106, 0.00793, 0.00756, 0.00704, 0.00498, 0.00459, 0.00466, 0.00351, 0.00362, 0.00284, 0.00267, 0.00227, 0.00191, 0.00184, 0.00173, 0.00133, 0.00112, 0.00114], [0.108, 0.109, 0.091, 0.0731, 0.0574, 0.0458, 0.0349, 0.0334, 0.0304, 0.0217, 0.0192, 0.0163, 0.0141, 0.0104, 0.00762, 0.00774, 0.00574, 0.00535, 0.00439, 0.00421, 0.00313, 0.00242, 0.00201, 0.00162, 0.00141, 0.00122, 0.000942, 0.000796, 0.000671, 0.000575, 0.000567, 0.000404, 0.000358, 0.000294, 0.000213, 0.000192, 0.000164, 0.000148, 0.000111, 0.000103], [0.101, 0.0857, 0.0677, 0.0488, 0.0369, 0.0277, 0.0215, 0.0169, 0.0128, 0.00979, 0.0074, 0.00603, 0.00457, 0.00344, 0.00286, 0.00221, 0.00171, 0.00126, 0.00101, 0.000765, 0.00062, 0.000477, 0.000373, 0.000308, 0.000227, 0.000169, 0.000128, 0.000102, 7.72e-05, 6.29e-05, 5e-05, 3.98e-05, 3.02e-05, 2.3e-05, 1.85e-05, 1.5e-05, 1.14e-05, 8.63e-06, 6.78e-06, 5.77e-06], [0.159, 0.144, 0.128, 0.115, 0.103, 0.0941, 0.0869, 0.08, 0.0751, 0.0711, 0.0678, 0.0649, 0.0625, 0.0605, 0.0588, 0.0573, 0.0561, 0.055, 0.054, 0.0532, 0.0525, 0.0518, 0.0513, 0.0508, 0.0504, 0.0501, 0.0497, 0.0495, 0.0492, 0.049, 0.0488, 0.0487, 0.0485, 0.0484, 0.0483, 0.0482, 0.0481, 0.048, 0.048, 0.0479]];
+  var cv=document.getElementById('cv'),c=cv.getContext('2d');
+  function draw(){
+    var W=cv.clientWidth||680,H=260;cv.width=W;cv.height=H;
+    var L=54,R=W-20,T=14,B=H-36,x0=1,x1=Math.log10(2e5),y0=-6,y1=1;
+    function X(t){return L+(Math.log10(t)-x0)/(x1-x0)*(R-L);} function Y(v){return B-(Math.log10(v)-y0)/(y1-y0)*(B-T);}
+    c.clearRect(0,0,W,H);c.font='12px sans-serif';c.strokeStyle='#888';c.beginPath();c.moveTo(L,T);c.lineTo(L,B);c.lineTo(R,B);c.stroke();
+    c.fillStyle='#555';c.textAlign='center';[10,100,1000,1e4,1e5].forEach(function(t){c.fillText(t>=1e4?('1e'+Math.round(Math.log10(t))):t,X(t),B+16);});c.fillText('更新回数 t',(L+R)/2,B+30);
+    c.textAlign='right';[-6,-4,-2,0].forEach(function(v){c.fillText('1e'+v,L-6,Y(Math.pow(10,v))+4);});
+    var col=['#999','#2f8a4a','#3a6fb0','#c0603a'],lab=['α = 0.5','α = 0.7','α = 1（c·t=一定）','α = 1.5'];
+    E.forEach(function(s,j){c.strokeStyle=col[j];c.lineWidth=j==2?3:2;c.beginPath();s.forEach(function(v,i){var x=X(TS[i]),y=Y(v);if(i)c.lineTo(x,y);else c.moveTo(x,y);});c.stroke();
+      c.fillStyle=col[j];c.textAlign='left';c.fillText(lab[j],L+10,B-60+16*j-20);});
+  }
+  window.addEventListener('resize',draw);draw();
+})();
+</script>
+
+</body>
+</html>

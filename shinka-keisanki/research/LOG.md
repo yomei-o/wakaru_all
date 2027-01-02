@@ -715,3 +715,8 @@ L = L0 + aθ²/2、ĝ = (1/Nσ)Σ L(θ+σε_i) ε_i（ベースラインなし�
 - ml10b_rg_multi.py：K1、K2、K4 を学ぶ（K=0.44 で 0.368、0.065、−0.014）。K1 + 2K2 の換算は K* = 0.377（逆側）。最近接だけは 0.458。
 - ml10c_match.py：一致法（64 を 3 回、32 を 2 回まとめて 8×8）。K* = 0.4381/0.4382/0.4365、ν = 1.07/1.08/1.06。
 - RGLearn.lean：λ' が予約語で失敗 → lam に。unstable で pow_pos の型注釈が必要。iterate_dev、unstable、nu_ising、corr_consistent。sorry 0、標準公理。
+
+## 113. c·t=一定 は最適な学習率スケジュール（番外 94、2027-01-02）
+- ml11_schedule.py：f = ½w²、σ = 1、400 本 × 20 万回。η = 1/t^α：β = 0.30/0.50/0.70/0.94/0.98/0.28/0.02（α = 0.3…1.5）。α = 1 で a = 0.25/0.5/1/2 → β = 0.50/0.97/1.006/1.011、t⟨w²⟩ = 0.93（理論 1）、1.14（1.33）。
+- ΛCDM の共形時間：η0 = 3.18/H0、η_rec = 0.063/H0、1.16°、約 3.06 万領域。
+- Schedule.lean：robbins_monro（Real.summable_one_div_nat_rpow）、ct_const_is_edge（ε が ℕ に推論され失敗 → 型を明示）、best_coeff、best_coeff_eq。sorry 0、標準公理。
