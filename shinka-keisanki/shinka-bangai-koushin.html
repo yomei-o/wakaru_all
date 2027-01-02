@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>重い計算は、更新が遅いか ── 伝わる速さ・反応の速さ・時計の遅れ ｜ 進化は計算機 番外編 53</title>
+<title>時間と更新回数 ── 部分では足し算、全体では平方根 ｜ 進化は計算機 番外編 87</title>
 <script>
   window.MathJax = { tex:{inlineMath:[['\\(','\\)']],displayMath:[['$$','$$']]}, svg:{fontCache:'global'} };
 </script>
@@ -107,85 +107,80 @@
 </head>
 <body>
 <div class="sheet">
-  <div class="series"><span>進化は計算機</span><span class="ep">番外編 53 ／ 重力と他の力（25）</span></div>
-  <p class="eyebrow">「計算リソースが一定なので、時間がかかる計算は更新が遅くなり、簡単な計算は更新が短く反応性が高いのでは。重力なんて計算が複雑だから更新速度が遅いはず」から</p>
-  <h1>重い計算は、更新が遅いか
-    <span class="sub">「更新の速さ」を三つに分けて、観測と突き合わせた。① 伝わる速さ：重力は光と 10⁻¹⁵ の精度で同じ速さで、遅くない。② 反応の速さ：重力はずば抜けて遅く、水素原子が重力で光る（重力子を出す）のに 10³¹ 年かかる。強い力との差は 60 桁を超える。③ 時計の進み：質量（負荷）のあるところでは時計が遅れ、その遅れは負荷が周りに広がったときの形 1/r で減っていく。GPS は 1 日 38 μs の補正が要る。予想は ② と ③ では当たり、① では外れた。</span>
+  <div class="series"><span>進化は計算機</span><span class="ep">番外編 87 ／ 宇宙は学習している（2）</span></div>
+  <p class="eyebrow">時間を「更新の回数」で定義できなければ、エネルギーも質量も長さも定義できない</p>
+  <h1>時間と更新回数
+    <span class="sub">「1 回の更新」を「区別できる状態へ移ること（重なりが 1/2 を切る）」と決めて数えた。一つの系では、更新の速さはエネルギーのゆらぎ ΔE に比例する（スピン鎖で速度限界の 0.85〜0.90 倍）。ところが独立な部分を n 個集めると、全体の更新は √n、部分ごとの更新の合計は n に比例し、足し算にならない。宇宙に当てはめると、地平線のエネルギーはビット数 N の平方根（E = √N·E_P/(2√π)、今日 4.2 × 10⁶⁰ E_P で一致）で、1 プランク時間に約 0.18√N 回しか更新していない。年齢は全演算回数の平方根 t = t_P√(2πpΩ)。時間は「局所の更新回数」で定義し、全体の時間はその平方根の勘定でしか出てこない、が答え。</span>
   </h1>
   <div class="byline">
-    <span>道具：GW170817、崩壊時間、格子のポアソン方程式、GPS、Lean</span>
-    <span>\(|v_g-c|/c\lesssim 10^{-15}\)</span>
+    <span>道具：量子の速度限界（マンデルシュタム–タム、マーゴラス–レヴィティン）、スピン鎖の厳密対角化、地平線の熱力学、Lean</span>
+    <span>\(\Delta t_{\perp}\ge\dfrac{\pi\hbar}{2\Delta E},\quad \Omega=\dfrac{(t/t_P)^2}{2\pi p}\)</span>
   </div>
 
-  <p class="lead">51 で「宇宙がサボっている」は言い過ぎでした。ご指摘の形に直すと、「計算リソースは一定で、重い計算ほど 1 回の更新に時間がかかる」という仮説になります。ここで「更新が遅い」には、少なくとも三つの意味があります。変化が遠くへ<strong>伝わる速さ</strong>、相互作用で状態が<strong>変わる速さ</strong>、その場所の<strong>時計の進み</strong>です。一つずつ観測と比べます（<code>research/qg29_update.py</code>）。</p>
+  <p class="lead">宇宙が更新を繰り返す計算機なら、時間は更新の回数で、ほかの量はすべてそこから定義できるはずです。エネルギーは更新の速さ、質量は止まっているときの内部の更新の速さ、長さは光が 1 回の更新で進むマスの数。ただし、それには「1 回の更新とは何か」「誰の更新を数えるのか」を決めなければなりません（<code>research/ml5_time.py</code>、<code>ml5b_horizon.py</code>）。</p>
 
-  <h2><span class="n">01</span>伝わる速さ：重力は遅くない</h2>
-  <p>2017 年 8 月 17 日、約 40 Mpc（1.3 億光年）先で中性子星どうしが合体し、重力波（GW170817）と、ガンマ線（GRB 170817A）がほぼ同時に届きました。到着の差は 1.74 秒で、1.3 億年の旅に比べると</p>
-  $$\frac{|v_{\text{重力}}-c|}{c}\lesssim\frac{1.74\ \text{秒}}{1.3\times10^{8}\ \text{年}}\approx 4\times10^{-16}$$
-  <p>です（<code>speed_bound</code>。放出の時刻の不定性を入れた文献の範囲は −3 × 10⁻¹⁵〜+7 × 10⁻¹⁶）。<strong>重力の変化は、光と 10⁻¹⁵ の精度で同じ速さで伝わります</strong>。「重力は複雑だから伝わるのが遅い」は、この意味では成り立ちません。重さも速さに関係なく、質量のない伝え手（光子、重力子、グルーオン）は、どれも同じ速さ c で伝わります。</p>
+  <h2><span class="n">01</span>1 回の更新 ＝ 区別できる状態へ移ること</h2>
+  <p>量子力学には、状態が「区別できるほど変わる」までの最短時間があります。エネルギーのゆらぎを ΔE、平均を E とすると、完全に区別できる（直交する）状態へ移るには、πħ/(2ΔE) 以上（マンデルシュタム–タム）、かつ πħ/(2E) 以上（マーゴラス–レヴィティン）の時間がかかります。つまり<strong>エネルギーは、更新の速さの上限</strong>です。</p>
+  <p>横磁場イジング鎖（6〜12 スピン）を厳密に解き、重なりが 1/2 を切るたびに 1 回と数えると、20 時間単位で 53、63、71、79 回。速度限界の値に対して <strong>0.85〜0.90</strong> で、更新の回数はほぼ ΔE·t に比例しました。</p>
 
-  <h2><span class="n">02</span>反応の速さ：重力はずば抜けて遅い</h2>
-  <p>次に、相互作用で状態が変わるまでの時間を、力ごとに並べます。</p>
+  <h2><span class="n">02</span>部分では足し算、全体では平方根</h2>
   <div class="fig">
-    <div class="cap">図：典型的な反応（崩壊）の時間（秒、対数）。上ほど速い</div>
-    <canvas id="cv" width="680" height="270"></canvas>
+    <div class="cap">図：独立な n 個の量子ビットの更新の回数（200 時間単位）。緑 = 各部分の合計、青 = 全体</div>
+    <canvas id="cv" width="680" height="240"></canvas>
   </div>
-  <div class="tblwrap"><table>
-    <tr><th>力</th><th>例</th><th>時間</th></tr>
-    <tr><td>強い力</td><td>Δ(1232) → 核子 + π</td><td>5.6 × 10⁻²⁴ 秒</td></tr>
-    <tr><td>電磁気</td><td>π⁰ → γγ ／ 水素 2p → 1s</td><td>8.5 × 10⁻¹⁷ 秒 ／ 1.6 × 10⁻⁹ 秒</td></tr>
-    <tr><td>弱い力</td><td>π⁺ → μ⁺ν ／ 中性子の β 崩壊</td><td>2.6 × 10⁻⁸ 秒 ／ 878 秒</td></tr>
-    <tr><td>重力</td><td>水素 3d → 1s（重力子を出す）</td><td>約 10³¹ 年（桁の目安）</td></tr>
-  </table></div>
-  <p>重力による遷移の時間は、四重極放射の公式 Γ ≈ G m_e² a₀⁴ ω⁵/(5ħc⁵) で見積もりました（係数は目安）。宇宙年齢の 10²¹ 倍です。<strong>反応の速さで言えば、重力は一番遅い「更新」です</strong>。この意味では、ご指摘のとおりです。</p>
-  <p>ただし、遅い理由は物理では「計算が複雑だから」ではなく、「結合が弱いから」と説明されます。反応の速さは結合の強さの 2 乗に比例し（<code>rate_sq</code>）、陽子 2 個の重力の結合 (m/M_Pl)² ≈ 6 × 10⁻³⁹ は、電磁気の α ≈ 1/137 より 36 桁小さい（㊾）。一方で重力は、「重力そのものも重力を生む」という非線形さを持ち、方程式としてはいちばん複雑です。複雑さと遅さが同じ源から来ているかどうかは、分かっていません。</p>
-
-  <h2><span class="n">03</span>時計の進み：負荷のあるところでは、時計が遅れる</h2>
-  <p>ご指摘にいちばんよく合うのは、一般相対論の時計の遅れです。<strong>質量とエネルギーがあるところほど、時計がゆっくり進みます</strong>。</p>
+  <p>同じ速さで回る独立な量子ビットを n 個並べると、各ビットの更新の合計は n に比例します（127 → 32595）。ところが<strong>全体の状態</strong>が区別できるほど変わる回数は √n にしか増えません（127 → 1922）。独立な部分のエネルギーのゆらぎは 2 乗で足されるので、ΔE は √n 倍にしかならないからです（Lean の <code>global_vs_local</code>）。</p>
+  <p>ここが「時間の定義」の分かれ目です。</p>
   <ul>
-    <li>GPS 衛星の時計は、重力が弱い高さにいるので 1 日 45.7 μs 速く進み、速く動いている分 7.2 μs 遅れて、差し引き 38.5 μs 速く進みます（<code>gps</code>）。補正しないと、位置が 1 日で約 12 km ずれます。</li>
-    <li>光格子時計は、高さ 1 m の差による 10⁻¹⁶ の違いまで測れます。</li>
+    <li><strong>局所の時間</strong>：各部分が自分の更新を数えたもの。足し算ができ、相対論の「本人の時計」（固有時）と同じ。56 の予算 t² = τ² + x² もこの数え方です（<code>budget</code>）。</li>
+    <li><strong>全体の時間</strong>：宇宙全体の状態の更新の回数。部分の数の平方根でしか増えず、足し算にならない。</li>
   </ul>
-  <p>面白いのは遅れの形です。遅れは物体の中だけで起きるのではなく、外の空っぽの空間にも 1/r で広がります。そこで、「負荷 ρ が周りに広がった定常状態」を格子の上で計算しました。∇²u = −ρ を中心の点源で解くと、u ≈ A/r（A = 0.083、無限の空間での値 1/4π = 0.080 と、格子の粗さと境界の分を除いて合う）になります。3 次元では、1/r が原点の外でこの方程式を満たす形そのものです（Lean の <code>inv_deriv</code>：r²·(1/r)′ = −1 は一定）。<strong>「負荷が周りに広がり、その分だけ更新が遅れる」と仮定すると、ニュートンのポテンシャルと同じ形の時計の遅れが出ます</strong>。</p>
+  <p>相対論で「宇宙全体に共通の時刻はない」とされるのは、この計算機の言葉では<strong>「全体の更新の回数は、部分の更新の合計と一致しない」</strong>ことに当たります。時間は局所で数えるしかありません。</p>
 
-  <h2><span class="n">04</span>計算機の見方と、外れたところ</h2>
-  <p>一方で、計算の上限の物理（マーゴラス–レヴィティン）は逆向きの関係も言っています。エネルギー E の系が 1 秒にできる演算の回数の上限は 2E/(πħ) で、<strong>エネルギーが大きいほど速く計算できる</strong>（<code>ml_mono</code>。1 kg で 5 × 10⁵⁰ 回/秒）。「重いところほど遅い」（時計の遅れ）と「重いものほど速く計算できる」（上限）は、どちらも成り立っています。前者は外から見た時計の進み、後者はその系自身の内部の演算の数で、見る人が違います。51 の地平線と同じ構図です。</p>
-  <p>まとめると、仮説の三つの読みは次のようになりました。</p>
+  <h2><span class="n">03</span>宇宙は 1 ティックに √N 回だけ更新する</h2>
+  <p>宇宙の地平線（半径 R）に入るビット数は N = π(R/ℓ_P)²、地平線の中のエネルギーは E = c⁴R/(2G) です。割ると <strong>E = √N·E_P/(2√π)</strong>（<code>energy_sqrt_bits</code>）。今日の値で E = 4.247 × 10⁶⁰ E_P、√N/(2√π) = 4.247 × 10⁶⁰ で一致します。これは「1 ビットあたりの温度 T_H = ħH/2π」で書いたパドマナバンの等分配 E = N·T_H（½N·T_H の 2 倍）と同じ内容です。</p>
+  <p>エネルギーが更新の速さなので、<strong>宇宙は 1 プランク時間に約 0.18√N 回しか区別できる更新をしていません</strong>。N = 2.3 × 10¹²² ビットに対して √N = 1.5 × 10⁶¹ です。全部のビットが毎ティック更新されるのではなく、02 の「独立な部分の全体の更新」と同じ √N の法則に従っています。</p>
+  <p>積み上げると、宇宙の全演算の回数は Ω = (t/t_P)²/(2πp) で（84）、逆に解くと <strong>年齢 t = t_P√(2πpΩ)</strong>（<code>age_from_ops</code>）。c·t=一定（p = 1）なら t = t_P√(2πΩ) で、<strong>宇宙の年齢は、宇宙がこれまでにした全演算回数の平方根</strong>です。</p>
+
+  <h2><span class="n">04</span>時間から始める定義の鎖</h2>
   <div class="tblwrap"><table>
-    <tr><th>「更新」の意味</th><th>観測</th><th>仮説</th></tr>
-    <tr><td>伝わる速さ</td><td>重力も光も同じ c（10⁻¹⁵ の精度）</td><td>外れ</td></tr>
-    <tr><td>反応の速さ</td><td>重力は強い力より 60 桁以上遅い</td><td>合う（ただし物理では結合の弱さで説明）</td></tr>
-    <tr><td>時計の進み</td><td>質量の近くで遅れ、1/r で広がる</td><td>合う（「負荷が広がる」と同じ形）</td></tr>
+    <tr><th>量</th><th>更新回数による定義</th><th>ふつうの式</th></tr>
+    <tr><td>時間</td><td>局所の、区別できる更新の回数 × ティック</td><td>固有時 τ</td></tr>
+    <tr><td>エネルギー</td><td>更新の速さ（× πħ/2）</td><td>E = ħω</td></tr>
+    <tr><td>質量</td><td>止まっているときの内部の更新の速さ</td><td>mc² = ħω_C（電子で 7.8 × 10²⁰ 回/秒）</td></tr>
+    <tr><td>運動量</td><td>移動に使った更新の速さ</td><td>p = ħk</td></tr>
+    <tr><td>長さ</td><td>光（内部の更新 0）が進んだ更新の回数 × c·ティック</td><td>x = ct</td></tr>
+    <tr><td>相対論</td><td>1 回の更新の予算の配分</td><td>t² = τ² + x²、E² = m² + p²</td></tr>
+    <tr><td>重力</td><td>負荷で局所の更新が遅れる（57〜68）</td><td>時計の遅れ、γ = β = 1</td></tr>
+    <tr><td>宇宙の年齢</td><td>全演算回数の平方根</td><td>t = t_P√(2πpΩ)</td></tr>
   </table></div>
-  <p>もし宇宙が「負荷で更新が遅れる」計算機なら、伝わる速さまで遅くなってもよさそうなのに、そうなっていない。逆に言えば、宇宙の計算機は「信号を送る速さはどこでも同じで、各場所の処理の進みだけが負荷で変わる」作りになっている、ということです。これは一般相対論の構造（光の速さは局所的にはいつも c、時計の進みは場所で違う）そのものです。</p>
+
+  <h2><span class="n">05</span>予想</h2>
+  <ul>
+    <li><strong>予想 D（全体の √N 則）</strong>：宇宙（とブラックホール）の地平線は、N ビットを持ちながら 1 ティックに ~√N 回しか区別できる更新をしない。これは「地平線のビットは互いにほぼ独立で、それぞれプランク程度のエネルギーのゆらぎを持つ」ことと同じ形をしている。</li>
+    <li><strong>予想 E（時間の定義）</strong>：物理の時間は局所の更新回数であり、宇宙全体の時間（宇宙の年齢）は、全演算回数の平方根という「派生量」である。c·t=一定 の絵では、これが t = t_P√(2πΩ) という最も短い形になる。</li>
+  </ul>
 
   <div class="caveat">
     <span class="tag">正直な線</span>
-    <p style="margin-top:0;">GW170817 の速さの制限、力ごとの崩壊時間、重力による原子の遷移がとても遅いこと、時計の遅れと GPS の補正、マーゴラス–レヴィティンの上限は、どれも<strong>既知</strong>です。新しいのは、いただいた仮説を三つの読みに分けて観測と突き合わせたことだけです。</p>
-    <p><strong>「負荷が広がると 1/r」は、ポアソン方程式という既知の数学で、重力を説明したことにはなりません</strong>。「時計の遅れは何かの負荷だ」という考えは、情報や計算から重力を導く試み（Verlinde のエントロピー的重力、複雑さと時空の関係を調べる Susskind らの研究など）と同じ方向ですが、どれも仮説の段階です。ここでの格子の計算は、点源とディリクレ境界の粗いもので、係数は 4% ずれています。重力による遷移の時間は、係数の決まらない桁の目安です。</p>
-    <p style="margin-bottom:0;">Lean で確かめたのは、r²·(1/r)′ = −1、到着差の割合の式、GPS の足し算、上限の単調性、2 乗の割り算という式の部分だけです。</p>
-  </div>
-
-  <div class="prob">
-    <div class="lbl">練習問題</div>
-    <p>高さ 1 m の差で時計の進みが 1.1 × 10⁻¹⁶ 違うとき、138 億年（4.4 × 10¹⁷ 秒）で何秒の差がつくでしょうか（答え：約 48 秒）。</p>
+    <p style="margin-top:0;">量子の速度限界（Mandelstam–Tamm 1945、Margolus–Levitin 1998）、宇宙の演算回数の見積もり（Lloyd 2002）、地平線の等分配（Padmanabhan 2010）はどれも<strong>既知</strong>です。独立な部分の全体の更新が √n になることも、エネルギーのゆらぎの足し算からすぐ出ます。新しいのは、それらを「時間 ＝ 更新回数」の定義の問題として並べ、地平線の E ∝ √N を「全体の更新の √N 則」と読んだことだけです。</p>
+    <p><strong>限界</strong>：「区別できる」の閾値（重なり 1/2）は約束で、閾値を変えると係数が変わります。地平線のビットが本当に独立かどうかは分かっていません（予想 D は形が同じだと言っているだけ）。予想 D・E は、まだ観測で試せる形になっていません。</p>
+    <p style="margin-bottom:0;">Lean で確かめたのは、年齢と演算回数の式の逆算、地平線の E = √N/(2√π)、独立な部分のゆらぎの √n、予算 t² = τ² + x² の存在だけです。</p>
   </div>
 
   <div class="record">
-    <h2 style="border:none;"><span class="n">番外編 53 まとめ</span>伝える速さは同じ、処理の進みだけが負荷で変わる</h2>
-    <p>「重い計算は更新が遅い」を三つの意味に分けた。伝わる速さは、重力も光と 10⁻¹⁵ の精度で同じ c（GW170817）で、外れ。反応の速さは、重力が一番遅く（水素の重力遷移 ~10³¹ 年）合うが、物理では結合の弱さで説明される。時計の進みは、質量の近くで遅れ（GPS 38.5 μs/日）、その形は負荷が広がったときの 1/r と同じで合う。宇宙の計算機は「信号の速さは一定、処理の進みが負荷で変わる」作りに見える。既知の物理。</p>
+    <h2 style="border:none;"><span class="n">番外編 87 まとめ</span>時間は局所で数え、全体は平方根</h2>
+    <p>1 回の更新 ＝ 区別できる状態へ移ること。速さは ΔE に比例（スピン鎖で上限の 0.85〜0.90）。独立な n 個では部分の合計 n、全体 √n。地平線のエネルギーは √N·E_P/(2√π) で、宇宙は 1 ティックに ~0.18√N 回更新。年齢は全演算回数の平方根 t = t_P√(2πpΩ)。時間は局所の更新回数で定義する。</p>
   </div>
 
   <div class="nav">
-    <a href="shinka-bangai-orikaeshi.html">← 番外編 52：巨大と極小は、同じに見える</a>
+    <a href="shinka-bangai-nesterov.html">← 番外編 86：宇宙の膨張は加速勾配法の摩擦</a>
     <a href="index.html">目次へ</a>
-    <a href="shinka-bangai-lod.html">番外編 54：物理の LOD →</a>
   </div>
-  <div class="foot">「進化は計算機」番外編 53。計算は research/qg29_update.py、Lean は research/lean/Update.lean。</div>
+  <div class="foot">「進化は計算機」番外編 87。計算は research/ml5_time.py・ml5b_horizon.py、Lean は research/lean/TimeCount.lean。</div>
 
 
 </div>
-<p class="hint no-print">印刷 / PDF 化：Ctrl+P。図は、力ごとの典型的な反応（崩壊）の時間を対数で並べたもの。強い力 10⁻²⁴ 秒から、重力による遷移 10³⁹ 秒（10³¹ 年）まで 60 桁以上の差がある。一方、伝わる速さは重力も光と同じ c。</p>
+<p class="hint no-print">印刷 / PDF 化：Ctrl+P。図は部分の数 n（横、対数）と更新の回数（縦、対数）。緑 = 各部分の更新の合計（n に比例、傾き 1）、青 = 全体が区別できる状態へ移った回数（√n に比例、傾き 1/2）。</p>
 <script>
 /* 共通：HiDPI canvas */
 function setupHiDPI(c){if(!c._w0){c._w0=c.width;c._h0=c.height;}var r=window.devicePixelRatio||1,w=c.clientWidth||c._w0,h=c._h0*w/c._w0;
@@ -195,18 +190,18 @@ function randn(){var u=1-Math.random(),v=Math.random();return Math.sqrt(-2*Math.
 
 <script>
 (function(){
-  var D=[['強い力 Δ',5.6e-24,'#7a4fb0'],['電磁気 π⁰',8.5e-17,'#3a6fb0'],['電磁気 水素 2p',1.6e-9,'#3a6fb0'],['弱い力 π⁺',2.6e-8,'#3a9a6a'],['弱い力 中性子',878,'#3a9a6a'],['重力 水素 3d',1.3e39,'#c0603a']];
-  var cv=document.getElementById('cv'),c=cv.getContext('2d');
+  var D=[[1,127.3,127.3],[4,243.7,509.3],[16,482.2,2037.2],[64,961.8,8148.7],[256,1922.2,32594.9]];
+  var cv=document.getElementById('cv'),c=cv.getContext('2d'),lg=Math.log10;
   function draw(){
-    var W=cv.clientWidth||680,H=270;cv.width=W;cv.height=H;
-    var L=120,R=W-20,T=14,B=H-36,x0=-25,x1=40,bh=(B-T)/D.length;
-    function X(t){return L+(Math.log10(t)-x0)/(x1-x0)*(R-L);}
-    c.clearRect(0,0,W,H);c.font='12px sans-serif';
-    c.strokeStyle='#ddd';[-20,-10,0,10,20,30,40].forEach(function(k){var x=L+(k-x0)/(x1-x0)*(R-L);c.beginPath();c.moveTo(x,T);c.lineTo(x,B);c.stroke();c.fillStyle='#555';c.textAlign='center';c.fillText('10^'+k,x,B+16);});
-    c.fillText('秒',(L+R)/2,B+31);
-    var xa=L+(17.64-x0)/(x1-x0)*(R-L);c.strokeStyle='#999';c.setLineDash([5,4]);c.beginPath();c.moveTo(xa,T);c.lineTo(xa,B);c.stroke();c.setLineDash([]);
-    D.forEach(function(d,i){var y=T+i*bh+4;c.fillStyle=d[2];c.fillRect(L,y,X(d[1])-L,bh-8);c.fillStyle='#333';c.textAlign='right';c.fillText(d[0],L-6,y+bh/2);});
-    c.fillStyle='#777';c.textAlign='right';c.fillText('宇宙年齢',xa-4,T+10);
+    var W=cv.clientWidth||680,H=240;cv.width=W;cv.height=H;
+    var L=56,R=W-20,T=14,B=H-40;
+    function X(n){return L+lg(n)/lg(300)*(R-L);} function Y(v){return B-(lg(v)-2)/(lg(50000)-2)*(B-T);}
+    c.clearRect(0,0,W,H);c.font='12px sans-serif';c.strokeStyle='#888';c.beginPath();c.moveTo(L,T);c.lineTo(L,B);c.lineTo(R,B);c.stroke();
+    c.fillStyle='#555';c.textAlign='center';[1,4,16,64,256].forEach(function(n){c.fillText(n,X(n),B+16);});c.fillText('部分の数 n',(L+R)/2,B+32);
+    c.textAlign='right';[100,1000,10000].forEach(function(v){c.fillText(v,L-6,Y(v)+4);});
+    function line(k,col){c.strokeStyle=col;c.fillStyle=col;c.lineWidth=2.5;c.beginPath();D.forEach(function(d,i){var x=X(d[0]),y=Y(d[k]);if(i)c.lineTo(x,y);else c.moveTo(x,y);});c.stroke();D.forEach(function(d){c.beginPath();c.arc(X(d[0]),Y(d[k]),4,0,7);c.fill();});}
+    line(2,'#2f8a4a');line(1,'#3a6fb0');c.lineWidth=1;
+    c.textAlign='left';c.fillStyle='#2f8a4a';c.fillText('各部分の更新の合計 ∝ n',X(12),Y(4000));c.fillStyle='#3a6fb0';c.fillText('全体の更新 ∝ √n',X(40),Y(500));
   }
   window.addEventListener('resize',draw);draw();
 })();
