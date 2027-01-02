@@ -705,3 +705,7 @@ L = L0 + aθ²/2、ĝ = (1/Nσ)Σ L(θ+σε_i) ε_i（ベースラインなし�
 - ml8_cramer_rao.py：損失 ⟨V⟩ + ½∫ψ'²（= (ħ²/8m)I_F）を射影勾配降下。調和 k = 0.1/1/10 で Δx²Δp² = 0.2500/0.2499/0.2496、Var·I_F = 1.0000。x⁴ は最初 lr が大きく発散 → lr = 0.8/(4/dx² + 2 max V) で 0.2557。二重井戸 2.288、箱 0.307。Adam でも同じ基底。
 - ml8b_complex_lr.py：dψ/dt = −e^{iθ}(H − ⟨H⟩)ψ。RK4 は刻みが粗く発散 → 固有分解で厳密。減る速さ 2cosθ、周期 2π/sinθ が 3 桁一致。中心差分の運動量で Δx²Δp² が 0.24 に見えた → FFT で 0.2500。
 - CramerRao.lean：cr、heisenberg、gauss_equality、reg_strength、complex_rate、physics_conserves。sorry 0、標準公理。
+
+## 111. 重みの種類とベルの破れ（番外 92、2027-01-02）
+- ml9_bell.py：softmax の混合で S = 1.9994、2 量子ビットの学習で 2.8284。準確率の部分は最初、相関が ±1 を超える箱を許して S = 6 などと誤った → 同時分布を 16 戦略の符号つき混合で再現（誤差 5e-13）し、負の量を反復重みつき最小二乗で近似：量子の最大 0.2071、PR 箱 0.5000（S = 2 + 4ν の線上）。
+- Tsirelson.lean：tsirelson（u²+v²=4 ⇒ u+v ≤ 2√2）、quantum_negativity、pr_box。sorry 0、標準公理。

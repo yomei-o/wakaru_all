@@ -1,0 +1,76 @@
+<!--title:宇宙のモデルの重みは、確率ではなく振幅 ── ベルの破れを重みの種類で比べる ｜ 進化は計算機 番外編 92|hint:印刷 / PDF 化：Ctrl+P。図は重みの種類ごとの CHSH の最大値。確率（正）2、複素の振幅 2√2、符号つきの重み（負の量 ν）2 + 4ν で最大 4。観測は量子の値と整合。-->
+  <div class="series"><span>進化は計算機</span><span class="ep">番外編 92 ／ 宇宙は学習している（7）</span></div>
+  <p class="eyebrow">91 で、波動関数を「学習されたモデル」とみなした。そのモデルの重みは、どんな数でなければならないか</p>
+  <h1>宇宙のモデルの重みは、確率ではなく振幅
+    <span class="sub">ベルの不等式の CHSH の値 S を、三種類の学習モデルでそれぞれ最大まで学習させた。重みが確率（正、和 1）の混合モデルでは S = 1.9994（上限 2）。重みが複素の振幅（確率 = |振幅|²）のモデルでは S = 2.8284（ツィレルソンの上限 2√2）。重みに負を許す準確率では、相関が ±1 に収まる範囲で S = 2 + 4ν（ν = 負の重みの量）まで上がり、量子の最大は ν = (√2 − 1)/2 ≈ 0.207、論理的な最大（PR 箱）S = 4 は ν = 1/2。観測（84）は 2 を超えていて、宇宙のモデルの重みは確率ではない。しかも 4 ではなく 2√2 で止まるのは、振幅が「長さ 1 のベクトル」だから。</span>
+  </h1>
+  <div class="byline">
+    <span>道具：局所的な隠れた変数の混合、準確率、2 量子ビットの学習、ツィレルソンの上限、Lean</span>
+    <span>\(S_{\text{確率}}\le2,\ S_{\text{振幅}}\le2\sqrt2,\ S_{\text{符号つき}}\le2+4\nu\)</span>
+  </div>
+
+  <p class="lead">84 で、ベルの不等式の破れから「宇宙は古典的な局所計算機ではない」と結論しました。91 では、宇宙の状態を学習されたモデルとみなしました。では、そのモデルの<strong>重み</strong>は、ふつうの機械学習のような確率（正の数）でよいのでしょうか（<code>research/ml9_bell.py</code>）。</p>
+
+  <h2><span class="n">01</span>三種類の重み</h2>
+  <div class="fig">
+    <div class="cap">図：重みの種類と CHSH の最大値</div>
+    <canvas id="cv" width="680" height="200"></canvas>
+  </div>
+  <div class="tblwrap"><table>
+    <tr><th>モデルの重み</th><th>学習した最大の S</th><th>上限</th></tr>
+    <tr><td>確率（正、和 1）：隠れた変数の混合（16 通りの決定論的な戦略）</td><td>1.9994</td><td>2（ベル、84 の Lean <code>chsh</code>）</td></tr>
+    <tr><td><strong>複素の振幅</strong>（2 量子ビット、状態と測定の角度を学習）</td><td><strong>2.8284</strong></td><td><strong>2√2（ツィレルソン）</strong></td></tr>
+    <tr><td>符号つきの重み（準確率、負の量 ν）</td><td>2 + 4ν</td><td>4（PR 箱、ν = 1/2）</td></tr>
+  </table></div>
+  <p>符号つきの重みで量子の最大を作るには、負の重みが 0.2071 = (√2 − 1)/2 必要でした（<code>quantum_negativity</code>）。PR 箱（S = 4）には 0.5（<code>pr_box</code>）。どちらも、16 通りの戦略の組み合わせで確率を誤差 5 × 10⁻¹³ で再現しています。</p>
+
+  <h2><span class="n">02</span>なぜ 2√2 で止まるのか</h2>
+  <p>振幅のモデルでは、相関は「長さ 1 のベクトルどうしの内積」です。S = a·(b + b′) + a′·(b − b′) ≤ |b + b′| + |b − b′| で、|b + b′|² + |b − b′|² = 4 なので、和は 2√2 を超えません（<code>tsirelson</code>）。重みが長さ 1 に縛られていること、つまり<strong>確率を保つ（61、91）</strong>ことが、4 ではなく 2√2 で止める理由です。</p>
+  <ul>
+    <li>確率（正）：互いに打ち消せない → S ≤ 2</li>
+    <li>振幅（長さ 1、位相あり）：打ち消し合える、でも全体の長さは保つ → S ≤ 2√2</li>
+    <li>符号つき（長さの制限なし）：いくらでも打ち消せる → S ≤ 4</li>
+  </ul>
+
+  <h2><span class="n">03</span>学習の言葉では</h2>
+  <p>ふつうの機械学習の混合モデル（重みは softmax の確率）は、宇宙のベルの破れを再現できません。宇宙のモデルは、<strong>位相を持つ重みを重ね合わせ、最後に 2 乗して確率にする</strong>型です。これは 89 の「打ち消さずに積み上げる」（干渉）と同じ性質で、積み上げられるなら、打ち消し合うこともできます。</p>
+
+  <h2><span class="n">04</span>予想</h2>
+  <ul>
+    <li><strong>予想 K</strong>：宇宙の計算機のモデルの重みは、長さ 1 に正規化された複素の振幅である。確率（正の重み）では観測（S &gt; 2）を再現できず、長さの制限のない符号つきの重みでは観測されていない S &gt; 2√2 を許してしまう。重みの種類は、観測された S の値でちょうど一つに決まる。</li>
+    <li><strong>試し方</strong>：S が 2√2 をわずかでも超える実験結果が出れば、予想 K は否定され、宇宙のモデルは量子より「打ち消しやすい」ことになる。これまでの実験はすべて 2√2 以下。</li>
+  </ul>
+
+  <div class="caveat">
+    <span class="tag">正直な線</span>
+    <p style="margin-top:0;">ベルの不等式（1964）、CHSH（1969）、ツィレルソンの上限（1980）、PR 箱（Popescu–Rohrlich 1994）、準確率で量子の相関を表せること（負の確率、Feynman、Wigner）はどれも<strong>既知</strong>です。2√2 を物理的な原理から導く試み（情報因果律など）も研究されています。新しいのは、それを機械学習のモデルの「重みの種類」の比較として並べ、自分で学習させて確かめたことだけです。</p>
+    <p style="margin-bottom:0;"><strong>限界</strong>：符号つきの重みの負の量は、反復的な重みつき最小二乗で近似した最小値で、厳密な最小値の証明はしていません（S = 2 + 4ν の線に乗ることは確認）。Lean で確かめたのは、ツィレルソンの上限の核心（u² + v² = 4 なら u + v ≤ 2√2）と、負の量の代数だけです。</p>
+  </div>
+
+  <div class="record">
+    <h2 style="border:none;"><span class="n">番外編 92 まとめ</span>重みは長さ 1 の振幅</h2>
+    <p>CHSH の最大：確率の混合 2（学習で 1.9994）、複素の振幅 2√2（2.8284）、符号つきの重み 2 + 4ν（量子は ν = 0.207、PR 箱 S = 4 は ν = 1/2）。2√2 で止まるのは、振幅が長さ 1 のベクトル（確率を保つ）だから。予想 K：宇宙のモデルの重みは長さ 1 の複素の振幅。</p>
+  </div>
+
+  <div class="nav">
+    <a href="shinka-bangai-model.html">← 番外編 91：波動関数は、学習されたモデル</a>
+    <a href="index.html">目次へ</a>
+  </div>
+  <div class="foot">「進化は計算機」番外編 92。計算は research/ml9_bell.py、Lean は research/lean/Tsirelson.lean。</div>
+
+<!--SCRIPT-->
+<script>
+(function(){
+  var D=[['確率（正）',2,'#999'],['複素の振幅（量子）',2*Math.SQRT2,'#3a6fb0'],['符号つき（PR 箱）',4,'#c0603a']];
+  var cv=document.getElementById('cv'),c=cv.getContext('2d');
+  function draw(){
+    var W=cv.clientWidth||680,H=200;cv.width=W;cv.height=H;
+    var L=150,R=W-30,T=14,B=H-34;function X(s){return L+s/4.2*(R-L);}
+    c.clearRect(0,0,W,H);c.font='12px sans-serif';c.strokeStyle='#888';c.beginPath();c.moveTo(L,B);c.lineTo(R,B);c.stroke();
+    c.fillStyle='#555';c.textAlign='center';[0,1,2,3,4].forEach(function(s){c.fillText(s,X(s),B+16);});c.fillText('CHSH の最大 S',(L+R)/2,B+30);
+    var h=(B-T)/3;D.forEach(function(d,i){var y=T+i*h+h*0.2;c.fillStyle=d[2];c.fillRect(X(0),y,X(d[1])-X(0),h*0.6);c.fillStyle='#333';c.textAlign='right';c.fillText(d[0],L-8,y+h*0.4);c.textAlign='left';c.fillText(d[1].toFixed(3),X(d[1])+6,y+h*0.4);});
+    c.strokeStyle='#2f8a4a';c.setLineDash([4,3]);c.beginPath();c.moveTo(X(2.42),T);c.lineTo(X(2.42),B);c.stroke();c.setLineDash([]);c.fillStyle='#2f8a4a';c.textAlign='left';c.fillText('観測 2.42 ± 0.20（2015）',X(2.42)+4,B-4);
+  }
+  window.addEventListener('resize',draw);draw();
+})();
+</script>
